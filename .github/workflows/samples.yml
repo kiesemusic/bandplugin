@@ -2,7 +2,7 @@ name: Sample-Paket
 on:
   push:
     branches: [samples]
-    paths: ['.github/workflows/samples.yml']
+    paths: ['samples/sha256']
 permissions:
   contents: read
 jobs:
