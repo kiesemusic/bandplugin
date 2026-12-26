@@ -48,11 +48,12 @@ function bild(dt){if(!AV.ok||!K.host||!K.host.isConnected)return;const raum=S.v=
  AV.male(o,dt);}
 /** kleines Kopfbild fuer Listen und Spuren, einmal aus der Figur gerechnet */
 AV.nach(()=>{AV.probe('Idle',0);AV.male({raum:false,rect:[0,0,200,200],px:200,py:200,kam:[.118,-.05,3.7],nur:true,gesicht:AV.lage.w,augen:[0,0,0]},0);const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(AV.cv,0,0,120,120);BA.kIcon=c.toDataURL();zeichne();});
-let zl=0,mess=0,mn=0,takt_=0;
+let zl=0,mess=0,mn=0,pause=0;
 /** haengt an der Bildschleife der Oberflaeche. Ruhend 30 Bilder, mit Musik volle Rate, unsichtbar gar nichts */
-ANI.add(dt=>{if(!AV.ok||!K.host||!K.host.isConnected||document.hidden)return;zl+=dt;const voll=laeuft()||K.zieh||(EV[K.clip]&&!HALT.includes(K.clip));if(zl<(voll?0:.031))return;const d=Math.min(.1,zl);zl=0;const a=performance.now();denke(d);bild(d);K.ms+=(performance.now()-a-K.ms)*.05;
- // wird es eng, zuerst die Aufloesung senken
- mess+=d;mn++;if(mess>2.5){const f=mn/mess;K.fps=f;if(voll&&f<26&&K.qual>.5)K.qual=Math.max(.5,K.qual*.8);mess=mn=0;}});
+ANI.add(dt=>{if(!AV.ok||!K.host||!K.host.isConnected||document.hidden){mess=mn=0;return;}
+ // Bildrate der ganzen Oberflaeche beobachten. Wird es eng, zuerst groebere Figur, dann seltener zeichnen: Bedienung geht vor
+ mess+=dt;mn++;if(mess>1.5){const f=mn/mess;K.fps=f;if(f<27){if(K.qual>.55)K.qual=Math.max(.5,K.qual*.72);else pause=Math.min(.5,Math.max(.05,pause*1.7));}else if(f>50&&pause)pause=pause<.06?0:pause*.7;mess=mn=0;}
+ zl+=dt;const voll=laeuft()||K.zieh||(EV[K.clip]&&!HALT.includes(K.clip));if(zl<Math.max(voll?0:.031,pause))return;const d=Math.min(.5,zl);zl=0;const a=performance.now();denke(d);bild(d);K.ms+=(performance.now()-a-K.ms)*.05;});
 /** Platz fuer die eine Leinwand: wandert zwischen Studio und Instrument */
 function Platz({w,hh,raum}){const r=useRef();useEffect(()=>{const el=r.current,rein=()=>{if(!r.current)return;K.host=el;K.w=w;K.h=hh;K.rs='';el.appendChild(AV.cv);};AV.nach(rein);if(!AV.ok&&BA.avatar)AV.lade();return()=>{if(K.host===el)K.host=null;};},[w,hh,raum]);return html`<div ref=${r} class="abs" style=${raum?'left:0;top:0;width:1440px;height:488px;pointer-events:none;z-index:2':`left:0;top:0;width:${w}px;height:${hh}px`}></div>`;}
 return{K,M,druck,mundDa,Platz,zurueckgesetzt,spiel,denke,bild,FELD};})();

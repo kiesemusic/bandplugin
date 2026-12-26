@@ -17,6 +17,10 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 - Weitergeben: einfach die Datei schicken. Dateien im Ordner erscheinen nach wenigen Sekunden von selbst, oder ueber + importieren.
 - Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
 
+STORIES BEARBEITEN (EDIT oben rechts)
+EDIT einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
+"Alle packen" schreibt Dokumente\KieseMusic\Band Architect\Meine Stories.zip. Diese Datei zurueckschicken.
+
 EIGENE KICKS UND SNARES
 WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Klang > Kick oder Snare anklicken.
 
