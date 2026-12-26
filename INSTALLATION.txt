@@ -1,8 +1,9 @@
-BAND ARCHITECT 0.3 - Testversion fuer Windows
+BAND ARCHITECT 0.4.1 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. BandArchitect.bapack und BandArchitect_2.bapack bleiben, wo sie sind (unveraendert). Neu dazu: BandArchitect_3.bapack
-   (rund 325 MB: Chor, Kick- und Snare-Auswahl) in denselben Ordner, normalerweise Dokumente\KieseMusic\Band Architect.
+   (Chor, Kick- und Snare-Auswahl) und BandArchitect_4.bapack (Kiese) in denselben Ordner,
+   normalerweise Dokumente\KieseMusic\Band Architect.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen. Projekte aus 0.2 werden uebernommen.
 
 VORHOEREN
@@ -29,3 +30,6 @@ Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loesc
 Strg+Mausrad: Zoom - rechte Maustaste ziehen: mehrere Bloecke waehlen - Strg+Klick: Bloecke dazunehmen
 
 Die Oberflaeche braucht Microsoft WebView2 (in Windows 11 enthalten).
+
+STARTET LANGSAM?
+%APPDATA%\KieseMusic\BandArchitect_Start.txt zeigt, welcher Schritt beim Oeffnen wie lange gedauert hat. Diese Datei bitte schicken.

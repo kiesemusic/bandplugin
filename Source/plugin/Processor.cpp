@@ -10,43 +10,62 @@ static String tonart (const std::vector<ba::Chord>& C)
     static const char* D[12] = { "C-Dur", "Des-Dur", "D-Dur", "Es-Dur", "E-Dur", "F-Dur", "Fis-Dur", "G-Dur", "As-Dur", "A-Dur", "B-Dur", "H-Dur" }; static const char* M[12] = { "c-Moll", "cis-Moll", "d-Moll", "es-Moll", "e-Moll", "f-Moll", "fis-Moll", "g-Moll", "gis-Moll", "a-Moll", "b-Moll", "h-Moll" }; if (C.empty()) return "-"; auto S = ba::scaleOf (C); int k = 0; for (int i = 0; i < 12; ++i) { bool ok = true; for (int m : { 0, 2, 4, 5, 7, 9, 11 }) ok &= S[(size_t) ((i + m) % 12)]; if (ok) k = i; }
     float du = 0, mo = 0; for (size_t i = 0; i < C.size(); ++i) { const float w = i == 0 ? 3.f : i + 1 == C.size() ? 1.5f : 1.f; if (C[i].root == k && ! C[i].moll) du += w; if (C[i].root == (k + 9) % 12 && C[i].moll) mo += w; } return mo > du ? M[(k + 9) % 12] : D[k];
 }
+#if JUCE_WINDOWS
+ #include <windows.h>
+#endif
 static var obj (std::initializer_list<std::pair<const char*, var>> l) { auto* o = new juce::DynamicObject(); for (auto& p : l) o->setProperty (p.first, p.second); return var (o); }
 
 BandProcessor::BandProcessor() : AudioProcessor (BusesProperties().withOutput ("Band", juce::AudioChannelSet::stereo(), true))
 {
     eng.pk = &pack; eng.pk2 = &pack2; eng.pk3 = &pack3; eng.pk4 = &pack4; auto doc = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("KieseMusic").getChildFile ("Band Architect"), all = juce::File::getSpecialLocation (juce::File::commonApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("Band Architect"), nah = juce::File::getSpecialLocation (juce::File::currentApplicationFile); juce::Array<juce::File> K; auto merkF = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Paket.txt"); if (merkF.existsAsFile()) K.add (juce::File (merkF.loadFileAsString().trim()));
-    for (auto& d : { doc, all, nah, nah.getParentDirectory(), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads") }) K.add (d.getChildFile ("BandArchitect.bapack")); if (auto* e = std::getenv ("BAPACK")) K.insert (0, juce::File (String::fromUTF8 (e))); for (auto& f : K) if (f.existsAsFile() && ladePaket (f)) break; startTimerHz (25);
+    for (auto& d : { doc, all, nah, nah.getParentDirectory(), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads") }) K.add (d.getChildFile ("BandArchitect.bapack")); if (auto* e = std::getenv ("BAPACK")) K.insert (0, juce::File (String::fromUTF8 (e))); notiere ("Plugin geladen"); { const auto pj = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect.json"); pcCache = juce::JSON::parse (pj); } ladePaket (K); imHintergrund ([this] { scanne (true); eigenerListenlauf(); }); startTimerHz (25);
 }
-BandProcessor::~BandProcessor() { stopTimer(); *lebt = false; reaper.schleifeAus(); if (druckT) druckT->stopThread (20000); if (warmT) warmT->stopThread (20000); }
-bool BandProcessor::ladePaket (const juce::File& f)
+BandProcessor::~BandProcessor() { stopTimer(); schluss = true; for (int i = 0; i < 1500 && dateiFaden.getNumJobs() > 0; ++i) juce::Thread::sleep (10); dateiFaden.removeAllJobs (true, 60000); *lebt = false; reaper.schleifeAus(); if (druckT) druckT->stopThread (20000); if (warmT) warmT->stopThread (20000); }
+/** kurzes Start-Protokoll: zeigt, welcher Schritt wie lange gedauert hat */
+void BandProcessor::notiere (const String& t)
 {
-    if (warmT) warmT->stopThread (20000); suspendProcessing (true); bereit = false; eng.stopp(); eng.setPlan ({});
-   #if JUCE_WINDOWS
-    const bool ok = pack.open (std::wstring (f.getFullPathName().toWideCharPointer()));
-   #else
-    const bool ok = pack.open (f.getFullPathName().toStdString());
-   #endif
-    paketDatei = ok ? f : juce::File(); if (ok) { oeffneWeitere (f); auto m = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Paket.txt"); m.getParentDirectory().createDirectory(); m.replaceWithText (f.getFullPathName()); } eng.prepare (sr, juce::jmax (64, mxBlk)); eng.setSettings (S); bereit = ok; schmutz = true; suspendProcessing (false); if (ok) warm(); if (anUI) anUI ("pack", obj ({ { "pack", paketText() }, { "keinPack", ! ok }, { "pack2", pack2.ok() }, { "pack3", pack3.ok() }, { "pack4", pack4.ok() } })); return ok;
+    if (++notizen > 120) return; const String z = String ((juce::Time::getMillisecondCounterHiRes() - t0) / 1000., 2).paddedLeft (' ', 8) + " s  " + t; const bool erste = notizen == 1; imHintergrund ([z, erste] { auto f = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Start.txt"); f.getParentDirectory().createDirectory(); if (erste && f.getSize() > 60000) f.deleteFile(); f.appendText ((erste ? "\n---- " + juce::Time::getCurrentTime().toString (true, true) + ", Band Architect 0.4.1\n" : String()) + z + "\n"); });
 }
-void BandProcessor::oeffneWeitere (const juce::File& f)
+void BandProcessor::ladePaket (const juce::Array<juce::File>& K, bool nutzer)
 {
-    int k = 0; for (auto* p : { &pack2, &pack3, &pack4 })
+    laedt = true; imHintergrund ([this, K, nutzer]
     {
-        const String n = "BandArchitect_" + String (2 + k++) + ".bapack"; p->close(); for (auto& d : { f.getSiblingFile (n), juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("KieseMusic").getChildFile ("Band Architect").getChildFile (n), juce::File::getSpecialLocation (juce::File::commonApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("Band Architect").getChildFile (n), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads").getChildFile (n) }) if (d.existsAsFile())
+        auto o = std::make_unique<Offen>(); o->nutzer = nutzer; auto auf = [] (ba::Pack& p, const juce::File& f)
         {
            #if JUCE_WINDOWS
-            if (p->open (std::wstring (d.getFullPathName().toWideCharPointer()))) break;
+            return p.open (std::wstring (f.getFullPathName().toWideCharPointer()));
            #else
-            if (p->open (d.getFullPathName().toStdString())) break;
+            return p.open (f.getFullPathName().toStdString());
            #endif
+        };
+        for (auto& f : K) { if (schluss) return; if (f.existsAsFile() && auf (o->p[0], f)) { o->f = f; o->ok = true; break; } }
+        if (o->ok)
+        {
+            notiere ("Paket 1 offen"); const auto g = [] (juce::File::SpecialLocationType t) { return juce::File::getSpecialLocation (t); };
+            for (int k = 1; k < 4; ++k) { const String n = "BandArchitect_" + String (k + 1) + ".bapack"; for (auto& d : { o->f.getSiblingFile (n), g (juce::File::userDocumentsDirectory).getChildFile ("KieseMusic/Band Architect").getChildFile (n), g (juce::File::commonApplicationDataDirectory).getChildFile ("KieseMusic/Band Architect").getChildFile (n), g (juce::File::userHomeDirectory).getChildFile ("Downloads").getChildFile (n) }) { if (schluss) return; if (d.existsAsFile() && auf (o->p[k], d)) { notiere ("Paket " + String (k + 1) + " offen"); break; } } }
+            auto m = g (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Paket.txt"); m.getParentDirectory().createDirectory(); if (m.loadFileAsString() != o->f.getFullPathName()) m.replaceWithText (o->f.getFullPathName());
         }
-    }
+        else notiere ("kein Paket gefunden"); { const juce::ScopedLock l (fertigL); fertig = std::move (o); } juce::MessageManager::callAsync ([this, w = lebt] { if (*w) uebernimmPaket(); });
+    });
 }
-String BandProcessor::paketText() const { return pack.ok() ? "Samples: " + paketDatei.getFullPathName() + (pack2.ok() ? " + 2" : "") + (pack3.ok() ? " + 3" : "") + (pack4.ok() ? " + 4" : "") : "Samples: " + String (pack.fehler.empty() ? "noch kein Paket" : pack.fehler); }
+void BandProcessor::uebernimmPaket()
+{
+    std::unique_ptr<Offen> o; { const juce::ScopedLock l (fertigL); o = std::move (fertig); } if (! o) return; laedt = false;
+    if (! o->ok && ! pack.ok() && paketWunsch != juce::File()) { const auto f = paketWunsch; paketWunsch = juce::File(); ladePaket ({ f }); return; }
+    if (! o->ok && (pack.ok() || o->nutzer)) { if (anUI) anUI ("hinweis", String (juce::CharPointer_UTF8 ("Dieses Paket lie\xc3\x9f sich nicht \xc3\xb6" "ffnen. Ist der Download vollst\xc3\xa4ndig?"))); return; }
+    if (warmT) warmT->stopThread (20000); suspendProcessing (true); bereit = false; eng.stopp(); eng.setPlan ({}); ba::Pack* Z[4] = { &pack, &pack2, &pack3, &pack4 }; for (int k = 0; k < 4; ++k) Z[k]->tausche (o->p[k]); paketDatei = o->ok ? o->f : juce::File();
+    eng.prepare (sr, juce::jmax (64, mxBlk)); eng.setSettings (S); bereit = o->ok; schmutz = true; suspendProcessing (false); if (o->ok) warm(); notiere (o->ok ? "Samples bereit" : "ohne Samples"); if (anUI) anUI ("pack", obj ({ { "pack", paketText() }, { "keinPack", ! o->ok }, { "pack2", pack2.ok() }, { "pack3", pack3.ok() }, { "pack4", pack4.ok() } }));
+}
+void BandProcessor::warteAufPaket() { while (dateiFaden.getNumJobs() > 0) juce::Thread::sleep (2); uebernimmPaket(); }
+String BandProcessor::paketText() const { return pack.ok() ? "Samples: " + paketDatei.getFullPathName() + (pack2.ok() ? " + 2" : "") + (pack3.ok() ? " + 3" : "") + (pack4.ok() ? " + 4" : "") : laedt ? String (juce::CharPointer_UTF8 ("Samples werden ge\xc3\xb6" "ffnet")) : "Samples: " + String (pack.fehler.empty() ? "noch kein Paket" : pack.fehler); }
 /** Samples der spielenden Instrumente vorab in den Speichercache holen, damit nichts ruckelt */
 void BandProcessor::warm()
 {
-    struct W : juce::Thread { ba::Pack &p, &p2, &p3, &p4; std::set<int> s; W (ba::Pack& q, ba::Pack& q2, ba::Pack& q3, ba::Pack& q4, const std::vector<ba::Settings>& z) : Thread ("BA Samples"), p (q), p2 (q2), p3 (q3), p4 (q4) { for (auto& a : z) for (auto& b : a.band) if (b.inst >= 0) s.insert (b.inst); } void run() override { static const std::vector<const char*> N[ba::iCount] = { { "g1", "g2", "m1", "m2" }, { "pi" }, { "ak" }, { "bf", "bp", "bg" }, { "dp", "dn", "dx", "dk", "ds", "dr", "de" }, { "Svs", "Sas", "Scs", "Skb", "Kvs", "Kas", "Kcs", "Kkb", "Pvs", "Pas", "Pcs", "Pkb", "Tvs", "Tas", "Tcs" }, { "Sv1", "Kv1" }, { "Ssa", "Ksa" }, { "Svc", "Scs", "Ksc", "Kgc" }, { "Skb", "Kkb", "Pkb" }, {}, {}, {}, {}, {}, {}, { "CSa", "CAa", "CTa", "CBa", "CSo", "CAo", "CTo", "CBo", "CSu", "CAu", "CTu", "CBu", "CSe", "CAe", "CTe", "CBe" }, { "XBO", "XDO", "XDH", "XLA", "XOO", "XLO", "XMH", "XOS", "XOP" } }; volatile int sum = 0; for (int r = 0; r < 2; ++r) for (int in : s) for (auto* n : N[in]) for (auto& x : (! p.get (n).empty() ? p : ! p2.get (n).empty() ? p2 : ! p3.get (n).empty() ? p3 : p4).get (n)) { const int e = r ? x.n * x.ch : juce::jmin (x.n * x.ch, 24000); for (int i = r ? 24000 : 0; i < e; i += 2048) { if (threadShouldExit()) return; sum = sum + x.d[i]; } } } }; if (warmT) warmT->stopThread (20000); warmT = std::make_unique<W> (pack, pack2, pack3, pack4, S); warmT->startThread (juce::Thread::Priority::low);
+    struct W : juce::Thread { ba::Pack &p, &p2, &p3, &p4; std::set<int> s; W (ba::Pack& q, ba::Pack& q2, ba::Pack& q3, ba::Pack& q4, const std::vector<ba::Settings>& z) : Thread ("BA Samples"), p (q), p2 (q2), p3 (q3), p4 (q4) { for (auto& a : z) for (auto& b : a.band) if (b.inst >= 0) s.insert (b.inst); } void run() override { static const std::vector<const char*> N[ba::iCount] = { { "g1", "g2", "m1", "m2" }, { "pi" }, { "ak" }, { "bf", "bp", "bg" }, { "dp", "dn", "dx", "dk", "ds", "dr", "de" }, { "Svs", "Sas", "Scs", "Skb", "Kvs", "Kas", "Kcs", "Kkb", "Pvs", "Pas", "Pcs", "Pkb", "Tvs", "Tas", "Tcs" }, { "Sv1", "Kv1" }, { "Ssa", "Ksa" }, { "Svc", "Scs", "Ksc", "Kgc" }, { "Skb", "Kkb", "Pkb" }, {}, {}, {}, {}, {}, {}, { "CSa", "CAa", "CTa", "CBa", "CSo", "CAo", "CTo", "CBo", "CSu", "CAu", "CTu", "CBu", "CSe", "CAe", "CTe", "CBe" }, { "XBO", "XDO", "XDH", "XLA", "XOO", "XLO", "XMH", "XOS", "XOP" } }; volatile int sum = 0; juce::int64 gel = 0;
+       #if JUCE_WINDOWS
+        SetThreadPriority (GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+       #endif
+        for (int r = 0; r < 2; ++r) for (int in : s) for (auto* n : N[in]) for (auto& x : (! p.get (n).empty() ? p : ! p2.get (n).empty() ? p2 : ! p3.get (n).empty() ? p3 : p4).get (n)) { const int e = r ? x.n * x.ch : juce::jmin (x.n * x.ch, 24000); for (int i = r ? 24000 : 0; i < e; i += 2048) { if (threadShouldExit()) return; sum = sum + x.d[i]; if ((gel += 4096) > 8000000) { gel = 0; sleep (4); } } } } }; if (warmT) warmT->stopThread (20000); warmT = std::make_unique<W> (pack, pack2, pack3, pack4, S); warmT->startThread (juce::Thread::Priority::low);
 }
 void BandProcessor::prepareToPlay (double r, int n) { sr = r; mxBlk = n; eng.prepare (r, juce::jmin (4096, juce::jmax (64, n))); eng.setSettings (S); schmutz = true; }
 void BandProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuffer& mm)
@@ -54,13 +73,14 @@ void BandProcessor::processBlock (juce::AudioBuffer<float>& b, juce::MidiBuffer&
     juce::ScopedNoDenormals nd; const int n = b.getNumSamples(); b.clear(); double ppq = 0, bpm = hostBpm; bool sp = false; if (auto* ph = getPlayHead()) if (auto p = ph->getPosition()) { sp = p->getIsPlaying(); if (auto x = p->getBpm()) bpm = *x; if (auto x = p->getPpqPosition()) ppq = *x; hostZeit = p->getTimeInSeconds().orFallback (0); double a = 0, z = 0; if (p->getIsLooping()) if (auto l = p->getLoopPoints()) { a = l->ppqStart; z = l->ppqEnd; } hostA = a; hostB = z; } hostBpm = bpm; hostSpielt = sp; if (sp) hostPpq = ppq;
     for (const auto m : mm) { const auto q = m.getMessage(); if (q.isNoteOnOrOff()) { an[(size_t) q.getNoteNumber()] = q.isNoteOn(); seitWechsel = 0; } else if (q.isAllNotesOff() || q.isAllSoundOff()) an.fill (false); }
     if (seitWechsel >= 0 && sp) { seitWechsel += n; if (seitWechsel > sr * .045) { uint16_t pc = 0; int bs = -1; for (int i = 0; i < 128; ++i) if (an[(size_t) i]) { pc |= (uint16_t) (1 << (i % 12)); if (bs < 0) bs = i; } if (bs >= 0) { int a, c, d, e; mf.prepareToWrite (1, a, c, d, e); if (c) { mbuf[(size_t) a] = { ppq - seitWechsel / sr * bpm / 60., pc, (int8_t) bs }; mf.finishedWrite (1); } } seitWechsel = -1; } }
+    if (! bereit && laedt && isNonRealtime()) for (int i = 0; i < 3000 && ! bereit && laedt; ++i) juce::Thread::sleep (10);
     if (! bereit || n == 0) return; const bool v = vor && ! sp; double p = sp ? ppq - versatz : vorPpq.load(); auto* L = b.getWritePointer (0); auto* R = b.getNumChannels() > 1 ? b.getWritePointer (1) : L; const double d = bpm / 60. / sr;
     for (int i = 0; i < n;) { int m = juce::jmin (n - i, 1024, juce::jmin (4096, juce::jmax (64, mxBlk))); if (v) { const double lb = loopB > loopA ? loopB.load() : ende.load(), la = loopB > loopA ? loopA.load() : 0.; if (p >= lb - 1e-9 || p < la - 1e-6) p = la; m = juce::jmax (1, juce::jmin (m, (int) std::ceil ((lb - p) / d))); } const double qa = sp ? hostA - versatz : loopB > loopA ? loopA.load() : 0., qb = sp ? hostB - versatz : loopB > loopA ? loopB.load() : ende.load(); eng.process (L + i, R + i, m, p, bpm, sp || v, qa, qb); if (sp || v) p += m * d; i += m; } if (v) vorPpq = p; pos = p;
 }
 // ------------------------------------------------------------------ Oberflaeche -> Engine
 void BandProcessor::vonUI (const String& t, const var& d)
 {
-    if (t == "hallo") { if (anUI) { anUI ("start", startDaten()); anUI ("akk", akkordDaten()); } }
+    if (t == "hallo") { if (anUI) { notiere ("Oberflaeche meldet sich"); anUI ("start", startDaten()); anUI ("akk", akkordDaten()); } }
     else if (t == "konfig") { if (! (bool) d["probe"]) konfig = d; lesen (d); updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true)); } else if (t == "merk") merk = d;
     else if (t == "vor") spiel ((bool) d ? 1 : 0);
     else if (t == "leer") { if (vor) spiel (0); else if (reaper.da()) reaper.startStopp(); else spiel (1); } // Leertaste: Reaper, sonst eigenes Vorhoeren
@@ -74,31 +94,42 @@ void BandProcessor::vonUI (const String& t, const var& d)
     else if (t == "druck") drucken ((double) d[0], (double) d[1]); else if (t == "midiLeer") { midiZellen.clear(); schmutz = true; }
     else if (t == "schlag") { const int l = juce::jlimit (0, juce::jmax (0, eng.anzahl() - 1), (int) d["lay"]); int w = (int) d["wahl"]; if (w < 0 && (size_t) l < S.size()) { const int pc = (int) d["pc"] == 1; auto x = eigenerSchlag (pc ? "Snares" : "Kicks", d["datei"].toString()); if (! x) return; S[(size_t) l].eig[pc] = x; eng.setSettings (S); } if (eng.anzahl()) eng.e[(size_t) l]->schlag ((int) d["pc"], w, .92f); }
     else if (t == "noten") noten (d); else if (t == "spek") { spekU.clear(); if (auto* a = d.getArray()) for (auto& x : *a) spekU.add (x.toString()); }
-    else if (t == "dateien") { if (anUI) anUI ("dateien", dateien()); } else if (t == "datei") dateiSchreiben (d);
+    else if (t == "dateien") imHintergrund ([this] { scanne (true); }); else if (t == "steht") notiere ("Oberflaeche steht: " + d.toString()); else if (t == "datei") dateiSchreiben (d);
     else if (t == "ordner") { auto o = ordner().getChildFile (d.toString() == "drums" ? "Eigene Drums" : "Stories"); if (d.toString() == "drums") { o.getChildFile ("Kicks").createDirectory(); o.getChildFile ("Snares").createDirectory(); } o.createDirectory(); auto f = o.getChildFile (d.toString()); if (d.toString() != "drums" && d.toString().isNotEmpty() && f.existsAsFile()) f.revealToUser(); else o.startAsProcess(); }
-    else if (t == "pc") { auto f = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect.json"); f.getParentDirectory().createDirectory(); f.replaceWithText (juce::JSON::toString (d)); }
+    else if (t == "pc") { auto f = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect.json"); pcCache = d; imHintergrund ([f, x = juce::JSON::toString (d)] { f.getParentDirectory().createDirectory(); f.replaceWithText (x); }); }
     else if (t == "marken") { juce::Array<var> A; for (auto& m : reaper.marken()) A.add (juce::Array<var> { m.region, m.a, m.b, m.n }); if (anUI) anUI ("marken", A); }
-    else if (t == "eigeneDrums") { if (anUI) anUI ("eigeneDrums", eigeneListe()); }
+    else if (t == "eigeneDrums") { imHintergrund ([this] { eigenerListenlauf(); }); }
 }
 void BandProcessor::spiel (int an) { if (an && hostSpielt && reaper.da()) reaper.stopp(); vor = an != 0; if (vor && loopB <= loopA && vorPpq >= ende - .01) vorPpq = 0; if (vor && loopB > loopA && (vorPpq < loopA || vorPpq >= loopB)) vorPpq = loopA.load(); }
 juce::File BandProcessor::ordner() { if (auto* e = std::getenv ("BAORDNER")) return juce::File (String::fromUTF8 (e)); return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("KieseMusic").getChildFile ("Band Architect"); }
 // ---- Stories als Dateien: Stories/Genre/Name.bastory
-var BandProcessor::dateien()
+/** nur im Hintergrund: listet den Ordner einmal auf und liest allein die Dateien, die neu oder geaendert sind */
+bool BandProcessor::scanne (bool immer)
 {
-    auto o = ordner().getChildFile ("Stories"); juce::Array<var> A; juce::int64 st = 1; for (auto& f : o.findChildFiles (juce::File::findFiles, true, "*.bastory")) { st += f.getLastModificationTime().toMilliseconds() % 100000007 + f.getFullPathName().hashCode64() % 1000003; if (f.getSize() > 2000000) continue; A.add (juce::Array<var> { f.getRelativePathFrom (o).replaceCharacter ('\\', '/'), f.loadFileAsString() }); } dStand = st; return obj ({ { "l", A }, { "ort", o.getFullPathName() } });
+    const double a = juce::Time::getMillisecondCounterHiRes(); auto o = ordner().getChildFile ("Stories"); juce::Array<var> A; juce::int64 st = 1; int neu = 0; std::map<String, Gelesen> G;
+    if (o.isDirectory()) for (const auto& e : juce::RangedDirectoryIterator (o, true, "*.bastory", juce::File::findFiles)) { if (schluss) return false; const auto f = e.getFile(); const auto p = f.getFullPathName(); const auto z = e.getModificationTime().toMilliseconds(); const auto gr = e.getFileSize(); if (gr > 2000000) continue; st += z % 100000007 + p.hashCode64() % 1000003 + gr; auto i = gelesen.find (p); auto& q = G[p]; if (i != gelesen.end() && i->second.zeit == z && i->second.gr == gr) q = std::move (i->second); else { q.zeit = z; q.gr = gr; q.text = f.loadFileAsString(); ++neu; } A.add (juce::Array<var> { f.getRelativePathFrom (o).replaceCharacter ('\\', '/'), q.text }); }
+    gelesen = std::move (G); const bool anders = st != dStand; dStand = st; const double d = juce::Time::getMillisecondCounterHiRes() - a; if (neu || d > 500) notiere (String (A.size()) + " Stories, davon " + String (neu) + " gelesen in " + String (juce::roundToInt (d)) + " ms"); if (! anders && ! immer) return false;
+    const var v = obj ({ { "l", A }, { "ort", o.getFullPathName() } }); { const juce::ScopedLock l (cacheL); dCache = v; } juce::MessageManager::callAsync ([this, v, w = lebt] { if (*w && anUI) anUI ("dateien", v); }); return true;
 }
 void BandProcessor::dateiSchreiben (const var& d)
 {
-    auto o = ordner().getChildFile ("Stories"); auto pfad = [&] (const String& p) { juce::StringArray t; t.addTokens (p, "/", ""); auto f = o; for (int i = 0; i < juce::jmin (2, t.size()); ++i) { auto n = juce::File::createLegalFileName (t[i]).trim(); while (n.startsWithChar ('.')) n = n.substring (1); if (n.isEmpty()) n = "Ohne Namen"; f = f.getChildFile (n); } return f; };
-    bool ok = true; if (auto* a = d["schreib"].getArray()) for (auto& x : *a) { auto f = pfad (x[0].toString()); ok &= f.getParentDirectory().createDirectory().wasOk() && f.replaceWithText (x[1].toString()); }
-    if (auto* a = d["weg"].getArray()) for (auto& x : *a) { auto f = pfad (x.toString()); if (f.existsAsFile() && f.hasFileExtension ("bastory")) { if (! f.moveToTrash()) f.deleteFile(); if (f.getParentDirectory() != o && f.getParentDirectory().getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0) f.getParentDirectory().deleteFile(); } }
-    if (! ok && anUI) anUI ("hinweis", String (juce::CharPointer_UTF8 ("Die Datei lie\xc3\x9f sich nicht schreiben. Ist der Ordner Dokumente freigegeben?"))); if (anUI) anUI ("dateien", dateien());
+    imHintergrund ([this, d]
+    {
+        auto o = ordner().getChildFile ("Stories"); auto pfad = [&] (const String& p) { juce::StringArray t; t.addTokens (p, "/", ""); auto f = o; for (int i = 0; i < juce::jmin (2, t.size()); ++i) { auto n = juce::File::createLegalFileName (t[i]).trim(); while (n.startsWithChar ('.')) n = n.substring (1); if (n.isEmpty()) n = "Ohne Namen"; f = f.getChildFile (n); } return f; };
+        bool ok = true; if (auto* a = d["schreib"].getArray()) for (auto& x : *a) { auto f = pfad (x[0].toString()); ok &= f.getParentDirectory().createDirectory().wasOk() && f.replaceWithText (x[1].toString()); gelesen.erase (f.getFullPathName()); }
+        if (auto* a = d["weg"].getArray()) for (auto& x : *a) { auto f = pfad (x.toString()); if (f.existsAsFile() && f.hasFileExtension ("bastory")) { if (! f.moveToTrash()) f.deleteFile(); if (f.getParentDirectory() != o && f.getParentDirectory().getNumberOfChildFiles (juce::File::findFilesAndDirectories) == 0) f.getParentDirectory().deleteFile(); } }
+        if (! ok) juce::MessageManager::callAsync ([this, w = lebt] { if (*w && anUI) anUI ("hinweis", String (juce::CharPointer_UTF8 ("Die Datei lie\xc3\x9f sich nicht schreiben. Ist der Ordner Dokumente freigegeben?"))); }); scanne (true);
+    });
 }
 void BandProcessor::storyImport (const juce::Array<juce::File>& L)
 {
-    auto o = ordner().getChildFile ("Stories"); int n = 0; for (auto& f : L) { auto v = juce::JSON::parse (f); if (! v.isObject() || v["art"].toString() != "Story") continue; auto g = juce::File::createLegalFileName (v["g"].toString()).trim(); auto z = o.getChildFile (g.isEmpty() ? String ("Eigene") : g); z.createDirectory(); auto ziel = z.getChildFile (f.getFileNameWithoutExtension() + ".bastory"); if (ziel != f && f.copyFileTo (ziel)) ++n; else if (ziel == f) ++n; }
-    if (anUI) { anUI ("dateien", dateien()); anUI ("hinweis", n == 0 ? String (juce::CharPointer_UTF8 ("Das war keine Story-Datei von Band Architect.")) : n == 1 ? String ("Story importiert.") : String (n) + " Stories importiert."); }
+    imHintergrund ([this, L]
+    {
+        auto o = ordner().getChildFile ("Stories"); int n = 0; for (auto& f : L) { auto v = juce::JSON::parse (f); if (! v.isObject() || v["art"].toString() != "Story") continue; auto g = juce::File::createLegalFileName (v["g"].toString()).trim(); auto z = o.getChildFile (g.isEmpty() ? String ("Eigene") : g); z.createDirectory(); auto ziel = z.getChildFile (f.getFileNameWithoutExtension() + ".bastory"); if (ziel != f && f.copyFileTo (ziel)) ++n; else if (ziel == f) ++n; }
+        scanne (true); juce::MessageManager::callAsync ([this, n, w = lebt] { if (*w && anUI) anUI ("hinweis", n == 0 ? String (juce::CharPointer_UTF8 ("Das war keine Story-Datei von Band Architect.")) : n == 1 ? String ("Story importiert.") : String (n) + " Stories importiert."); });
+    });
 }
+void BandProcessor::eigenerListenlauf() { const var v = eigeneListe(); { const juce::ScopedLock l (cacheL); eCache = v; } juce::MessageManager::callAsync ([this, v, w = lebt] { if (*w && anUI) anUI ("eigeneDrums", v); }); }
 // ---- eigene Kick- und Snare-Aufnahmen
 var BandProcessor::eigeneListe() { auto o = ordner().getChildFile ("Eigene Drums"); juce::Array<var> r; for (auto* n : { "Kicks", "Snares" }) { juce::Array<var> a; for (auto& f : o.getChildFile (n).findChildFiles (juce::File::findFiles, false, "*.wav;*.aif;*.aiff;*.flac")) a.add (f.getFileName()); r.add (a); } return r; }
 std::shared_ptr<const ba::Eigen> BandProcessor::eigenerSchlag (const String& ord, const String& name)
@@ -171,7 +202,7 @@ void BandProcessor::planen()
 }
 void BandProcessor::timerCallback()
 {
-    ++tick; if (reaper.da() && ! hostSpielt && ! vor) { const double c = reaper.cursorPpq(); if (std::abs (c - rCur) > 1e-4) { rCur = c; vorPpq = juce::jmax (0., c - versatz); } } if (tick % 12 == 0 && src == 1) sucheAkkorde(); if (mf.getNumReady()) sichereMidi(); if (std::abs (planBpm - (float) hostBpm.load()) > .3f && tick % 6 == 0) schmutz = true; if (schmutz && tick % 2 == 0) planen(); if (tick % 60 == 0 && anUI) { juce::int64 st = 1; for (auto& f : ordner().getChildFile ("Stories").findChildFiles (juce::File::findFiles, true, "*.bastory")) st += f.getLastModificationTime().toMilliseconds() % 100000007 + f.getFullPathName().hashCode64() % 1000003; if (dStand && st != dStand) anUI ("dateien", dateien()); } if (anUI) anUI ("live", liveDaten());
+    ++tick; if (reaper.da() && ! hostSpielt && ! vor) { const double c = reaper.cursorPpq(); if (std::abs (c - rCur) > 1e-4) { rCur = c; vorPpq = juce::jmax (0., c - versatz); } } if (tick % 12 == 0 && src == 1) sucheAkkorde(); if (mf.getNumReady()) sichereMidi(); if (std::abs (planBpm - (float) hostBpm.load()) > .3f && tick % 6 == 0) schmutz = true; if (schmutz && tick % 2 == 0) planen(); if (tick % 125 == 0 && anUI && ! scannt.exchange (true)) imHintergrund ([this] { scanne (false); scannt = false; }); if (anUI) anUI ("live", liveDaten());
 }
 void BandProcessor::sucheAkkorde()
 {
@@ -181,7 +212,7 @@ void BandProcessor::sichereMidi()
 {
     int a, b, c, d; const int n = mf.getNumReady(); mf.prepareToRead (n, a, b, c, d); bool neu = false; auto eins = [&] (const MidiWechsel& w) { if (w.ppq < -.2 || juce::BigInteger ((int) w.pcs).countNumberOfSetBits() < 2) return; const int z = juce::jmax (0, (int) std::floor ((w.ppq + .35) / 2.)); const String k = chordAusMidi (w.pcs, w.bass); if (midiZellen[z] != k) { midiZellen[z] = k; neu = true; } }; for (int i = 0; i < b; ++i) eins (mbuf[(size_t) (a + i)]); for (int i = 0; i < d; ++i) eins (mbuf[(size_t) (c + i)]); mf.finishedRead (b + d); if (neu && src == 2) schmutz = true;
 }
-var BandProcessor::startDaten() { juce::Array<var> P, K; for (auto& p : ba::patterns()) P.add (juce::Array<var> { ba::instId (p.inst), String::fromUTF8 (p.cat), String::fromUTF8 (p.name) }); for (int i = ba::iPad; i <= ba::iOrg; ++i) for (auto& k : ba::klaenge (i)) K.add (juce::Array<var> { ba::instId (i), String::fromUTF8 (k.kat), String::fromUTF8 (k.name) }); return obj ({ { "pat", P }, { "klang", K }, { "merk", merk }, { "pack", paketText() }, { "keinPack", ! pack.ok() }, { "pack2", pack2.ok() }, { "pack3", pack3.ok() }, { "pack4", pack4.ok() }, { "pc", juce::JSON::parse (juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect.json")) }, { "eigeneDrums", eigeneListe() }, { "dateien", dateien() }, { "reaper", reaper.da() }, { "test", std::getenv ("BA_PROTOKOLL") != nullptr } }); }
+var BandProcessor::startDaten() { var e, f; { const juce::ScopedLock l (cacheL); e = eCache; f = dCache; } if (! e.isArray()) e = juce::Array<var> { juce::Array<var>(), juce::Array<var>() }; juce::Array<var> P, K; for (auto& p : ba::patterns()) P.add (juce::Array<var> { ba::instId (p.inst), String::fromUTF8 (p.cat), String::fromUTF8 (p.name) }); for (int i = ba::iPad; i <= ba::iOrg; ++i) for (auto& k : ba::klaenge (i)) K.add (juce::Array<var> { ba::instId (i), String::fromUTF8 (k.kat), String::fromUTF8 (k.name) }); return obj ({ { "pat", P }, { "klang", K }, { "merk", merk }, { "pack", paketText() }, { "keinPack", ! pack.ok() && ! laedt }, { "pack2", pack2.ok() }, { "pack3", pack3.ok() }, { "pack4", pack4.ok() }, { "pc", pcCache }, { "laedt", laedt.load() }, { "eigeneDrums", e }, { "dateien", f }, { "reaper", reaper.da() }, { "test", std::getenv ("BA_PROTOKOLL") != nullptr } }); }
 var BandProcessor::liveDaten()
 {
     auto r = [] (float x) { return juce::roundToInt (x * 1000) / 1000.0; }; auto* m = new juce::DynamicObject(); auto* t = new juce::DynamicObject(); for (auto& s : spuren) if (s.lay < eng.anzahl()) { auto& e = *eng.e[(size_t) s.lay]; m->setProperty (juce::Identifier (s.u), juce::Array<var> { r (e.meter[s.inst * 2].load()), r (e.meter[s.inst * 2 + 1].load()), r (e.gr[s.inst].load()) }); if (s.inst == ba::iDrums) { juce::Array<var> q; for (auto& x : e.trom) q.add (r (x.exchange (0))); t->setProperty (juce::Identifier (s.u), q); } }
@@ -201,5 +232,5 @@ void BandProcessor::drucken (double a, double b)
         std::shared_ptr<bool> lebend = std::make_shared<bool> (true); ~D() override { *lebend = false; } void melde (const String& m) { juce::MessageManager::callAsync ([pp = &p, m, l = lebend] { if (*l && pp->anUI) pp->anUI ("druck", m); }); } }; druckT = std::make_unique<D> (*this, S, plan, a, b, dir); druckT->startThread();
 }
 void BandProcessor::getStateInformation (juce::MemoryBlock& mb) { auto o = obj ({ { "v", 2 }, { "merk", merk }, { "konfig", konfig }, { "paket", paketDatei.getFullPathName() } }); auto* m = new juce::DynamicObject(); for (auto& z : midiZellen) m->setProperty (juce::Identifier ("z" + String (z.first)), z.second); o.getDynamicObject()->setProperty ("midi", var (m)); const auto s = juce::JSON::toString (o, true); mb.replaceAll (s.toRawUTF8(), s.getNumBytesAsUTF8()); }
-void BandProcessor::setStateInformation (const void* d, int n) { const auto o = juce::JSON::parse (String::fromUTF8 ((const char*) d, n)); if (! o.isObject()) return; merk = (int) o["v"] >= 2 ? o["merk"] : var(); konfig = (int) o["v"] >= 2 ? o["konfig"] : var(); midiZellen.clear(); if (auto* m = o["midi"].getDynamicObject()) for (auto& p : m->getProperties()) midiZellen[p.name.toString().substring (1).getIntValue()] = p.value.toString(); if (! pack.ok()) { juce::File f (o["paket"].toString()); if (f.existsAsFile()) ladePaket (f); } if (konfig.isObject()) lesen (konfig); if (anUI) anUI ("start", startDaten()); }
+void BandProcessor::setStateInformation (const void* d, int n) { const auto o = juce::JSON::parse (String::fromUTF8 ((const char*) d, n)); if (! o.isObject()) return; merk = (int) o["v"] >= 2 ? o["merk"] : var(); konfig = (int) o["v"] >= 2 ? o["konfig"] : var(); midiZellen.clear(); if (auto* m = o["midi"].getDynamicObject()) for (auto& p : m->getProperties()) midiZellen[p.name.toString().substring (1).getIntValue()] = p.value.toString(); if (! pack.ok()) { juce::File f (o["paket"].toString()); if (o["paket"].toString().isNotEmpty()) { if (laedt) paketWunsch = f; else ladePaket ({ f }); } } if (konfig.isObject()) lesen (konfig); if (anUI) anUI ("start", startDaten()); }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new BandProcessor(); }

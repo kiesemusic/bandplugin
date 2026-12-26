@@ -26,6 +26,13 @@ class Pack
 public:
     std::unordered_map<std::string, std::vector<Smp>> I; std::string fehler;
     ~Pack() { close(); }
+    void tausche (Pack& o) { std::swap (I, o.I); std::swap (fehler, o.fehler); std::swap (base, o.base); std::swap (size, o.size);
+       #ifdef _WIN32
+        std::swap (fh, o.fh); std::swap (mh, o.mh);
+       #else
+        std::swap (fd, o.fd);
+       #endif
+    }
     bool ok() const { return base != nullptr; }
     const std::vector<Smp>& get (const std::string& k) const { static const std::vector<Smp> e; auto i = I.find (k); return i == I.end() ? e : i->second; }
    #ifdef _WIN32

@@ -18,6 +18,7 @@ foreach ($va in $Varianten) {
   $exe = (Resolve-Path "$B/BandArchitect_artefacts/Release/Standalone/Band Architect.exe").Path; $env:BA_PROTOKOLL = "$PWD\protokoll_$n.txt"
   $p = Start-Process $exe -PassThru; $null = $p.Handle; foreach ($i in 1..4) { Start-Sleep 8; "   nach $($i*8) s beendet: " + $p.HasExited; Bild "${n}_$i" }
   $lebt = -not $p.HasExited; if ($lebt) { $p.Kill() } else { "   Code 0x{0:X8}" -f $p.ExitCode; $q = Start-Process $cdb -ArgumentList '-g','-G','-lines','-logo',"cdb_$n.txt",'-c','"kn 30;q"',"`"$exe`"" -PassThru; Start-Sleep 35; if (-not $q.HasExited) { $q.Kill() }; Get-Content "cdb_$n.txt" | Where-Object { $_ -notmatch '^ModLoad|NatVis' } | Select-Object -Last 45 }
+  "Start-Protokoll:"; Get-Content "$env:APPDATA\KieseMusic\BandArchitect_Start.txt" -ErrorAction SilentlyContinue
   Get-Content "protokoll_$n.txt" -ErrorAction SilentlyContinue; $steht = (Test-Path "protokoll_$n.txt") -and (Select-String -Path "protokoll_$n.txt" -Pattern 'Bildrate' -Quiet); "Fenster: lebt=$lebt steht=$steht"
   Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   if (-not ($lebt -and $steht)) { continue }

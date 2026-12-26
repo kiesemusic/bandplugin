@@ -72,9 +72,9 @@ const paket=d=>{BA.pack=d.pack;BA.keinPack=d.keinPack;BA.pack2=d.pack2;BA.pack3=
 const emp={start:d=>{paket(d);BA.reaper=d.reaper;if(da){kAlt='';zeichne();}else starte(d);},live:d=>{Object.assign(BA.live,d);BA.live.neu=true;},akk:d=>{BA.z=d.z;BA.demo=d.demo;BA.info=d.info;BA.ton=d.ton;zeichne();},pack:d=>{paket(d);zeichne();},druck:d=>{S.druckT=d;if(!/%/.test(d))hinweis(d);zeichne();},hinweis:d=>hinweis(d),dateien:d=>dateienDa(d),marken:d=>ausMarken(d),eigeneDrums:d=>{BA.eigen=d;zeichne();},noten:d=>{const f=nWart[d.nr];delete nWart[d.nr];if(f)f(d);}};
 window.onerror=(m,q,l,c)=>{BA.send('fehler',m+' '+(q||'').split('/').pop()+':'+l+':'+c);};
 const nimm=m=>{const f=emp[m.t];if(f)try{f(m.d);}catch(e){window.onerror(e.message+' '+(e.stack||'').slice(0,300),m.t,0,0);}};
-if(BR){let nr=0,weg=false;BR.addEventListener('ba',m=>{if(!weg)nimm(m);});BA.send('hallo');
+if(BR){let nr=0,weg=false;BR.addEventListener('ba',m=>{if(!weg||!da)nimm(m);});BA.send('hallo');
  // kommt ueber die Ereignisse nichts an, holt sich die Seite die Daten selbst ab
  window.BAnimm=L=>{for(const m of L){if(m.t==='nr')nr=m.d;else nimm(m);}};const hol=()=>{const x=document.createElement('script');x.charset='utf-8';const f=()=>{x.remove();setTimeout(hol,document.hidden?400:40);};x.onload=f;x.onerror=()=>{BA.fehl=(BA.fehl||0)+1;f();};x.src='api/neu/'+nr+'/'+(++BA.zl);document.head.appendChild(x);};BA.zl=0;
- let vs=0;const ruf=()=>{if(da)return;vs++;if(vs===3){weg=true;hol();}BA.send('hallo');setTimeout(ruf,500);};setTimeout(ruf,500);
+ let vs=0;const ruf=()=>{if(da)return;vs++;if(vs===3){weg=true;hol();}BA.send('hallo');setTimeout(ruf,1500);};setTimeout(ruf,1200);
  setTimeout(()=>{if(!da)document.body.insertAdjacentHTML('beforeend','<p style="color:#fff;font:16px sans-serif;padding:40px">Die Oberfläche bekommt keine Antwort vom Plugin. Bitte das Fenster schließen und neu öffnen. ('+[vs,weg,nr,BA.zl,BA.fehl||0]+')</p>');},12000);}
 else window.BAtest=emp;
