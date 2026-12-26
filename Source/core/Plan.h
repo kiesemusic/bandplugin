@@ -21,7 +21,7 @@ struct Ev
 {
     double t = 0, d = 0; float dt = 0, vel = .7f; int16_t note = 0; uint8_t kind = kPluck, inst = 0, line = 0, art = 0, str = 0, dyn = 0; int8_t up = 0; uint8_t nb = 0, leg = 0, gest = 0; float rel = .05f, tone = 0, pan = 0, sp = 0, len = 0; Bend b[4] {}; uint32_t rnd = 0; bool frei = false;
 };
-struct Dyn { std::vector<std::pair<double, float>> p; float at (double t) const { if (p.empty()) return .6f; auto i = std::upper_bound (p.begin(), p.end(), t, [] (double x, const std::pair<double, float>& q) { return x < q.first; }); if (i == p.begin()) return p.front().second; if (i == p.end()) return p.back().second; auto j = i - 1; const float u = (float) ((t - j->first) / std::max (1e-6, i->first - j->first)); return j->second + (i->second - j->second) * smooth (u); } };
+struct Dyn { std::vector<std::pair<double, float>> p; float at (double t) const { if (p.empty()) return .6f; auto i = std::upper_bound (p.begin(), p.end(), t, [] (double x, const std::pair<double, float>& q) { return x < q.first; }); if (i == p.begin()) return p.front().second; if (i == p.end()) return p.back().second; auto j = i - 1; const float u = (float) ((t - j->first) / ba::mx (1e-6, i->first - j->first)); return j->second + (i->second - j->second) * smooth (u); } };
 struct Plan { std::vector<Ev> ev[iCount]; std::map<int, Dyn> dyn; double laenge = 0; std::vector<Chord> cells; };
 
 // Pattern-Namen: Reihenfolge ist zugleich die Nummer, die GUI liest dieselbe Liste
@@ -52,7 +52,7 @@ public:
 private:
     struct Riff { double t, d; int k, n; float ac; bool up; std::vector<std::pair<double, int>> l; }; // k: 0 Mute, 1 Powerchord, 2 Oktave, 3 Lauf, 4 Reibung
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
-    const Chord& ch (int bar, double p = 0) const { return C[(size_t) std::min ((int) C.size() - 1, std::max (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
+    const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }
     std::array<bool, 12> L (int bar, double p = 0) const { return localScale (sc, ch (bar, p)); }
     struct Ctx { int inst, bar, pat; float lv; bool ref, first, last; uint64_t seed; };

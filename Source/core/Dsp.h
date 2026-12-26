@@ -7,6 +7,9 @@
 #include <array>
 #include <algorithm>
 namespace ba {
+// Kleinster/groesster Wert als Wert statt als Referenz: std::min/max mit Zwischenwerten ist der wahrscheinliche Grund fuer den Windows-Absturz in Planner::ch (Code unter ASan und Valgrind sauber)
+template <class T> constexpr T mn (T a, T b) { return b < a ? b : a; }
+template <class T> constexpr T mx (T a, T b) { return a < b ? b : a; }
 constexpr double kPi = 3.14159265358979323846;
 inline float db (float d) { return std::pow (10.0f, d / 20.0f); }
 inline float clampf (float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
@@ -33,7 +36,7 @@ struct Biquad
     enum T { LP, HP, PK, LS, HS };
     void set (T t, double fs, double f, double q, double g = 0)
     {
-        f = std::min (f, fs * .47); const double A = std::pow (10, g / 40), w = 2 * kPi * f / fs, c = std::cos (w), s = std::sin (w), al = s / (2 * q), r = 2 * std::sqrt (A) * al; double B0, B1, B2, A0, A1, A2;
+        f = ba::mn (f, fs * .47); const double A = std::pow (10, g / 40), w = 2 * kPi * f / fs, c = std::cos (w), s = std::sin (w), al = s / (2 * q), r = 2 * std::sqrt (A) * al; double B0, B1, B2, A0, A1, A2;
         switch (t)
         {
             case LP: B0 = (1 - c) / 2; B1 = 1 - c; B2 = B0; A0 = 1 + al; A1 = -2 * c; A2 = 1 - al; break;
@@ -52,7 +55,7 @@ struct Pole { float z = 0, a = 1; void set (double fs, double f) { a = (float) (
 struct Fir // direkte Faltung, kurz genug fuer null Latenz
 {
     std::vector<float> h, x; int n = 0, w = 0;
-    void set (const std::vector<float>& ir) { n = (int) ir.size(); h.assign (ir.rbegin(), ir.rend()); x.assign ((size_t) (2 * std::max (1, n)), 0.f); w = 0; }
+    void set (const std::vector<float>& ir) { n = (int) ir.size(); h.assign (ir.rbegin(), ir.rend()); x.assign ((size_t) (2 * ba::mx (1, n)), 0.f); w = 0; }
     inline float operator() (float v)
     {
         if (! n) return v;
@@ -122,7 +125,7 @@ struct Reverb // FDN mit acht Linien, moduliert
     {
         static const double T[8] = { .0297, .0371, .0411, .0437, .0533, .0617, .0683, .0797 }; Rng r ((uint64_t) seed);
         for (int k = 0; k < 8; ++k) { n[k] = (int) (T[k] * size * fs * r.u (.97f, 1.03f)); d[k].assign ((size_t) n[k] + 64, 0.f); w[k] = 0; fb[k] = (float) std::pow (10, -3.0 * n[k] / (t60 * fs)); z[k] = 0; }
-        pn = std::max (1, (int) (pre * fs)); pd.assign ((size_t) pn, 0.f); pw = 0; inc = 2 * kPi * .35 / fs; dampC = (float) std::exp (-2 * kPi * hi / fs); in1.set (Biquad::HP, fs, lo, .707); in2.set (Biquad::LP, fs, std::min (hi * 1.6, 15000.0), .707);
+        pn = ba::mx (1, (int) (pre * fs)); pd.assign ((size_t) pn, 0.f); pw = 0; inc = 2 * kPi * .35 / fs; dampC = (float) std::exp (-2 * kPi * hi / fs); in1.set (Biquad::HP, fs, lo, .707); in2.set (Biquad::LP, fs, ba::mn (hi * 1.6, 15000.0), .707);
     }
     inline void operator() (float L, float R, float& oL, float& oR)
     {
@@ -138,7 +141,7 @@ struct Echo // Ping-Pong, ducken uebernimmt der Kanal
 {
     std::vector<float> a, b; int w = 0; Pole la, lb; float fb = .36f; int len = 1;
     void set (double fs) { a.assign ((size_t) (fs * 2.2), 0.f); b = a; la.set (fs, 3600); lb.set (fs, 3600); w = 0; }
-    void time (double fs, double s) { len = std::max (1, std::min ((int) a.size() - 2, (int) (fs * s))); }
+    void time (double fs, double s) { len = ba::mx (1, ba::mn ((int) a.size() - 2, (int) (fs * s))); }
     inline void operator() (float x, float& L, float& R) { const int n = (int) a.size(), r = (w - len + n) % n; L = la.lp (a[(size_t) r]); R = lb.lp (b[(size_t) r]); a[(size_t) w] = x + R * fb; b[(size_t) w] = L; if (++w >= n) w = 0; }
     void reset() { std::fill (a.begin(), a.end(), 0.f); std::fill (b.begin(), b.end(), 0.f); }
 };
