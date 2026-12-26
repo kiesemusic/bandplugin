@@ -150,4 +150,11 @@ struct Echo // Ping-Pong, ducken uebernimmt der Kanal
     inline void operator() (float x, float& L, float& R) { const int n = (int) a.size(), r = (w - len + n) % n; L = la.lp (a[(size_t) r]); R = lb.lp (b[(size_t) r]); a[(size_t) w] = x + R * fb; b[(size_t) w] = L; if (++w >= n) w = 0; }
     void reset() { std::fill (a.begin(), a.end(), 0.f); std::fill (b.begin(), b.end(), 0.f); }
 };
+/** Betragsspektrum eines reellen Blocks (Zweierpotenz), Ergebnis in den ersten n/2 Werten */
+inline void spektrumVon (std::vector<float>& x, int n)
+{
+    std::vector<float> im ((size_t) n, 0.f); for (int i = 1, j = 0; i < n; ++i) { int b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) std::swap (x[(size_t) i], x[(size_t) j]); }
+    for (int l = 2; l <= n; l <<= 1) { const double a = -2 * kPi / l; const float wr = (float) std::cos (a), wi = (float) std::sin (a); for (int i = 0; i < n; i += l) { float cr = 1, ci = 0; for (int k = 0; k < l / 2; ++k) { const size_t p = (size_t) (i + k), q = p + (size_t) l / 2; const float r = x[q] * cr - im[q] * ci, m = x[q] * ci + im[q] * cr; x[q] = x[p] - r; im[q] = im[p] - m; x[p] += r; im[p] += m; const float t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+    for (int i = 0; i < n / 2; ++i) x[(size_t) i] = std::sqrt (x[(size_t) i] * x[(size_t) i] + im[(size_t) i] * im[(size_t) i]);
+}
 } // namespace ba

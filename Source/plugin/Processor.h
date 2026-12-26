@@ -3,6 +3,7 @@
 #include "../core/Engine.h"
 #include "KMChordLink.h"
 #include "Reaper.h"
+#include <set>
 class BandProcessor : public juce::AudioProcessor, private juce::Timer
 {
 public:
@@ -14,12 +15,12 @@ public:
     void prepareToPlay (double, int) override; void releaseResources() override {} void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     void getStateInformation (juce::MemoryBlock&) override; void setStateInformation (const void*, int) override; juce::AudioProcessorEditor* createEditor() override; bool hasEditor() const override { return true; } juce::VST3ClientExtensions* getVST3ClientExtensions() override { return &reaper; }
     // ---- Oberflaeche
-    void vonUI (const juce::String& t, const juce::var& d); std::function<void (const juce::String&, const juce::var&)> anUI; std::function<void (const juce::Array<juce::File>&)> gedruckt; juce::var startDaten(); juce::var liveDaten(); juce::var akkordDaten(); juce::Array<juce::File> letzterDruck;
-    bool ladePaket (const juce::File&); bool paketDa() const { return pack.ok(); } bool paket2Da() const { return pack2.ok(); } ReaperBruecke reaper;
+    void vonUI (const juce::String& t, const juce::var& d); std::function<void (const juce::String&, const juce::var&)> anUI; std::function<void (const juce::Array<juce::File>&)> gedruckt; juce::var startDaten(); static juce::File ordner(); void storyImport (const juce::Array<juce::File>&); juce::var liveDaten(); juce::var akkordDaten(); juce::Array<juce::File> letzterDruck;
+    bool ladePaket (const juce::File&); bool paketDa() const { return pack.ok(); } bool paket2Da() const { return pack2.ok(); } bool paket3Da() const { return pack3.ok(); } ReaperBruecke reaper;
 private:
-    void timerCallback() override; void lesen (const juce::var& k); void planen(); void sucheAkkorde(); void warm(); void drucken (double a, double b); juce::String paketText() const; std::vector<ba::Chord> zellen(); void sichereMidi(); void oeffne2 (const juce::File&); void spiel (int an);
-    ba::Pack pack, pack2; ba::Engine eng; ba::Planner planer; ba::Settings S; std::vector<ba::Chord> C; juce::var merk, konfig; juce::File paketDatei;
-    std::atomic<double> hostPpq { 0 }, hostBpm { 120 }, hostZeit { 0 }, pos { 0 }, vorPpq { 0 }, versatz { 0 }, loopA { 0 }, loopB { 0 }, ende { 208 }; std::atomic<bool> hostSpielt { false }, vor { false }, bereit { false }; double sr = 48000; int mxBlk = 512;
+    void timerCallback() override; void lesen (const juce::var& k); void planen(); void sucheAkkorde(); void warm(); void drucken (double a, double b); juce::String paketText() const; std::vector<ba::Chord> zellen(); void sichereMidi(); void oeffneWeitere (const juce::File&); void klangLesen (ba::Settings&, int, const juce::var&, const juce::var&); void noten (const juce::var&); juce::var dateien(); void dateiSchreiben (const juce::var&); juce::var spektrum(); std::shared_ptr<const ba::Eigen> eigenerSchlag (const juce::String& ord, const juce::String& name); juce::var eigeneListe(); void spiel (int an);
+    ba::Pack pack, pack2, pack3; ba::Buehne eng; ba::Planner planer, planerN; std::vector<ba::Settings> S { ba::Settings() }; struct Spur { juce::String u, name; int lay, inst; }; std::vector<Spur> spuren; bool probe = false; juce::StringArray spekU; std::map<juce::String, std::vector<float>> spekG; std::map<juce::String, std::pair<juce::Time, std::shared_ptr<const ba::Eigen>>> eigenC; juce::int64 dStand = 0; double schlA = 0, schlB = 0; std::shared_ptr<bool> lebt = std::make_shared<bool> (true); std::vector<ba::Chord> C; juce::var merk, konfig; juce::File paketDatei;
+    std::atomic<double> hostPpq { 0 }, hostBpm { 120 }, hostZeit { 0 }, pos { 0 }, vorPpq { 0 }, versatz { 0 }, loopA { 0 }, loopB { 0 }, hostA { 0 }, hostB { 0 }, ende { 208 }; std::atomic<bool> hostSpielt { false }, vor { false }, bereit { false }; double sr = 48000; int mxBlk = 512;
     int src = 0, start = 1, takte = 32; uint64_t wurf = 1; std::vector<ba::Chord> eigene, demo; bool schleife = true, istDemo = false; std::map<int, juce::String> korr; bool schmutz = true; float planBpm = 0; double rCur = -1; int tick = 0; kmchord::Timeline tl; juce::Time tlZeit; double tlPpq0 = 0; juce::String info, letzteAkk;
     struct MidiWechsel { double ppq; uint16_t pcs; int8_t bass; }; juce::AbstractFifo mf { 1024 }; std::array<MidiWechsel, 1024> mbuf {}; std::array<bool, 128> an {}; int seitWechsel = -1; std::map<int, juce::String> midiZellen; // halber Takt -> Akkordname
     std::unique_ptr<juce::Thread> druckT, warmT; juce::CriticalSection packLock; JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BandProcessor)

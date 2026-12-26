@@ -36,6 +36,13 @@ jobs:
           path: paket
           run-id: 51954542127
           github-token: ${{ github.token }}
+      - name: Drittes Paket holen
+        uses: actions/download-artifact@v4
+        with:
+          name: Band-Architect-Samples-3
+          path: paket
+          run-id: 51983471133
+          github-token: ${{ github.token }}
       - name: Bauen und pruefen
         shell: pwsh
         run: ./tools/windows.ps1

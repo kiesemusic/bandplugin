@@ -3,27 +3,33 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ" }; return N[i]; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iChor, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "choir" }; return N[i]; }
 inline bool istSynth (int i) { return i >= iPad && i <= iOrg; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
-struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
-struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = 2; float virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt, .5 = neutral
+/** Aenderung aus dem Noten-Editor, gespeichert als Funktion im Akkord. k >= 0: Akkordton Nr. k, k < 0: Leiterstufe -k-1 ueber dem Grundton; ref: Lage (bei Drums das Teil) */
+struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60; };
+struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
+struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = -1; float uA = .35f, uT = .7f, virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt (absolut), leer = Staerke des Blocks; uA/uT: wie aufwendig die Wege in den naechsten Akkord und in den naechsten Teil sind, ueb >= 0 legt sie fest
 enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
 struct Part { double a = 0, b = 4; int art = aSonst; };
 struct Band4 { float f = 1000, g = 0, q = .8f; }; // EQ-Band im Mischpult
+struct Smp;
+using Eigen = std::vector<Smp>;
 struct Settings
 {
+    int lay = 0; int wahl[2] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; Kick und Snare: 0 wie im Set, 1.. Auswahl, -1 eigene Datei
+    int vokal = -1; float cPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
     std::vector<Slot> band; std::vector<Part> parts; float bpm = 120;
-    int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
+    int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
     float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
     float sPeg[5], sPan[5] {}; // Streichergruppe: Celli, Bratschen, Geigen 2, Geigen 1, Baesse
     float syn[iCount][6]; // Synth: Farbe, Bewegung, Breite, Einschwingen, Ausklang, Pumpen; .5 = wie im Klang vorgesehen
     float sumTief = 0, sumMitte = 0, sumAir = 0, sumGlue = .35f, sumDruck = 0;
-    Settings() { for (int i = 0; i < iCount; ++i) { hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; }
+    Settings() { for (int i = 0; i < iCount; ++i) { hallL[i] = .5f; hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; hall[iChor] = .6f; }
 };
 enum Kind : uint8_t { kPluck, kBow, kChoke };
 struct Bend { float t, d, w; }; // s nach Beginn, Halbtoene, Dauer
@@ -32,7 +38,8 @@ struct Ev
     double t = 0, d = 0; float dt = 0, vel = .7f; int16_t note = 0; uint8_t kind = kPluck, inst = 0, line = 0, art = 0, str = 0, dyn = 0; int8_t up = 0; uint8_t nb = 0, leg = 0, gest = 0; float rel = .05f, tone = 0, pan = 0, sp = 0, len = 0; Bend b[4] {}; uint32_t rnd = 0; bool frei = false;
 };
 struct Dyn { std::vector<std::pair<double, float>> p; float at (double t) const { if (p.empty()) return .6f; auto i = std::upper_bound (p.begin(), p.end(), t, [] (double x, const std::pair<double, float>& q) { return x < q.first; }); if (i == p.begin()) return p.front().second; if (i == p.end()) return p.back().second; auto j = i - 1; const float u = (float) ((t - j->first) / ba::mx (1e-6, i->first - j->first)); return j->second + (i->second - j->second) * smooth (u); } };
-struct Plan { std::vector<Ev> ev[iCount]; std::map<int, Dyn> dyn; double laenge = 0; std::vector<Chord> cells; };
+struct Riff { double t, d; int k, n; float ac; bool up; std::vector<std::pair<double, int>> l; }; // k: 0 Mute, 1 Powerchord, 2 Oktave, 3 Lauf, 4 Reibung
+struct Plan { std::vector<Ev> ev[iCount]; std::map<int, Dyn> dyn; double laenge = 0; std::vector<Chord> cells; std::vector<Riff> riff; };
 
 // Pattern-Namen: Reihenfolge ist zugleich die Nummer, die GUI liest dieselbe Liste (Muster.cpp)
 struct PatInfo { int inst; const char* cat; const char* name; };
@@ -45,8 +52,13 @@ class Planner
 public:
     /** cells: ein Akkord je halbem Takt */
     std::shared_ptr<Plan> build (const Settings& s, const std::vector<Chord>& cells, uint64_t wurf);
+    /** alle Schichten zusammen: Bass und Drums hoeren auf die Gitarre, egal in welcher Spur sie liegt */
+    std::vector<std::shared_ptr<Plan>> alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf);
+    /** Ton einer Bearbeitung im Akkord eines halben Taktes, und umgekehrt */
+    static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
-    struct Riff { double t, d; int k, n; float ac; bool up; std::vector<std::pair<double, int>> l; }; // k: 0 Mute, 1 Powerchord, 2 Oktave, 3 Lauf, 4 Reibung
+    const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
+    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }
@@ -58,8 +70,8 @@ private:
     {
         for (int b = 0; b < bars; ++b)
         {
-            const Clip* k = clipBei (sl, b); if (! k) continue; Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
-            if ((size_t) b < sl.kurve.size()) c.lv *= .30f + 1.4f * sl.kurve[(size_t) b]; c.lv = clampf (c.lv, 0, 1); if (c.lv <= .01f) continue;
+            const Clip* k = clipBei (sl, b); if (! k) continue; ueAt (b); Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
+            if ((size_t) b < sl.kurve.size()) c.lv = (.30f + c.lv) * sl.kurve[(size_t) b]; c.lv = clampf (c.lv, 0, 1); if (c.lv <= .01f) continue;
             for (size_t i = 0; i < PT.size(); ++i) if (b >= PT[i].a && b < PT[i].b) { c.art = PT[i].art; c.ref = c.art == aRefrain || c.art == aSolo; c.first |= b == (int) PT[i].a; if (b == (int) PT[i].b - 1) { c.last = true; for (auto& q : PT) if (std::fabs (q.a - PT[i].b) < .01 && q.art == aRefrain) c.vorRef = true; } }
             if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) k->seed + 7); f (c);
         }

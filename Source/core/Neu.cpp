@@ -1,6 +1,7 @@
 // Neue Spielweisen aus den Tabellen in Muster.cpp: Gitarren, Piano, Bass, Drums, Orgel und Synthies
 #include "Muster.h"
 namespace ba {
+void bogen (Dyn&, const std::vector<std::array<double, 3>>&, uint64_t, float, const std::function<float (double)>&, float, double);
 static int len (const char* q) { return (int) std::strlen (q); }
 void Planner::gitarreNeu (const Slot&, const Ctx& c, int r0, int r1, int z)
 {
@@ -61,7 +62,7 @@ void Planner::pianoNeu (const Slot& sl)
 void Planner::drumsNeu (const Ctx& c)
 {
     const auto& D = kDrum[(size_t) ba::mn ((int) kDrum.size() - 1, c.pat - 15)]; const int b = c.bar; const double o = b * 4.; Rng r (mix (c.seed, (uint64_t) b * 19 + 7)); const float v = .42f + .46f * c.lv; auto H = [&] (double p, int pc, float vel) { Ev& e = add (iDrums, o + p, .5, pc, vel); e.str = (uint8_t) (pc >= 3 && pc <= 6 ? 1 : 0); };
-    const bool fill = D.fill > 0 && (c.last || b % 8 == 7), crash = c.first || (b % 8 == 0 && c.ref); const double stop = fill ? (c.vorRef && c.lv > .4f ? 2 : c.lv > .6f && D.fill >= 1 ? 2.5 : 3) : 4; if (crash && D.fill >= 1) H (0, c.ref ? 10 : 11, v + .06f);
+    const bool fill = D.fill > 0 && uE > 0 && (c.last || b % 8 == 7), crash = c.first || (b % 8 == 0 && c.ref); double stop = fill ? (c.vorRef && c.lv > .4f ? 2 : c.lv > .6f && D.fill >= 1 ? 2.5 : 3) : 4; if (fill) { if (uE == 1) stop = 3; else if (uE == 3 && c.last && D.fill >= 1 && c.lv > .45f) stop = c.vorRef ? 1 : 2; } if (crash && D.fill >= 1) H (0, c.ref ? 10 : 11, v + .06f);
     for (auto& s : D.s) { const char* q = takt (s.q, b); const int N = len (q); int pc = s.pc; if (pc == 3 && c.lv > .72f && S->kit != 2 && N <= 8) pc = 4; if (pc == 12 && c.lv < .3f) pc = 3; for (int k = 0; k < N; ++k) { const double p = 4. * k / N; if (q[k] == '.' || p >= stop) continue; if (crash && k == 0 && D.fill >= 1 && (pc >= 3 && pc <= 6)) continue; H (p, pc, q[k] == 'g' ? .16f + r.u (0, .07f) : v + s.v + (q[k] == 'X' ? .08f : -.02f) + r.n (.012f)); } }
     if (stop < 4) fuell (c, stop, v);
 }
@@ -109,5 +110,128 @@ void Planner::synth (const Slot& sl)
     std::stable_sort (H.begin(), H.end(), [] (auto& a, auto& b) { return a[0] < b[0]; }); std::vector<char> weg (H.size(), 0);
     for (size_t i = 0; i < H.size(); ++i) { if (weg[i]) continue; for (size_t j = i + 1; j < H.size() && H[j][0] <= H[i][0] + H[i][1] + 1e-6; ++j) if (! weg[j] && H[j][2] == H[i][2] && std::fabs (H[j][0] - H[i][0] - H[i][1]) < 1e-6 && H[i][1] < 15) { H[i][1] += H[j][1]; weg[j] = 1; } Ev& e = add (I, H[i][0], H[i][1] * .995, (int) H[i][2], (float) H[i][3]); e.rel = .4f; }
     if (I == iOrg) menschlich (I, 3.f, .02f); else menschlich (I, 1.2f, .02f);
+}
+// ------------------------------------------------------------------ Wege in den naechsten Akkord und in den naechsten Teil
+void Planner::wege (const Slot& sl)
+{
+    UE.assign ((size_t) bars, 0); if (sl.ueb >= 0) { std::fill (UE.begin(), UE.end(), sl.ueb); return; }
+    for (int b = 0; b < bars; ++b)
+    {
+        const Clip* k = clipBei (sl, b); if (! k) continue; bool teil = b + 1 == (int) std::ceil (k->b); for (auto& p : PT) teil |= b + 1 == (int) p.b; const float x = teil ? sl.uT : sl.uA; Rng r (mix (base, 4243 + (uint64_t) sl.inst * 977 + (uint64_t) b * 31 + (uint64_t) k->seed * 7)); if (x < .02f) continue; int n;
+        if (teil) { const float y = x * r.u (.72f, 1.12f); n = 1 + (y > .28f) + (y > .60f); } else { if (! r.p (.22f + .75f * x)) { UE[(size_t) b] = x > .5f; continue; } const float y = x * r.u (.45f, 1.25f); n = 1 + (y > .30f) + (y > .74f); }
+        UE[(size_t) b] = n;
+    }
+}
+/** Lauf auf z zu (z selbst nicht enthalten): gerade, in Vierergruppen, erst hinab dann hinauf, oder als gebrochener Akkord mit Anlauf */
+std::vector<int> Planner::anlauf (int z, int n, int form, const std::array<bool, 12>& SK, int lo) const
+{
+    std::vector<int> O; for (int i = 0; i < n; ++i) O.push_back (i - n); if (form == 1 && n >= 8) { O.clear(); const int g = n / 4; for (int i = 0; i < n; ++i) { const int q = i / 4, k = i % 4; O.push_back (2 * q + k - (2 * (g - 1) + 4)); } } else if (form == 2 && n >= 8) { O.clear(); const int m = n / 2; for (int i = 0; i < m; ++i) O.push_back (-i); for (int i = m; i < n; ++i) O.push_back (i - n); if (n % 2 == 0) O[(size_t) m] = -m; } else if (form == 3 && n >= 6) { O.clear(); for (int i = 0; i < n; ++i) O.push_back (i < n - 4 ? -4 - 2 * (n - 4 - i) + (i % 2) : i - n); }
+    std::vector<int> W; for (int o : O) { int x = z; for (int i = 0; i < std::abs (o); ++i) x = step (x, o < 0 ? -1 : 1, SK); while (x < lo) x += 12; W.push_back (x); } return W;
+}
+std::vector<std::shared_ptr<Plan>> Planner::alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf)
+{
+    std::vector<Riff> ref; std::vector<std::vector<Riff>> R; int mit = 0; fremd = nullptr; for (auto& x : s) for (auto& b : x.band) if (b.inst == iGtr) { ++mit; break; }
+    if (mit > 1 || (mit && s.size() > 1))
+    {
+        for (auto& x : s) for (auto& b : x.band) if (b.inst == iGtr) { Settings g = x; g.band = { b }; R.push_back (build (g, cells, wurf)->riff); break; }
+        const int n = (int) cells.size() / 2 + 1; for (int b = 0; b < n; ++b) for (auto& r : R) { bool da = false; for (auto& q : r) if (q.t >= b * 4. - 1e-6 && q.t < b * 4. + 4 - 1e-6 && q.k != 3) da = true; if (! da) continue; for (auto& q : r) if (q.t >= b * 4. - 1e-6 && q.t < b * 4. + 4 - 1e-6) ref.push_back (q); break; } std::stable_sort (ref.begin(), ref.end(), [] (const Riff& a, const Riff& b) { return a.t < b.t; }); fremd = &ref;
+    }
+    std::vector<std::shared_ptr<Plan>> O; for (auto& x : s) O.push_back (build (x, cells, wurf)); fremd = nullptr; return O;
+}
+// ------------------------------------------------------------------ Variationen: jede Nummer veraendert Rhythmus und Toene ein Stueck, immer gleich fuer beide Takes
+void Planner::variiereRiff (const Slot& sl)
+{
+    bool was = false; for (auto& c : sl.clips) was |= c.seed > 0; if (! was) return; std::vector<Riff> N;
+    for (auto& q : riff)
+    {
+        const int b = ba::mn (bars - 1, (int) (q.t / 4 + 1e-6)); const Clip* c = clipBei (sl, b); if (! c || c->seed <= 0 || (q.k == 3 && q.l.size() != 1)) { N.push_back (q); continue; } if (q.k == 3) { const double p1 = q.t - b * 4.; Rng r1 (mix (mix ((uint64_t) c->seed, 7003), (uint64_t) (((b - (int) c->a) % 4 + 4) % 4) * 8 + (uint64_t) (p1 * 2 + .01))); Riff z = q; const auto LL = L (b, p1); const float y1 = r1.u(); int n = z.n; if (p1 >= .45 && y1 < .5f) { const int k = y1 < .14f ? 1 : y1 < .28f ? 2 : y1 < .40f ? -1 : 4; for (int i = 0; i < std::abs (k); ++i) n = step (n, k > 0 ? 1 : -1, LL); if (n < 40) n += 12; } z.n = n; z.l[0].second = n; N.push_back (z); continue; } const double p = q.t - b * 4.; Rng r (mix (mix ((uint64_t) c->seed, 7001), (uint64_t) (((b - (int) c->a) % 4 + 4) % 4) * 64 + (uint64_t) std::lround (p * 12))); const bool weak = std::fmod (p, 1.) > .01, eins = p < .01; const float x = r.u(), y = r.u(); Riff a = q;
+        if (weak && x < .12f) continue; if (a.k == 0 && y < .10f && ! eins) { a.k = 1; a.ac = .6f; } else if (a.k == 0 && y < .24f && weak) { const auto LL = L (b, p); int n = step (a.n, y < .17f ? 1 : -1, LL); if (n < 35) n += 12; a.n = n; } else if (a.k == 1 && y < .16f && ! eins) a.k = 2; else if (a.k == 1 && y < .30f && ! eins) { const auto LL = L (b, p); int n = step (a.n, y < .23f ? 1 : -1, LL); if (n < 35) n += 12; a.n = n; }
+        if (x > .86f && a.d >= .45) { Riff z = a; z.d = a.d * .5; z.t = a.t + z.d; z.ac = 0; if (z.k == 1) z.k = 0; a.d = z.d; N.push_back (a); N.push_back (z); continue; } if (x > .78f && weak && a.d <= .26 && a.k == 0) { a.d = .125; Riff z = a; z.t += .125; z.up = true; N.push_back (a); N.push_back (z); continue; } N.push_back (a);
+    }
+    riff = N; std::stable_sort (riff.begin(), riff.end(), [] (const Riff& a, const Riff& b) { return a.t < b.t; });
+}
+void Planner::variiere (const Slot& sl, std::vector<Ev>& E)
+{
+    bool was = false; for (auto& c : sl.clips) was |= c.seed > 0; if (! was || E.empty()) return; std::stable_sort (E.begin(), E.end(), [] (const Ev& a, const Ev& b) { return a.t < b.t; }); std::vector<Ev> N; N.reserve (E.size() + 64); const int I = sl.inst; std::vector<double> T; for (auto& e : E) if (T.empty() || e.t > T.back() + 1e-4) T.push_back (e.t); auto frei = [&] (double t) { auto i = std::lower_bound (T.begin(), T.end(), t - .02); return i == T.end() || *i > t + .02; };
+    for (size_t i = 0; i < E.size();)
+    {
+        size_t j = i + 1; while (j < E.size() && E[j].t < E[i].t + 1e-4) ++j; const double t = E[i].t; const int b = ba::mn (bars - 1, ba::mx (0, (int) (t / 4 + 1e-6))); const Clip* c = clipBei (sl, b); if (! c || c->seed <= 0) { for (; i < j; ++i) N.push_back (E[i]); continue; }
+        const double p = t - b * 4.; const uint64_t ort = (uint64_t) (((b - (int) c->a) % 4 + 4) % 4) * 64 + (uint64_t) std::lround (p * 12); const uint64_t sd = mix ((uint64_t) c->seed, (uint64_t) I * 7919 + 13); const bool weak = std::fmod (p, 1.) > .01, eins = p < .01;
+        if (I == iDrums) { Rng hr (mix (sd, 555)); const int hv = hr.i (4); for (; i < j; ++i) { Ev e = E[i]; if (e.note >= 3 && e.note <= 4 && hv) { Rng q (mix (sd, ort * 32 + 77)); const float w = q.u(); if (hv == 1 && std::fabs (p - 3.5) < .01) e.note = 5; else if (hv == 2 && w < .35f && p < 3.6) { Ev f = e; f.t += .25; if (frei (f.t)) { f.vel *= .62f; N.push_back (f); } } else if (hv == 3 && weak && w < .30f) continue; } if (e.note == 12 && hv == 2 && weak) { Rng q (mix (sd, ort * 32 + 78)); if (q.p (.25f)) e.note = 13; } Rng r (mix (sd, ort * 32 + (uint64_t) e.note)); const float x = r.u(); if (e.note == 0 && weak && x < .22f) continue; if (e.note == 0 && weak && x < .40f && p < 3.7) { e.t += x < .31f ? .25 : -.25; } if (e.note == 1 && e.vel < .3f && x < .35f) continue; if (e.note == 3 && x < .06f && weak) { e.note = 5; } else if ((e.note == 3 || e.note == 4) && x > .94f && weak) continue; N.push_back (e); } if (eins) { Rng r (mix (sd, ort + 9999)); if (r.p (.55f)) { static const double W[7] = { .75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75 }; const double q = b * 4. + W[r.i (7)]; if (frei (q) || r.p (.5f)) { Ev e = add (I, q, .5, 0, E[i - 1].vel * .85f); P->ev[I].pop_back(); N.push_back (e); } } if (r.p (.5f)) { static const double W[5] = { .75, 1.75, 2.25, 2.75, 3.75 }; Ev e = add (I, b * 4. + W[r.i (5)], .5, 1, r.u (.15f, .24f)); P->ev[I].pop_back(); N.push_back (e); } } continue; }
+        Rng r (mix (sd, ort)); const float x = r.u(), y = r.u(); int lo = 200, hi = 0; bool bow = false, riffG = false; double d = 0; for (size_t k = i; k < j; ++k) { lo = ba::mn (lo, (int) E[k].note); hi = ba::mx (hi, (int) E[k].note); bow |= E[k].kind == kBow; riffG |= I == iGtr && E[k].art <= 2; d = ba::mx (d, E[k].d); } const bool einzeln = lo == hi, bassI = I == iBass || I == iSBass || I == iKb;
+        // liegende Toene: andere Umkehrung, neuer Einsatz auf der Drei oder Quinte im Bass
+        const bool liegt = d >= 1.9 && (bow || I == iPad || I == iOrg || I == iSBass || I == iKb || (I == iPiano && ! einzeln && lo > 48)); if (liegt)
+        {
+            const int um = y < .30f ? 1 : y < .55f ? -1 : 0; for (; i < j; ++i) { Ev e = E[i]; const bool mel = e.kind == kBow && ((I == iEns && e.line >= 9 && e.line <= 11) || ((I == iChor || I == iViolin || I == iViola || I == iCello) && e.line == 0)); if (mel || e.d < 1.9) { if (mel && e.d >= .9 && y <= .42f) { const double h = e.d >= 2.9 ? e.d - 1 : e.d * .5; Ev f = e; f.t = e.t + h; f.d = e.d - h; e.d = h; f.note = (int16_t) step (e.note, y < .21f ? 1 : -1, L (b, ba::mn (3.9, p + h))); f.leg = e.kind == kBow; f.gest = 0; f.rnd ^= 77; N.push_back (e); N.push_back (f); } else N.push_back (e); continue; } const bool tief = bassI || (I == iEns && e.str == 4) || (I == iChor && e.str == 3); if (tief) { if (x < .40f && e.d >= 1.9) { Ev f = e; const double h = e.d * .5; f.t = e.t + h; f.d = h; e.d = h; int q5 = nearPc (ch (b, ba::mn (3.9, p + h)).quint(), e.note + 3); if (q5 >= 24 && q5 <= 55) f.note = (int16_t) q5; f.leg = e.kind == kBow; f.gest = 0; f.rnd ^= 55; N.push_back (e); N.push_back (f); } else N.push_back (e); continue; } if (um) { const int n = schieb (e.note, b, p, um, I, false); if (n >= 40 && n <= 91) e.note = (int16_t) n; } if (x > .62f && e.d >= 3.8) { Ev f = e; const double h = 2; f.t = e.t + h; f.d = e.d - h; e.d = h; const int n = schieb (e.note, b, ba::mn (3.9, p + h), um ? -um : 1, I, false); if (n >= 40 && n <= 91) f.note = (int16_t) n; f.leg = e.kind == kBow; f.gest = 0; f.rnd ^= 33; N.push_back (e); N.push_back (f); continue; } N.push_back (e); }
+            continue;
+        }
+        for (; i < j; ++i)
+        {
+            Ev e = E[i]; if (I == iGtr && e.art <= 2) { N.push_back (e); continue; }
+            if (e.kind == kBow) { const bool mel = I == iEns ? (e.line >= 9 && e.line <= 11) : I == iChor ? e.line == 0 : e.line == 0; if (! mel || e.d < .9 || y > .42f) { N.push_back (e); continue; } const double h = e.d >= 2.9 ? e.d - 1 : e.d * .5; const auto LL = L (b, p + h); const int n2 = step (e.note, r.s == 0 || y < .21f ? 1 : -1, LL); Ev f = e; e.d = h; f.t = e.t + h; f.d = d > 0 ? E[i].d - h : h; f.note = (int16_t) n2; f.leg = 1; f.gest = 0; f.rnd ^= 77; N.push_back (e); N.push_back (f); continue; }
+            const bool kurz = e.d <= 1.6 || I == iAco || I == iPiano; if (kurz && ! eins && x < (weak ? .13f : .06f) && ! (I == iPiano && e.note < 45)) continue; double sh = 0; if (kurz && weak && x > .90f && p > .3 && p < 3.6 && frei (t + (y < .5f ? .25 : -.25))) sh = y < .5f ? .25 : -.25; e.t += sh;
+            if (e.nb == 0 || einzeln) { int z = e.note; if (bassI) { if (! eins && einzeln && y < .30f && e.art != 1) { const int q5 = nearPc (ch (b, p).quint(), z + (y < .15f ? 5 : -4)); if (q5 >= 23 && q5 <= 48) z = q5; } else if (! eins && einzeln && y < .42f && weak) { z = step (z, y < .36f ? 1 : -1, L (b, p)); } } else if (einzeln && y < .36f && ! (I == iAco && e.str <= 1)) z = schieb (z, b, p, y < .20f ? 1 : -1, I, false); else if (einzeln && y < .52f && weak) z = step (z, y < .44f ? 1 : -1, L (b, p)); else if (! einzeln && e.note == hi && y < .22f && I != iAco && I != iGtr) z = schieb (z, b, p, y < .13f ? 1 : -1, I, false); if (z != e.note && z >= 16 && z <= 106) { if (I == iAco) { int s = e.str; while (s < 5 && z - kOpen[s] > 9) ++s; while (s > 0 && z < kOpen[s]) --s; if (z >= kOpen[s]) { e.str = (uint8_t) s; e.note = (int16_t) z; } } else e.note = (int16_t) z; } }
+            if (kurz && sh == 0 && x > (weak ? .76f : .84f) && x <= .90f && e.d >= .24 && e.nb == 0) { Ev f = e; const double h = e.d >= .9 ? .5 : e.d * .5; f.t = e.t + h; f.d = ba::mx (.1, e.d - h); f.vel *= .84f; f.rnd ^= 991; if (I != iPiano && I != iAco) e.d = h; N.push_back (e); N.push_back (f); continue; } N.push_back (e);
+        }
+    }
+    E = N;
+}
+// ------------------------------------------------------------------ Noten-Editor: Aenderungen folgen den Akkorden
+int Planner::editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& LL) { int pc; if (e.k >= 0) pc = (c.root + c.iv[(size_t) e.k % c.iv.size()]) % 12; else { int n = c.root + 60; for (int i = 0; i < -e.k - 1; ++i) n = step (n, 1, LL); pc = n % 12; } return nearPc (pc, e.ref); }
+int Planner::editFunktion (int note, const Chord& c, const std::array<bool, 12>& LL) { for (size_t i = 0; i < c.iv.size(); ++i) if ((c.root + c.iv[i]) % 12 == note % 12) return (int) i; int n = c.root + 60; for (int i = 0; i < 7; ++i) { if (((n - note) % 12 + 12) % 12 == 0) return -i - 1; const int m = step (n, 1, LL); if (((m - note) % 12 + 12) % 12 > 6 || ((m - note) % 12 + 12) % 12 == 0) { if (((m - note) % 12 + 12) % 12 == 0) return -i - 2; } n = m; } return -2; }
+void Planner::bearbeite (const Slot& sl, std::vector<Ev>& E)
+{
+    const int I = sl.inst; for (auto& c : sl.clips)
+    {
+        if (c.ed.empty()) continue; const int a = (int) c.a, z = ba::mn (bars, (int) std::ceil (c.b)); std::vector<Ev> alt; for (auto& e : E) if (e.t >= a * 4. - 1e-6 && e.t < z * 4. - 1e-6) alt.push_back (e);
+        E.erase (std::remove_if (E.begin(), E.end(), [&] (const Ev& e) { if (e.t < a * 4. - 1e-6 || e.t >= z * 4. - 1e-6) return false; const int b = (int) (e.t / 4 + 1e-6); const double p = e.t - b * 4.; for (auto& d : c.ed) { if (d.neu || d.b != (b - a) % 4 || std::fabs (d.p - p) > .045) continue; if (I == iDrums) { if (d.ref == e.note) return true; continue; } const int n = editTon (d, ch (b, p), L (b, p)); if (n % 12 == e.note % 12 && std::abs (n - e.note) <= 7) return true; } return false; }), E.end());
+        for (int b = a; b < z; ++b) for (auto& d : c.ed)
+        {
+            if (! d.neu || d.b != (b - a) % 4) continue; const double p = d.p; if (ch (b, p).leer) continue; const double t = b * 4. + p; if (t >= c.b * 4 - 1e-6) continue; if (I == iDrums) { Ev& e = add (I, t, .5, ba::mn (17, ba::mx (0, d.ref)), d.v); e.str = (uint8_t) (d.ref >= 3 && d.ref <= 6 ? 1 : 0); continue; }
+            int n = editTon (d, ch (b, p), L (b, p)); while (n < 21) n += 12; while (n > 103) n -= 12; const Ev* vb = nullptr; double bd = 1e9; for (auto& e : alt) { const double q = std::fabs (e.t - t) + .02 * std::abs (e.note - n); if (q < bd) { bd = q; vb = &e; } } Ev v; if (vb) v = *vb; const double len = ba::mx (.1, (double) d.d);
+            auto neu = [&] (int line, float pan) -> Ev& { Ev& e = add (I, t, len, n, d.v); e.art = v.art; e.rel = v.rel; e.line = (uint8_t) line; e.pan = pan; return e; };
+            if (I == iGtr) { const int art = ! vb ? 3 : v.art == 1 && n > 48 ? 2 : (v.art == 0 && len < .3) ? 2 : v.art; if (art <= 4) for (int g = 0; g < (S->gtrDbl ? 2 : 1); ++g) { Ev& e = neu (g, S->gtrDbl ? (g ? .92f : -.92f) : 0); e.art = (uint8_t) art; e.str = (uint8_t) (4 - g % 1); if (art == 1) e.d = ba::mn (e.d, .25); } else { Ev& e = neu (art == 5 ? 0 : 4, art == 5 ? -.25f : 0); e.art = (uint8_t) art; e.str = 5; } }
+            else if (I == iAco) { int s = 5; while (s > 0 && kOpen[s] > n) --s; for (int g = 0; g < (S->dbl ? 2 : 1); ++g) { Ev& e = neu (g, S->dbl ? (g ? .88f : -.88f) : 0); e.str = (uint8_t) s; e.art = 0; e.rel = .06f; } }
+            else if (istStreicher (I) || I == iChor)
+            {
+                const bool lang = len >= .7; const int st = I == iChor ? (n >= 67 ? 0 : n >= 60 ? 1 : n >= 52 ? 2 : 3) : (n >= 74 ? 3 : n >= 67 ? 2 : n >= 55 ? 1 : 0); if (lang) { const int ln = I == iEns ? 14 : I == iChor ? 6 : 2; Ev& e = neu (ln, 0); e.kind = kBow; e.str = (uint8_t) st; e.leg = 0; e.nb = 0; e.rel = .3f; e.art = I == iChor && vb ? v.art : 0; auto& D = P->dyn[I * 100 + ln].p; D.push_back ({ t, .18f + .7f * d.v }); D.push_back ({ t + len * .5, .24f + .74f * d.v }); D.push_back ({ t + len, .16f + .7f * d.v }); std::stable_sort (D.begin(), D.end(), [] (auto& x, auto& y) { return x.first < y.first; }); }
+                else { Ev& e = neu (20 + st, 0); e.kind = kPluck; e.str = (uint8_t) st; e.art = I == iChor ? (vb ? v.art : 0) : (uint8_t) (vb && v.kind == kPluck && v.art == 3 ? 3 : 2); }
+            }
+            else { Ev& e = neu (v.line, v.pan); if (I == iBass) { e.art = 0; e.rel = .05f; } if (I == iPiano) e.rel = .13f; }
+        }
+    }
+}
+// ------------------------------------------------------------------ Chor: vier Gruppen. str/line 0 Sopran 1 Alt 2 Tenor 3 Bass, art = Vokal: 0 Ah 1 Oh 2 Uh 3 Eh
+void Planner::chor (const Slot& sl)
+{
+    auto V = leadVoices (C, 3, 55, 79, 66, 15); auto B = bassLine (C, 41, 55, 47); std::vector<float> lvb ((size_t) bars, 0.f); std::vector<int> pb ((size_t) bars, -1), arb ((size_t) bars, aSonst); uint64_t sd = 1; jeTakt (sl, [&] (const Ctx& c) { lvb[(size_t) c.bar] = c.lv; pb[(size_t) c.bar] = c.pat; arb[(size_t) c.bar] = c.art; sd = c.seed; });
+    auto M_ = [&] (int b) -> const MChor& { return kChor[(size_t) ba::mn ((int) kChor.size() - 1, ba::mx (0, pb[(size_t) b]))]; }; auto vok = [&] (int b, bool kurz) { if (S->vokal >= 0) return S->vokal; const auto& m = M_ (b); if (m.vokal >= 0) return m.vokal; const float l = lvb[(size_t) b]; return kurz ? (l > .8f ? 3 : 0) : l < .40f ? 2 : l < .60f ? 1 : 0; };
+    auto lvl = [&] (double t) { const int b = ba::mn (bars - 1, ba::mx (0, (int) (t / 4))); float l = lvb[(size_t) b]; if (pb[(size_t) b] >= 0) if (const float s0 = M_ (b).schwell) l = clampf (l + s0 * (.42f * (float) (std::fmod (t / 4., 4.) / 4.) - .24f), .04f, 1.f); const float ln = lvb[(size_t) ba::mn (bars - 1, b + 1)]; if (ln > l + .08f) l += (ln - l) * .8f * smooth ((float) ((t - b * 4.) / 4. - .25)); return .14f + .74f * l; };
+    std::vector<std::array<double, 3>> MS, MT; melodie (sl, 66, 81, 73, MS, mix (sd, 31)); melodie (sl, 55, 67, 61, MT, mix (sd, 37)); std::vector<std::array<double, 3>> N[6]; Rng r (mix (sd, 41));
+    auto mel = [&] (int b, std::vector<std::array<double, 3>>& Z, const std::vector<std::array<double, 3>>& Q, int vs) { for (auto& m : Q) if (m[0] >= b * 4. - 1e-6 && m[0] < b * 4. + 4 - 1e-6) Z.push_back ({ m[0], m[1], m[2] + vs }); };
+    for (int b = 0; b < bars; ++b)
+    {
+        if (pb[(size_t) b] < 0) continue; ueAt (b); const auto& m = M_ (b); const double o = b * 4.; const int h2 = halb (b) ? 2 : 1; auto halt = [&] (int j) { for (int h = 0; h < h2; ++h) { const int n = j == 3 ? B[(size_t) b * 2 + (size_t) h] : V[(size_t) b * 2 + (size_t) h][(size_t) (2 - j)]; const int nz = b + 1 < bars ? (j == 3 ? B[(size_t) b * 2 + 2] : V[(size_t) b * 2 + 2][(size_t) (2 - j)]) : n; if (h2 == 1 && m.typ == 1 && j < 3 && (b + j) % 2 == 0) { const int nb = step (n, r.p (.6f) ? 1 : -1, L (b, 2)); if (std::abs (nb - n) <= 2) { N[j].push_back ({ o, 2, (double) n }); N[j].push_back ({ o + 2, 1, (double) nb }); N[j].push_back ({ o + 3, 1, (double) n }); continue; } } if (h2 == 1 && uE >= 2 && std::abs (nz - n) >= 3 && std::abs (nz - n) <= 5 && j < 3) { N[j].push_back ({ o, 3, (double) n }); N[j].push_back ({ o + 3, 1, (double) wayTo (n, nz, L (b, 3), 1, 40)[0] }); } else N[j].push_back ({ o + h * 2, h2 == 2 ? 2. : 4., (double) n }); } };
+        auto will = [&] (int j) { return (m.stimmen >> j & 1) != 0; };
+        switch (m.typ)
+        {
+            case 0: case 1: for (int j = 0; j < 4; ++j) if (will (j)) halt (j); break;
+            case 2: mel (b, N[0], MS, 0); for (int j = 1; j < 4; ++j) if (will (j)) halt (j); break;
+            case 3: mel (b, N[0], MS, 0); mel (b, N[2], MS, -12); if (lvb[(size_t) b] > .5f) { halt (1); halt (3); } break;
+            case 4: if (b % 4 < 2) { mel (b, N[2], MT, 0); halt (3); } else { mel (b, N[0], MS, 0); halt (1); } break;
+            case 6: for (int k = 0; k < 4; ++k) for (int j = 0; j < 4; ++j) { int n = j == 3 ? B[(size_t) b * 2 + (k >= 2)] : V[(size_t) b * 2 + (k >= 2)][(size_t) (2 - j)]; if (k % 2 && j != 3 && (k + j + b) % 3 == 0) n = step (n, j == 1 ? -1 : 1, L (b, k)); if (k == 3 && j == 3 && b + 1 < bars) n = wayTo (n, B[(size_t) b * 2 + 2], L (b, 3), 1, 38)[0]; N[j].push_back ({ o + k, 1, (double) n }); } break;
+            case 7: mel (b, N[0], MS, 0); break;
+            default: break;
+        }
+        const char* q = takt (m.q, b); const int nn = len (q); const float v = .34f + .56f * lvb[(size_t) b]; for (int k = 0; k < nn; ++k) { if (q[k] == '.' || q[k] == '-') continue; int l = 1; while (k + l < nn && q[k + l] == '.') ++l; const double p = 4. * k / nn; const float ph = .05f * (float) std::sin (kPi * (b % 4) / 3.); for (int j = 0; j < 4; ++j) { if (q[k] == 'm' && j < 2) continue; if (q[k] == 'f' && j > 1) continue; const int n = j == 3 ? B[(size_t) b * 2 + (p >= 2)] : V[(size_t) b * 2 + (p >= 2)][(size_t) (2 - j)]; Ev& e = add (iChor, o + p, ba::mn (4. * l / nn * .85, m.typ == 5 ? .9 : .5), n, v + ph + (q[k] == 'X' ? .10f : -.08f)); e.line = (uint8_t) (20 + j); e.str = (uint8_t) j; e.art = (uint8_t) vok (b, true); e.rel = .13f; e.dt = r.n (.007f * hU); } }
+        bool teil = false; for (auto& t : PT) teil |= std::fabs (t.a - (b + 1)) < .01; if (teil && uE >= 2 && m.typ != 5 && b + 1 < bars && pb[(size_t) b + 1] >= 0 && N[0].size()) { int z = V[(size_t) b * 2 + 2][2]; const int n = uE == 3 ? 4 : 2; const double ab = o + 4 - n * .5; auto w = wayTo ((int) N[0].back()[2], z, L (b, 3), n, 58); std::vector<std::array<double, 3>> O; for (auto& x : N[0]) { if (x[0] + x[1] <= ab + 1e-6) O.push_back (x); else if (x[0] < ab - .2) O.push_back ({ x[0], ab - x[0], x[2] }); } N[0] = O; for (int k = 0; k < n; ++k) N[0].push_back ({ ab + k * .5, .5, (double) w[(size_t) k] }); }
+        if (arb[(size_t) b] == aRefrain && lvb[(size_t) b] > .7f && (m.typ == 2 || m.typ == 0) && m.stimmen == 15) for (int h = 0; h < h2; ++h) { const int n = B[(size_t) b * 2 + (size_t) h]; N[4].push_back ({ o + h * 2, h2 == 2 ? 2. : 4., (double) (n - 12 >= 38 ? n - 12 : n + 12) }); }
+    }
+    for (int j = 0; j < 5; ++j)
+    {
+        std::vector<std::array<double, 3>> Q; for (auto& n : N[j]) { if (! Q.empty() && Q.back()[2] == n[2] && std::fabs (Q.back()[0] + Q.back()[1] - n[0]) < 1e-6 && n[1] >= 2 && Q.back()[1] < 7.9 && r.p (.5f)) Q.back()[1] += n[1]; else Q.push_back (n); }
+        const bool vorn = j == 0; bogen (P->dyn[iChor * 100 + j], Q, mix (sd, 60 + (uint64_t) j), 0, [&] (double t) { const int b = ba::mn (bars - 1, (int) (t / 4)); const int ty = pb[(size_t) b] >= 0 ? M_ (b).typ : 0; const float x = ty == 2 || ty == 3 ? (vorn ? .10f : -.08f) : 0; return clampf (lvl (t) + x, .04f, .97f); }, .13f, j * .03); Rng q (mix (sd, 80 + (uint64_t) j));
+        for (size_t i = 0; i < Q.size(); ++i) { Ev& e = add (iChor, Q[i][0], Q[i][1], (int) Q[i][2], .7f); e.kind = kBow; e.line = (uint8_t) j; e.str = (uint8_t) (j == 4 ? 3 : j); e.art = (uint8_t) vok (ba::mn (bars - 1, (int) (Q[i][0] / 4 + 1e-6)), false); e.leg = i && std::fabs (Q[i - 1][0] + Q[i - 1][1] - Q[i][0]) < 1e-6; e.gest = e.leg && Q[i - 1][2] == Q[i][2] ? 3 : 0; e.dt = q.n (.012f * hU); e.rel = .45f; }
+    }
 }
 } // namespace ba
