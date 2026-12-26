@@ -1,6 +1,6 @@
 # Samples und Bausteine
 
-Alle Samples im Paket `BandArchitect.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
+Alle Samples in den Paketen `BandArchitect.bapack` und `BandArchitect_2.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
 
 | Instrument | Quelle | Lizenz |
 |---|---|---|
@@ -16,7 +16,10 @@ Alle Samples im Paket `BandArchitect.bapack` stammen aus frei lizenzierten Quell
 | Solo-Cello | Karoryfer x bigcat cello (Spiel: Kamila Borowiak) | CC0 1.0 |
 | Solo-Geige | Versilian Studios, VSCO 2 CE | CC0 1.0 |
 | Drums Pop | SM Drums (Scott McLean, Tod Stillwell, Suleiman Ali) | gemeinfrei |
-| Drums Rock und Metal | MuldjordKit (DrumGizmo-Team, Lars Muldjord) | CC BY 4.0 |
+| Drums Rock und Metal | Naked Drums (Wilkinson Audio), neu gemischt, geschichtet und bearbeitet | CC BY 4.0 |
+| Drums Rock und Metal, Zusatz-Snare | Frankensnare (Karoryfer Samples) | CC0 1.0 |
+| Drums Rock und Metal, Ersatzset | MuldjordKit (DrumGizmo-Team, Lars Muldjord) | CC BY 4.0 |
 | Drums elektronisch | eigens synthetisiert | - |
+| Pads, Leads, Plucks, Arpeggios, Synth-Bass, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
 
-Schrift: Manrope (SIL Open Font License). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
+Schrift: Manrope (SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
