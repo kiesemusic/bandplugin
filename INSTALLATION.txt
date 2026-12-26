@@ -2,7 +2,7 @@ BAND ARCHITECT 0.1 - Testversion fuer Windows
 
 1. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren.
 2. BandArchitect.bapack (Sample-Paket, rund 1,6 GB) nach Dokumente\KieseMusic\Band Architect legen.
-   Jeder andere Ort geht auch, dann im Plugin auf "Datei waehlen" klicken.
+   Jeder andere Ort geht auch, dann im Plugin "Akkorde und Spiel" oeffnen und "Sample-Paket waehlen" klicken.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen.
 4. Neue Spur, FX, "VSTi: Band Architect (KieseMusic)" laden.
 

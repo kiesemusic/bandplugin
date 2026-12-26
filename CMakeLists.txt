@@ -18,7 +18,7 @@ execute_process(COMMAND ${CMAKE_COMMAND} -E tar cf ${UI_ZIP} --format=zip . WORK
 add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/ui.stamp COMMAND ${CMAKE_COMMAND} -E tar cf ${UI_ZIP} --format=zip . COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/ui.stamp WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ui DEPENDS ${UI_DATEIEN})
 add_custom_target(ba_ui DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/ui.stamp)
 if(WIN32)
-    set(BA_FORMATE VST3)
+    set(BA_FORMATE VST3 ${BA_EXTRA})
 else()
     set(BA_FORMATE VST3 Standalone)
 endif()
