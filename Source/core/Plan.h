@@ -3,17 +3,27 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass" }; return N[i]; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ" }; return N[i]; }
+inline bool istSynth (int i) { return i >= iPad && i <= iOrg; }
+inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
-struct Slot { int inst = -1, pat = 0, seed = 0; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<float> on; std::vector<std::pair<int, int>> ps; std::vector<int> tm; int tempo = 0; }; // on/ps je Songteil; ps = (Pattern, Wurf), -1 = Grundpattern; tm: -1 halbe Zeit, 0 normal, 1 doppelt
-struct Part { double a = 0, b = 4; int art = 0; }; // art: 0 Strophe, 1 Refrain, 2 sonst
+struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
+struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = 2; float virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt, .5 = neutral
+enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
+struct Part { double a = 0, b = 4; int art = aSonst; };
+struct Band4 { float f = 1000, g = 0, q = .8f; }; // EQ-Band im Mischpult
 struct Settings
 {
-    std::vector<Slot> band; std::vector<Part> parts; float human = .7f, bpm = 120;
-    int cab = 2, bassArt = 0, bassAmp = 0, ueb = 2, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1; float virt = .5f; bool endlos = true;
-    float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
-    Settings() { for (int i = 0; i < iCount; ++i) { hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; } hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; }
+    std::vector<Slot> band; std::vector<Part> parts; float bpm = 120;
+    int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
+    float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
+    std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
+    float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
+    float sPeg[5], sPan[5] {}; // Streichergruppe: Celli, Bratschen, Geigen 2, Geigen 1, Baesse
+    float syn[iCount][6]; // Synth: Farbe, Bewegung, Breite, Einschwingen, Ausklang, Pumpen; .5 = wie im Klang vorgesehen
+    float sumTief = 0, sumMitte = 0, sumAir = 0, sumGlue = .35f, sumDruck = 0;
+    Settings() { for (int i = 0; i < iCount; ++i) { hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; }
 };
 enum Kind : uint8_t { kPluck, kBow, kChoke };
 struct Bend { float t, d, w; }; // s nach Beginn, Halbtoene, Dauer
@@ -24,23 +34,9 @@ struct Ev
 struct Dyn { std::vector<std::pair<double, float>> p; float at (double t) const { if (p.empty()) return .6f; auto i = std::upper_bound (p.begin(), p.end(), t, [] (double x, const std::pair<double, float>& q) { return x < q.first; }); if (i == p.begin()) return p.front().second; if (i == p.end()) return p.back().second; auto j = i - 1; const float u = (float) ((t - j->first) / ba::mx (1e-6, i->first - j->first)); return j->second + (i->second - j->second) * smooth (u); } };
 struct Plan { std::vector<Ev> ev[iCount]; std::map<int, Dyn> dyn; double laenge = 0; std::vector<Chord> cells; };
 
-// Pattern-Namen: Reihenfolge ist zugleich die Nummer, die GUI liest dieselbe Liste
+// Pattern-Namen: Reihenfolge ist zugleich die Nummer, die GUI liest dieselbe Liste (Muster.cpp)
 struct PatInfo { int inst; const char* cat; const char* name; };
-inline const std::vector<PatInfo>& patterns()
-{
-    static const std::vector<PatInfo> P = {
-        { iGtr, "Metal", "Synkopen-Chugs" }, { iGtr, "Metal", "Treibende Mutes" }, { iGtr, "Metal", "Groove mit Läufen" }, { iGtr, "Metal", "Breakdown" }, { iGtr, "Metal", "Offene Powerchords" }, { iGtr, "Crunch", "Rock-Riff" }, { iGtr, "Crunch", "Offene Akkorde" }, { iGtr, "Clean", "Gebrochene Akkorde" }, { iGtr, "Clean", "Achtel-Echo" }, { iGtr, "Lead", "Singende Melodie" }, { iGtr, "Lead", "Schnelle Läufe" },
-        { iPiano, "Ballade", "Gebrochene Akkorde" }, { iPiano, "Ballade", "Liegende Akkorde" }, { iPiano, "Ballade", "Fließende Achtel" }, { iPiano, "Pop", "Pop-Achtel" }, { iPiano, "Pop", "Synkopen" }, { iPiano, "Rock", "Treibende Achtel" }, { iPiano, "Melodie", "Melodie mit Akkorden" }, { iPiano, "Melodie", "Hohes Motiv" },
-        { iAco, "Strumming", "Pop-Strumming offen" }, { iAco, "Strumming", "Pop-Strumming breit" }, { iAco, "Strumming", "Sechzehntel-Strumming" }, { iAco, "Strumming", "Halbe und Auftakt" }, { iAco, "Picking", "Balladen-Picking" }, { iAco, "Picking", "Travis-Picking" }, { iAco, "Picking", "Arpeggio aufwärts" }, { iAco, "Melodie", "Kleine Melodie" }, { iAco, "Melodie", "Fills zwischen Akkorden" },
-        { iBass, "Ballade", "Lange Töne" }, { iBass, "Ballade", "Singender Bass" }, { iBass, "Pop", "Pop-Groove" }, { iBass, "Pop", "Oktaven" }, { iBass, "Pop", "Soul mit Ghostnotes" }, { iBass, "Rock", "Treibende Achtel" }, { iBass, "Rock", "Rock mit Luft" }, { iBass, "Metal", "Mit der Gitarre" }, { iBass, "Metal", "Durchlaufende Sechzehntel" },
-        { iDrums, "Ballade", "Ballade mit Sidestick" }, { iDrums, "Ballade", "Halbe Zeit" }, { iDrums, "Pop", "Pop-Beat" }, { iDrums, "Pop", "Four on the Floor" }, { iDrums, "Rock", "Rock-Beat" }, { iDrums, "Rock", "Punkrock" }, { iDrums, "Metal", "Double Bass" }, { iDrums, "Metal", "Breakdown" }, { iDrums, "Metal", "Mit der Gitarre" }, { iDrums, "Elektronisch", "Techno" }, { iDrums, "Elektronisch", "House" }, { iDrums, "Elektronisch", "Trap" }, { iDrums, "Elektronisch", "Lo-Fi" }, { iDrums, "Elektronisch", "Drum and Bass" }, { iDrums, "Elektronisch", "Ambient-Puls" },
-        { iEns, "Flächen", "Gestrichene Akkorde" }, { iEns, "Flächen", "Bewegte Stimmen" }, { iEns, "Flächen", "Tremolo" }, { iEns, "Rhythmus", "Staccato-Achtel" }, { iEns, "Rhythmus", "Staccato-Synkopen" }, { iEns, "Rhythmus", "Treibende Sechzehntel" }, { iEns, "Rhythmus", "Pizzicato" }, { iEns, "Groß", "Hymne mit Melodie" },
-        { iViolin, "Melodie", "Legato-Melodie" }, { iViolin, "Melodie", "Lange Töne" }, { iViolin, "Rhythmus", "Staccato-Motiv" }, { iViolin, "Rhythmus", "Arpeggio" },
-        { iViola, "Melodie", "Legato-Melodie" }, { iViola, "Melodie", "Lange Töne" }, { iViola, "Rhythmus", "Staccato-Motiv" }, { iViola, "Rhythmus", "Arpeggio" },
-        { iCello, "Melodie", "Legato-Melodie" }, { iCello, "Melodie", "Lange Töne" }, { iCello, "Rhythmus", "Motor" }, { iCello, "Rhythmus", "Synkopen mit Quinten" }, { iCello, "Rhythmus", "Arpeggio" },
-        { iKb, "Fundament", "Lange Grundtöne" }, { iKb, "Fundament", "Pizzicato" }, { iKb, "Fundament", "Akzente" } };
-    return P;
-}
+const std::vector<PatInfo>& patterns();
 inline std::string patName (int inst, int nr) { int k = 0; for (auto& p : patterns()) if (p.inst == inst && k++ == nr) return p.name; return {}; }
 inline int patCount (int inst) { int k = 0; for (auto& p : patterns()) k += p.inst == inst; return k; }
 
@@ -55,19 +51,24 @@ private:
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }
     std::array<bool, 12> L (int bar, double p = 0) const { return localScale (sc, ch (bar, p)); }
-    struct Ctx { int inst, bar, pat; float lv; bool ref, first, last; uint64_t seed; };
+    struct Ctx { int inst, bar, pat; float lv; bool ref, first, last; uint64_t seed; bool vorRef; int art, up; };
+    int uE = 2; float vI = .5f, hU = .7f; // Ueberleitung, Virtuositaet, Menschlichkeit des Instruments, das gerade spielt
+    static const Clip* clipBei (const Slot& sl, int b) { for (auto& c : sl.clips) if (b >= c.a - 1e-9 && b < c.b - 1e-9) return &c; return nullptr; }
     template <class F> void jeTakt (const Slot& sl, F f)
     {
         for (int b = 0; b < bars; ++b)
         {
-            Ctx c { sl.inst, b, sl.pat, .7f, false, b == 0, b == bars - 1, 0 }; int seed = sl.seed; int prt = -1; for (size_t k = 0; k < PT.size(); ++k) if (b >= PT[k].a && b < PT[k].b) prt = (int) k;
-            if (! PT.empty()) { if (prt < 0) continue; c.lv = (size_t) prt < sl.on.size() ? sl.on[(size_t) prt] : .7f; if (c.lv <= .01f) continue; c.ref = PT[(size_t) prt].art == 1; if ((size_t) prt < sl.ps.size() && sl.ps[(size_t) prt].first >= 0) { c.pat = sl.ps[(size_t) prt].first; seed = sl.ps[(size_t) prt].second; } c.first = b == (int) PT[(size_t) prt].a; c.last = b == (int) PT[(size_t) prt].b - 1; }
-            if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) seed + 7); f (c);
+            const Clip* k = clipBei (sl, b); if (! k) continue; Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
+            if ((size_t) b < sl.kurve.size()) c.lv *= .30f + 1.4f * sl.kurve[(size_t) b]; c.lv = clampf (c.lv, 0, 1); if (c.lv <= .01f) continue;
+            for (size_t i = 0; i < PT.size(); ++i) if (b >= PT[i].a && b < PT[i].b) { c.art = PT[i].art; c.ref = c.art == aRefrain || c.art == aSolo; c.first |= b == (int) PT[i].a; if (b == (int) PT[i].b - 1) { c.last = true; for (auto& q : PT) if (std::fabs (q.a - PT[i].b) < .01 && q.art == aRefrain) c.vorRef = true; } }
+            if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) k->seed + 7); f (c);
         }
     }
+    int schieb (int note, int bar, double p, int up, int inst, bool power) const; void umkehren (const Slot&, std::vector<Ev>&);
     uint64_t base = 1;
     Ev& add (int inst, double t, double d, int note, float vel) { Ev e; e.t = t; e.d = d; e.note = (int16_t) note; e.vel = clampf (vel, .02f, 1.f); e.inst = (uint8_t) inst; e.rnd = (uint32_t) mix (base, (uint64_t) P->ev[inst].size() * 7919 + (uint64_t) inst); P->ev[inst].push_back (e); return P->ev[inst].back(); }
-    void gitarreRiff (const Slot&); void gitarre (const Slot&); void piano (const Slot&); void akustik (const Slot&); void bass (const Slot&); void drums (const Slot&); void ensemble (const Slot&); void solo (const Slot&); void kontra (const Slot&);
+    void gitarreRiff (const Slot&); void gitarre (const Slot&); void piano (const Slot&); void akustik (const Slot&); void bass (const Slot&); void drums (const Slot&); void ensemble (const Slot&); void solo (const Slot&); void kontra (const Slot&); void synth (const Slot&); void orgel (const Slot&);
+    void gitarreNeu (const Slot&, const Ctx&, int r0, int r1, int z); void saitenNeu (const Slot&, int g, const std::vector<Grip>& G, const std::vector<Voicing>& V); void leadNeu (const Slot&); void pianoNeu (const Slot&); void drumsNeu (const Ctx&); void fuell (const Ctx&, double stop, float v);
     void menschlich (int inst, float ms, float velsd, int gruppen = 1);
     std::vector<std::pair<double, int>> melodie (const Slot&, int lo, int hi, int mitte, std::vector<std::array<double, 3>>& out, uint64_t seed);
 };

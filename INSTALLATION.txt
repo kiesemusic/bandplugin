@@ -1,14 +1,19 @@
-BAND ARCHITECT 0.1 - Testversion fuer Windows
+BAND ARCHITECT 0.2 - Testversion fuer Windows
 
-1. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren.
-2. BandArchitect.bapack (Sample-Paket, rund 1,6 GB) nach Dokumente\KieseMusic\Band Architect legen.
-   Jeder andere Ort geht auch, dann im Plugin "Akkorde und Spiel" oeffnen und "Sample-Paket waehlen" klicken.
+1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
+2. BandArchitect.bapack (rund 1,6 GB, unveraendert seit 0.1) und BandArchitect_2.bapack (rund 150 MB, neu)
+   zusammen nach Dokumente\KieseMusic\Band Architect legen. Jeder andere Ort geht auch, dann im Plugin
+   oben rechts "Drucken" und "Sample-Paket waehlen". Die zweite Datei gehoert immer neben die erste.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen.
-4. Neue Spur, FX, "VSTi: Band Architect (KieseMusic)" laden.
+4. Neue Spur, FX, "VSTi: Band Architect (KieseMusic)" laden. Projekte aus 0.1 starten leer, der Aufbau hat sich geaendert.
 
-AKKORDE
-- Eingetippt: ein Akkord je Takt, zwei im Takt mit Strich (C|G).
-- Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen, im Plugin "Chord Detector" waehlen.
+AKKORDE (Tab "Song")
+- Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen. Fehler direkt im Raster korrigieren.
 - MIDI-Spur: Spur mit Akkorden per Send auf diese Spur, Song einmal abspielen, danach kennt die Band die Wechsel vorher.
+- Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
+
+TASTEN
+Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A
+Strg+Mausrad: Zoom - rechte Maustaste ziehen: mehrere Bloecke waehlen - Strg+Klick: Bloecke dazunehmen
 
 Die Oberflaeche braucht Microsoft WebView2 (in Windows 11 enthalten).

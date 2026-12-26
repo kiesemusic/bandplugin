@@ -1,11 +1,11 @@
 # Band Architect
 
-Akkordgesteuerte Band als VST3-Plugin von KieseMusic: E-Gitarre, Piano, Akustikgitarre, Bass, Drums und Streicher spielen zu den Akkorden des Songs, mit vorausschauenden Überleitungen.
+Akkordgesteuerte Band als VST3-Plugin von KieseMusic: E-Gitarre, Piano, Akustikgitarre, Bass, Drums, Streicher, Synthies und Orgel spielen zu den Akkorden des Songs, mit vorausschauenden Überleitungen.
 
 - `Source/core`: Engine ohne Framework (Harmonielehre, Patterns, Stimmen, Amps)
 - `Source/plugin`: VST3-Hülle (JUCE 8)
-- `ui`: Oberfläche
+- `oberflaeche`: Quelltext der Oberfläche, `python3 tools/ui.py` bündelt sie nach `ui`
 - `tools`: Prüf- und Kalibrierwerkzeuge, `tests`: Host-Test
-- Sample-Paket: im Release, nicht im Repository
+- Sample-Pakete: liegen als Artefakte der Abläufe „Sample-Paket“ und „Sample-Paket 2“ (Zweig `samples`)
 
 Installation: siehe `INSTALLATION.txt`. Quellen und Lizenzen: siehe `CREDITS.md`.

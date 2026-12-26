@@ -1,5 +1,18 @@
 #include "Processor.h"
-#include "BinaryData.h"
+#if JUCE_WINDOWS
+ #include <windows.h>
+#else
+extern "C" const unsigned char ba_ui_zip[]; extern "C" const unsigned char ba_ui_zip_ende[];
+#endif
+/** Oberflaeche liegt als Ressource in der Plugin-Datei */
+static std::pair<const void*, size_t> uiZip()
+{
+   #if JUCE_WINDOWS
+    auto h = (HMODULE) juce::Process::getCurrentModuleInstanceHandle(); if (auto r = FindResourceW (h, L"BAUIZIP", (LPCWSTR) RT_RCDATA)) if (auto g = LoadResource (h, r)) return { LockResource (g), (size_t) SizeofResource (h, r) }; return { "", 0 };
+   #else
+    return { ba_ui_zip, (size_t) (ba_ui_zip_ende - ba_ui_zip) };
+   #endif
+}
 using juce::String; using juce::var;
 /** Leiste mit den gedruckten Spuren: anfassen und direkt in Reaper ziehen */
 struct Leiste : juce::Component
@@ -14,7 +27,7 @@ class BandEditor : public juce::AudioProcessorEditor
 {
 public:
     static void protokoll (const String& s) { static const char* f = std::getenv ("BA_PROTOKOLL"); if (f) juce::File (String::fromUTF8 (f)).appendText (s + "\n"); }
-    BandEditor (BandProcessor& q) : AudioProcessorEditor (&q), p (q), zip (new juce::MemoryInputStream (BinaryData::ui_zip, BinaryData::ui_zipSize, false), true)
+    BandEditor (BandProcessor& q) : AudioProcessorEditor (&q), p (q), zip (new juce::MemoryInputStream (uiZip().first, uiZip().second, false), true)
     {
         juce::WebBrowserComponent::Options o; 
        #if JUCE_WINDOWS
@@ -33,7 +46,7 @@ private:
     {
         // zweiter Weg fuer Nachrichten an die Seite: sie holt sich alles seit Nummer n selbst ab
         if (u.contains ("/api/neu/")) { abholen = true; const juce::int64 n = u.fromFirstOccurrenceOf ("/api/neu/", false, false).getLargeIntValue(); String r = "BAnimm(["; { const juce::ScopedLock sl (zl); for (auto& q : post) if (q.first > n) r << q.second << ","; r << "{\"t\":\"nr\",\"d\":" << String (folge) << "}"; if (live.isNotEmpty()) r << "," << live; } r << "]);"; std::vector<std::byte> v (r.getNumBytesAsUTF8()); std::memcpy (v.data(), r.toRawUTF8(), v.size()); return juce::WebBrowserComponent::Resource { std::move (v), "text/javascript; charset=utf-8" }; }
-        const String n = u == "/" ? String ("index.html") : u.fromFirstOccurrenceOf ("/", false, false).upToFirstOccurrenceOf ("?", false, false); const juce::ScopedLock sl (zl); int i = zip.getIndexOfFileName (n); if (i < 0) i = zip.getIndexOfFileName ("./" + n); if (i < 0) return std::nullopt; std::unique_ptr<juce::InputStream> s (zip.createStreamForEntry (i)); if (! s) return std::nullopt; juce::MemoryBlock m; s->readIntoMemoryBlock (m); std::vector<std::byte> v (m.getSize()); std::memcpy (v.data(), m.getData(), m.getSize()); const String e = n.fromLastOccurrenceOf (".", false, false).toLowerCase(); return juce::WebBrowserComponent::Resource { std::move (v), e == "html" ? "text/html; charset=utf-8" : e == "js" ? "text/javascript; charset=utf-8" : e == "webp" ? "image/webp" : e == "woff2" ? "font/woff2" : e == "png" ? "image/png" : "application/octet-stream" };
+        const String n = u == "/" ? String ("index.html") : u.fromFirstOccurrenceOf ("/", false, false).upToFirstOccurrenceOf ("?", false, false); const juce::ScopedLock sl (zl); int i = zip.getIndexOfFileName (n); if (i < 0) i = zip.getIndexOfFileName ("./" + n); if (i < 0) return std::nullopt; std::unique_ptr<juce::InputStream> s (zip.createStreamForEntry (i)); if (! s) return std::nullopt; juce::MemoryBlock m; s->readIntoMemoryBlock (m); std::vector<std::byte> v (m.getSize()); std::memcpy (v.data(), m.getData(), m.getSize()); const String e = n.fromLastOccurrenceOf (".", false, false).toLowerCase(); return juce::WebBrowserComponent::Resource { std::move (v), e == "html" ? "text/html; charset=utf-8" : e == "js" ? "text/javascript; charset=utf-8" : e == "webp" ? "image/webp" : e == "woff2" ? "font/woff2" : e == "png" ? "image/png" : e == "jpg" ? "image/jpeg" : "application/octet-stream" };
     }
     void waehlen() { fc = std::make_unique<juce::FileChooser> (String (juce::CharPointer_UTF8 ("Sample-Paket w\xc3\xa4hlen")), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads"), "*.bapack"); fc->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& c) { const auto f = c.getResult(); if (f.existsAsFile() && ! p.ladePaket (f) && p.anUI) p.anUI ("hinweis", String (juce::CharPointer_UTF8 ("Dieses Paket lie\xc3\x9f sich nicht \xc3\xb6" "ffnen. Ist der Download vollst\xc3\xa4ndig?"))); }); }
     BandProcessor& p; juce::ZipFile zip; juce::CriticalSection zl; std::unique_ptr<juce::WebBrowserComponent> web; bool geht = false; std::atomic<bool> seiteDa { false }, abholen { false }; std::vector<std::pair<juce::int64, String>> post; juce::int64 folge = 0; String live; Leiste leiste; std::unique_ptr<juce::FileChooser> fc;

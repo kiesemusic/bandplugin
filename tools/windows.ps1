@@ -1,6 +1,6 @@
 # Baut nacheinander mehrere Uebersetzer-Varianten, prueft jede wirklich und behaelt die erste, die besteht
 $ErrorActionPreference = "Continue"
-$paket = "$PWD\paket\BandArchitect.bapack"; $wv = "$PWD\pakete" -replace '\\','/'; $env:BAPACK = $paket; "Paket da: " + (Test-Path $paket)
+$paket = "$PWD\paket\BandArchitect.bapack"; $wv = "$PWD\pakete" -replace '\\','/'; $env:BAPACK = $paket; "Paket da: " + (Test-Path $paket) + ", zweites: " + (Test-Path "$PWD\paket\BandArchitect_2.bapack")
 $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"; mkdir bild,out -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 function Bild($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD/bild/$n.png"); $c=@{}; for($x=8;$x -lt $b.Width;$x+=16){for($y=8;$y -lt $b.Height;$y+=16){$c[$m.GetPixel($x,$y).ToArgb()]=1}}; "   Bild ${n}: Farben $($c.Count)" | Out-Host }

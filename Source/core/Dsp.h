@@ -101,7 +101,12 @@ struct Comp // weich, stereo gekoppelt
 {
     float e = 0, thr = .1f, sl = .5f, a = .01f, r = .001f, mk = 1;
     void set (double fs, float schwelle, float ratio, float att, float rel, float make = 1.f) { thr = schwelle; sl = 1.f / ratio - 1.f; a = 1 - std::exp (-1.f / (float) (fs * att)); r = 1 - std::exp (-1.f / (float) (fs * rel)); mk = make; }
-    inline float gain (float p) { e += (p > e ? a : r) * (p - e); return (e > thr ? std::pow (e / thr, sl) : 1.f) * mk; }
+    float red = 1; inline float gain (float p) { e += (p > e ? a : r) * (p - e); const float g = e > thr ? std::pow (e / thr, sl) : 1.f; if (g < red) red = g; return g * mk; }
+};
+struct Druck // Dichte ohne Uebersteuern: hebt Leises und Mittleres an, die Spitze bleibt
+{
+    float pk = .05f, r = .9999f, am = 0; void set (double fs) { r = std::exp (-1.f / (float) (fs * 1.2)); }
+    inline void operator() (float& L, float& R, float amt) { am += .002f * (amt - am); const float p = ba::mx (std::fabs (L), std::fabs (R)); pk = p > pk ? p : ba::mx (1e-4f, pk * r); if (am < .002f) return; const float q = 1 / pk; auto f = [&] (float x) { const float u = clampf (x * q, -1, 1), a = std::fabs (u); const float y = a * (1 + 1.55f * (1 - a) * (1 - a * .55f)); return pk * (u + am * ((u < 0 ? -y : y) - u)); }; L = f (L); R = f (R); }
 };
 struct Transient // Attack-Regler: -1 weich .. +1 knackig
 {

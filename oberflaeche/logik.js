@@ -1,0 +1,97 @@
+// Zustand, Bearbeitung und Verbindung zur Engine
+const BR=window.__JUCE__&&window.__JUCE__.backend;
+const BA=window.BA={live:{takt:0,bpm:120,host:false,vor:false,m:[],g:[],t:[],s:[0,0]},z:[],pack:'',keinPack:false,pack2:true,send(t,d){(BA.log=BA.log||[]).push([t,d]);if(BA.log.length>40)BA.log.shift();if(BR)BR.emitEvent('ui',{t,d:JSON.stringify([d??null])});}};
+let MU={},KL={}; // Muster und Klaenge je Instrument
+const kopie=o=>JSON.parse(JSON.stringify(o)),klemm=(x,a,b)=>Math.max(a,Math.min(b,x)),rund=(x,n=0)=>+x.toFixed(n);
+const S={v:'home',cur:'gtr',tab:'spiel',kat:{},seite:{},low:{mix:1,song:1},parts:[],tracks:[],alle:78,mst:82,sel:[],part:0,spur:null,Z:0,X:0,src:1,ak:[],korr:{},start:1,schleife:true,snd:{},spiel:{},kurven:{},kZiel:'band',kit:0,ekit:0,metal:.5,dPeg:Array(8).fill(1),dAtt:Array(8).fill(0),dSus:Array(8).fill(0),dTon:Array(8).fill(0),sPeg:Array(5).fill(1),sPan:Array(5).fill(0),bassAmp:0,bassArt:0,dbl:1,gtrDbl:1,cab:2,mic:.35,deharsh:.6,kino:.45,sum:[0,0,0,.35,0],wurf:1,saat:{},nid:1,story:null,fG:[],fM:[],fB:[],such:'',eigene:[],gem:[],nVersion:2};
+const FLUECHTIG=['v','band_','schl','songBei','sel','part','spur','probe','drag','ziel','hinw','druckT','hv','tief','cSel','cEin','wahl','band','menue','vorsch','such','clipb','akb','eqOffen','fm'];
+let hist=[],zuk=[];const HF=['parts','tracks','ak','korr','kurven'];
+const bild=()=>{const o={};for(const k of HF)o[k]=S[k];return JSON.stringify(o);};
+function schritt(){const b=bild();if(hist[hist.length-1]!==b)hist.push(b);if(hist.length>80)hist.shift();zuk=[];}
+function zurueck(){const b=hist.pop();if(!b)return;zuk.push(bild());Object.assign(S,JSON.parse(b));S.sel=[];z();}
+function vorwaerts(){const b=zuk.pop();if(!b)return;hist.push(bild());Object.assign(S,JSON.parse(b));S.sel=[];z();}
+const id=()=>S.nid++;
+// ---------------------------------------------------------------- Lesen
+const muster=i=>MU[i]||[],patN=(i,nr)=>(muster(i)[nr]||{}).n||'',patNr=(i,n)=>{const k=muster(i).findIndex(p=>p.n===n);return k;},katVon=i=>[...new Set(muster(i).map(p=>p.k))];
+const spur=i=>S.tracks.find(t=>t.id===i),snd=i=>({...SND0,...(SND1[i]||{}),...(S.snd[i]||{})}),spiel=i=>({ueb:2,virt:.5,human:.7,...(S.spiel[i]||{})}),teil=b=>S.parts.find(p=>b>=p.a&&b<p.b),art=p=>TEIL[p.t]||TEIL[2];
+const teilName=p=>{if(!p)return'';if(p.n)return p.n;const g=S.parts.filter(q=>q.t===p.t&&!q.n).sort((a,b)=>a.a-b.a);return art(p)[0]+(g.length>1?' '+(g.indexOf(p)+1):'');};
+const alleClips=()=>S.tracks.flatMap(t=>t.clips.map(c=>({t,c}))),gewaehlt=()=>alleClips().filter(x=>S.sel.includes(x.c.id));
+function laenge(){let e=8;for(const p of S.parts)e=Math.max(e,p.b);for(const t of S.tracks)for(const c of t.clips)e=Math.max(e,c.b);if(S.src===0&&S.ak.length&&!S.schleife)e=Math.max(e,Math.ceil(S.ak.length/2));if(S.src>0&&!BA.demo)e=Math.max(e,Math.ceil(BA.z.length/2));return Math.min(900,e);}
+const akk=(b,h=0)=>{const n=BA.z.length;if(!n)return'-';const i=Math.floor(b)*2+h;return BA.z[i]||(S.src===0&&S.schleife||BA.demo?BA.z[i%n]:'-')||'-';};
+const eigeneAkk=()=>S.src===0?S.ak.some(x=>x&&x!=='-'):!BA.demo&&BA.z.some(x=>x&&x!=='-');
+const laeuft=()=>BA.live.host||BA.live.vor;
+// ---------------------------------------------------------------- Spuren und Bloecke
+function holSpur(i){let t=spur(i);if(!t){t={id:i,vol:INST[i].vol,pan:i==='aco'&&spur('piano')?-.2:0,mute:false,solo:false,clips:[]};S.tracks.push(t);}return t;}
+function frei(t,a,b,ausser){t.clips=t.clips.flatMap(c=>{if(c===ausser||c.b<=a||c.a>=b)return[c];const r=[];if(c.a<a)r.push({...c,b:a});if(c.b>b)r.push({...c,id:id(),a:b});return r;}).filter(c=>c.b>c.a);}
+function neuClip(t,a,b,pat,o={}){const c={id:id(),a,b,lv:.7,pat,seed:0,tempo:0,up:0,...o};frei(t,a,b);t.clips.push(c);t.clips.sort((x,y)=>x.a-y.a);return c;}
+const lvArt=p=>p?[.55,.88,.55,.38,.7,.5,.9,.95,.35][p.t]:.7;
+function bereich(b){const p=teil(b);return p?[p.a,p.b]:[Math.floor(b/4)*4,Math.floor(b/4)*4+8];}
+/** Pattern an einer Stelle ablegen */
+function lege(i,pat,b,o){schritt();const[a,e]=bereich(b),c=neuClip(holSpur(i),a,e,pat,{lv:lvArt(teil(b)),...o});S.sel=[c.id];S.probe=null;probeAus();z();return c;}
+function loesche(){const n=S.sel.length;if(n){schritt();S.tracks.forEach(t=>t.clips=t.clips.filter(c=>!S.sel.includes(c.id)));S.sel=[];z();return true;}if(S.spur){const t=spur(S.spur);if(t){schritt();S.tracks=S.tracks.filter(x=>x!==t);S.spur=null;hinweis(INST[t.id].n+' ist raus. Strg+Z holt es zurück.');z();return true;}}if(S.part&&S.v!=='inst'){const p=S.parts.find(q=>q.id===S.part);if(p){schritt();S.parts=S.parts.filter(q=>q!==p);S.part=0;z();return true;}}return false;}
+function aendere(f,mitSchritt=true){const g=gewaehlt();if(!g.length)return;if(mitSchritt)schritt();g.forEach(x=>{f(x.c,x.t);delete x.c.st;});z();}
+function kopiere(){const g=gewaehlt();if(!g.length)return;const a=Math.min(...g.map(x=>x.c.a));S.clipb=g.map(x=>({i:x.t.id,c:{...x.c,a:x.c.a-a,b:x.c.b-a}}));hinweis(g.length===1?'Block kopiert':g.length+' Blöcke kopiert');}
+function setzeEin(b){if(!S.clipb)return;schritt();b=Math.max(0,Math.round(b));S.sel=S.clipb.map(({i,c})=>{const{id:_,st,...o}=c;return neuClip(holSpur(i),b+c.a,b+c.b,c.pat,{...o,a:b+c.a,b:b+c.b}).id;});z();}
+function dupliziere(){const g=gewaehlt();if(!g.length)return;kopiere();setzeEin(Math.max(...g.map(x=>x.c.b)));}
+// Pattern-Klick auf der Instrumentseite: gewaehlte Bloecke aendern, sonst Vorhoeren in Schleife
+const zielClips=i=>{const g=gewaehlt().filter(x=>x.t.id===i);return g.map(x=>x.c);};
+function waehleTeil(p){S.part=p.id;S.spur=null;if(S.v==='inst'){const t=spur(S.cur);S.sel=t?t.clips.filter(c=>c.a<p.b&&c.b>p.a).map(c=>c.id):[];}else S.sel=[];z();}
+function nimmPat(i,pat,seed=0){const Z=zielClips(i);if(Z.length){schritt();Z.forEach(c=>{c.pat=pat;c.seed=seed;delete c.st;});S.probe=null;z();return;}const p=S.v==='inst'&&S.part?S.parts.find(q=>q.id===S.part):null;if(p){schritt();S.sel=[neuClip(holSpur(i),p.a,p.b,pat,{seed,lv:lvArt(p)}).id];S.probe=null;z();return;}
+ if(S.probe&&S.probe.t==='pat'&&S.probe.i===i&&S.probe.pat===pat&&S.probe.seed===seed){probeAus(true);return;}hoerPat(i,pat,seed);}
+function hoerPat(i,pat,seed=0,o){const alt=S.probe&&S.probe.t==='pat'&&S.probe.i===i?S.probe:{};S.probe={t:'pat',i,pat,seed,lv:alt.lv??.72,tempo:alt.tempo||0,up:alt.up||0,...o};const b=Math.floor(BA.live.takt||0),[a]=bereich(b);S.probe.a=a;S.probe.b=a+4;z();schick();if(!BA.live.host){BA.send('loop',[a,a+4]);BA.send('vor',true);}}
+function probeAus(stopp){const w=S.probe;S.probe=null;if(w||stopp){S.schl=null;schick();BA.send('loop',[0,0]);if(stopp||w)BA.send('vor',false);z();}}
+function spieleTeil(p){S.part=p.id;if(S.v==='inst')waehleTeil(p);if(!(S.probe&&S.probe.t==='story'))S.probe=null;S.schl=[p.a,p.b,p.id];schick();BA.send('loop',[p.a,p.b]);BA.send('vor',true);z();}
+function leertaste(){if(S.probe&&!BA.live.host){if(BA.live.vor){if(S.probe.t==='story'){BA.send('vor',false);z();}else probeAus(true);}else BA.send('vor',true);return;}if(S.schl&&BA.live.vor){S.schl=null;BA.send('loop',[0,0]);BA.send('vor',false);z();return;}S.schl=null;BA.send('loop',[0,0]);BA.send('leer');z();}
+function sprung(b){b=Math.max(0,b);BA.live.takt=b;BA.uhr=null;if(S.schl&&(b<S.schl[0]||b>=S.schl[1])){S.schl=null;BA.send('loop',[0,0]);}BA.send('sprung',b);z();}
+// ---------------------------------------------------------------- Stories
+let KAT=[];
+function liesStory(k,nr){const[n,g,m,e,ch,bpm,set,inst]=k;const fehl=[];const I=inst.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const q=s.match(/^(\w+)(?:\(([^)]+)\))?(?:@(\d+))?(\^)? ?(.*)$/),i=q[1],P=q[5].split('|').map(x=>x.trim()).map(x=>{if(!x||x==='-')return-1;const r=patNr(i,x);if(r<0)fehl.push(i+': '+x);return r;});let kl=0;if(q[2]){kl=(KL[i]||[]).findIndex(x=>x.n===q[2]);if(kl<0){fehl.push(i+' Klang '+q[2]);kl=0;}}if(!INST[i])fehl.push(i);return{i,kl,vol:q[3]?+q[3]:(INST[i]||{}).vol,intro:!!q[4],S:P[0]??-1,R:P[1]??-1,B:P[2]??-1,D:P[3]??-1,st:.5,up:0,seed:0,tempo:0};});if(fehl.length)(window.STORYFEHLER=window.STORYFEHLER||[]).push(n+' > '+fehl.join(', '));return{key:'k'+nr,n,g,m:m.split(' '),e,ch:ch.split(' '),bpm,set,inst:I};}
+const hatB=(s,b)=>{const L=s.inst.map(x=>x.i);return b[1]?b[1].some(x=>L.includes(x)):!L.includes('drums');};
+const alleStories=()=>[...S.eigene,...KAT];
+function gefiltert(){const q=S.such.trim().toLowerCase();return alleStories().filter(s=>(!S.fG.length||S.fG.includes(s.eigen?'Eigene':s.g)||S.fG.includes(s.g))&&(!S.fM.length||S.fM.some(m=>s.m.includes(m)))&&S.fB.every(b=>hatB(s,BESETZ[b]))&&(!q||(s.n+' '+s.g+' '+s.m.join(' ')).toLowerCase().includes(q)));}
+const rolle=(q,t)=>{const o=x=>x>=0?x:-1;switch(t){case 0:return[o(q.S),.30,.45];case 1:return[o(q.R),.55,.42];case 2:return[o(q.B)>=0?q.B:q.S,.35,.3];case 3:return[q.intro?(q.S>=0?q.S:q.R):-1,.25,.25];case 4:return[q.S>=0?q.S:-1,.45,.42];case 5:return[o(q.B),.3,.35];case 6:return[o(q.R),.55,.4];case 7:return[q.D>=0?q.D:o(q.R),.6,.4];default:return[q.intro?(q.B>=0?q.B:q.S):-1,.2,.25];}};
+function storyClips(st,q,P){return P.map(p=>{const[pat,a,b]=rolle(q,p.t);return pat<0?null:{id:id(),a:p.a,b:p.b,lv:klemm((a+b*st.e)*(.5+q.st),.05,1),pat,seed:q.seed||0,tempo:q.tempo||0,up:q.up||0,st:st.uid};}).filter(Boolean);}
+const DEMO=[{id:-1,t:0,a:0,b:8},{id:-2,t:1,a:8,b:16},{id:-3,t:5,a:16,b:20},{id:-4,t:1,a:20,b:28}],FORM=[[3,4],[0,8],[4,4],[1,8],[0,8],[4,4],[1,8],[5,8],[1,8],[8,4]];
+const storyTeile=()=>S.parts.length?S.parts:DEMO;
+function storySpuren(st,P){return st.inst.map(q=>({id:q.i,vol:q.vol,pan:q.pan||0,mute:!!q.mute,solo:!!q.solo,clips:storyClips(st,q,P)}));}
+function waehleStory(s,spielen=true){const n=kopie(s);n.uid=id();n.kino=s.kino??(s.set.kino!=null?s.set.kino/100:.2+.6*s.e);S.story=n;S.v='story';if(spielen)hoerStory();else z();}
+function hoerStory(){const neu=!S.probe||S.probe.t!=='story';S.probe={t:'story'};S.schl=null;z();schick();if(!BA.live.host){if(neu){const P=storyTeile(),e=P[P.length-1].b;BA.send('loop',S.parts.length?[0,0]:[0,e]);}BA.send('vor',true);}}
+function storyWeiter(d){const L=gefiltert();if(!L.length)return;let k=S.story?L.findIndex(x=>x.key===S.story.key):-1;k=k<0?(d>0?0:L.length-1):(k+d+L.length)%L.length;waehleStory(L[k]);}
+function storySet(st){const q=st.set||{};const o={kino:st.kino};for(const k of['kit','ekit','metal','bassAmp','bassArt'])if(q[k]!=null)o[k]=q[k];return o;}
+function storyKlang(st){const o={};st.inst.forEach(q=>{if(istSyn(q.i))o[q.i]={klang:q.kl};});return o;}
+/** Story in den Song: ganz oder nur in einen Teil */
+function uebernimm(nurTeil){const st=S.story;if(!st)return;schritt();if(!S.parts.length){const v=vorschlag();S.parts=v&&v.length>1?v:(()=>{let a=0;return FORM.map(([t,l])=>{const p={id:id(),t,a,b:a+l};a+=l;return p;});})();}
+ const P=nurTeil?S.parts.filter(p=>p.id===nurTeil):S.parts;if(!nurTeil)S.tracks=[];else S.tracks.forEach(t=>P.forEach(p=>frei(t,p.a,p.b)));st.inst.forEach(q=>{const t=holSpur(q.i);if(!nurTeil){t.vol=q.vol;t.pan=q.pan||0;t.mute=!!q.mute;t.solo=!!q.solo;}t.clips.push(...storyClips(st,q,P));t.clips.sort((a,b)=>a.a-b.a);});S.tracks=S.tracks.filter(t=>t.clips.length);
+ if(!nurTeil||S.tracks.length===st.inst.length)Object.assign(S,storySet(st));const K=storyKlang(st);for(const i in K)S.snd={...S.snd,[i]:{...(S.snd[i]||{}),...K[i]}};if(!S.ak.length&&S.src===0||!eigeneAkk()&&S.src!==2){S.src=S.src===1&&!eigeneAkk()?S.src:0;if(S.src===0)S.ak=st.ch.flatMap(c=>[c,c]);}
+ if(!eigeneAkk())S.demoCh=st.ch;st.im=nurTeil||true;S.probe=null;S.sel=[];S.Z=0;schick();BA.send('loop',[0,0]);hinweis(nurTeil?'„'+st.n+'“ spielt jetzt in '+teilName(P[0])+'.':'„'+st.n+'“ ist im Song.');z();}
+function storyGeaendert(){const st=S.story;if(st&&st.im){const P=st.im===true?S.parts:S.parts.filter(p=>p.id===st.im);S.tracks.forEach(t=>t.clips=t.clips.filter(c=>c.st!==st.uid));st.inst.forEach(q=>{const t=holSpur(q.i);if(st.im===true){t.vol=q.vol;t.mute=!!q.mute;t.solo=!!q.solo;}storyClips(st,q,P).forEach(c=>{if(!t.clips.some(x=>x.a<c.b&&x.b>c.a))t.clips.push(c);});t.clips.sort((a,b)=>a.a-b.a);});S.tracks=S.tracks.filter(t=>t.clips.length);S.kino=st.kino;const K=storyKlang(st);for(const i in K)S.snd={...S.snd,[i]:{...(S.snd[i]||{}),...K[i]}};}z();}
+function wuerfle(){const st=S.story;if(!st){storyWeiter(1);return;}const r=()=>Math.random();st.inst.forEach(q=>{for(const k of['S','R','B','D']){if(q[k]<0)continue;const kat=muster(q.i)[q[k]].k,L=muster(q.i).map((p,n)=>[p,n]).filter(([p])=>p.k===kat);if(r()<.55)q[k]=L[Math.floor(r()*L.length)][1];}q.seed=1+Math.floor(r()*900);if(istSyn(q.i)&&r()<.35){const kk=KL[q.i][q.kl].k,L=KL[q.i].map((p,n)=>[p,n]).filter(([p])=>p.k===kk);q.kl=L[Math.floor(r()*L.length)][1];}});S.wurf=1+Math.floor(r()*9999);if(!/Variation/.test(st.n))st.n+=' (Variation)';if(st.im)storyGeaendert();else if(S.probe)hoerStory();z();}
+function merkeStory(){const n=kopie(S.story);delete n.im;n.eigen=true;n.key='e'+id();n.n=n.n.replace(' (Variation)','')+(S.eigene.some(x=>x.n===n.n)?' '+(S.eigene.length+1):'');S.eigene.unshift(n);S.story.key=n.key;hinweis('„'+n.n+'“ liegt jetzt unter Eigene.');z();}
+// ---------------------------------------------------------------- Songteile vorschlagen
+function vorschlag(){const n=Math.ceil((S.src===0?S.ak.length:BA.demo?0:BA.z.length)/2);if(n<8)return null;const T=b=>akk(b,0)+'|'+akk(b,1),leer=b=>akk(b,0)==='-'&&akk(b,1)==='-';let v=0;while(v<n&&leer(v))v++;let e=n;while(e>v&&leer(e-1))e--;if(e-v<8)return null;const q=e-v>=24?8:4,B=[];for(let b=v;b<e;b+=q){const x={a:b,b:Math.min(e,b+q)};x.k=Array.from({length:x.b-x.a},(_,i)=>T(b+i));B.push(x);}const gl=(x,y)=>{const m=Math.min(x.length,y.length);let c=0;for(let i=0;i<m;i++)c+=x[i]===y[i];return m>=2&&c/m>=.75;};const G=[];B.forEach(x=>{let g=G.find(g=>gl(g.k,x.k));if(!g){g={k:x.k,l:[]};G.push(g);}g.l.push(x);x.g=g;});if(G.length<2)return null;const O=[...G].sort((a,b)=>b.l.length-a.l.length||a.l[0].a-b.l[0].a),zwei=O.slice(0,2).sort((a,b)=>a.l[0].a-b.l[0].a),st=zwei[0],rf=zwei[1];const R=[];if(v>0)R.push({id:id(),t:3,a:0,b:v});B.forEach((x,i)=>{const nx=B[i+1];let t=x.g===st?0:x.g===rf?1:i===0?3:i===B.length-1?8:nx&&nx.g===rf&&x.g.l.length>1?4:5;const l=R[R.length-1];if(l&&l.t===t&&(t>1||x.b-l.a<=16)&&l.b===x.a&&t!==0&&t!==1)l.b=x.b;else R.push({id:id(),t,a:x.a,b:x.b});});return R;}
+function setzeTeil(t,a,b){schritt();a=Math.max(0,Math.round(a));const nx=S.parts.filter(p=>p.a>a).sort((x,y)=>x.a-y.a)[0];b=b||Math.min(nx?nx.a:1e9,a+([8,8,4,4,4,8,8,8,4][t]));const n=S.parts.flatMap(p=>{if(p.b<=a||p.a>=b)return[p];const r=[];if(p.a<a)r.push({...p,b:a});if(p.b>b)r.push({...p,id:id(),a:b});return r;});const p={id:id(),t,a,b};n.push(p);S.parts=n.sort((x,y)=>x.a-y.a);S.part=p.id;z();}
+function teilKante(p,seite,b,basis){S.parts=kopie(basis);const i=S.parts.findIndex(q=>q.id===p),q=S.parts[i],l=S.parts[i-1],r=S.parts[i+1];b=Math.round(b);if(seite==='l'){q.a=klemm(b,l?l.a+1:0,q.b-1);if(l&&l.b>q.a||l&&basis[i-1].b===basis[i].a)l.b=q.a;}else{q.b=klemm(b,q.a+1,r?r.b-1:900);if(r&&(r.a<q.b||basis[i].b===basis[i+1].a))r.a=q.b;}z();}
+// ---------------------------------------------------------------- Akkorde
+const NOTEN={C:0,'C#':1,DB:1,D:2,'D#':3,EB:3,ES:3,E:4,F:5,'F#':6,FIS:6,GB:6,G:7,'G#':8,GIS:8,AB:8,AS:8,A:9,'A#':10,AIS:10,BB:10,B:11,H:11};
+/** tippt jemand am, Hm oder f#, wird daraus die uebliche Schreibweise */
+function akkText(t){t=(t||'').trim();if(!t||t==='-'||t==='.')return'-';const q=t.match(/^([a-hA-H])(#|b|is|es|s(?!us))?(.*)$/);if(!q)return null;let g=q[1].toUpperCase(),v=(q[2]||'').toLowerCase(),r=q[3],klein=q[1]!==q[1].toUpperCase();if(v==='is')v='#';if(v==='es'||v==='s')v='b';if(g==='H'){g='B';}let[k,bs]=r.split('/');k=k.trim();if(klein&&!/^(m|min|maj|M|dim|aug|sus|add|\+|°)/.test(k)&&t.length>1&&k===''&&v==='')k='';if(!/^(|m|min|-|M|maj|dim|°|o|aug|\+|5|6|7|9|11|13|m6|m7|m9|m11|min7|maj7|M7|maj9|sus|sus2|sus4|7sus4|add9|madd9|m7b5|ø|dim7|°7|69|6\/9|7b9|7#9|mmaj7|mM7|m\/maj7|\(add9\))$/.test(k))return null;k=k.replace(/^min/,'m').replace(/^-/,'m').replace(/^M7/,'maj7').replace(/^sus$/,'sus4').replace('°','dim').replace('ø','m7b5').replace('(add9)','add9');let o=g+v+k;if(bs!=null){const b=bs.trim().match(/^([a-hA-H])(#|b|is|es|s)?$/);if(!b)return null;let bv=(b[2]||'').toLowerCase();if(bv==='is')bv='#';if(bv==='es'||bv==='s')bv='b';o+='/'+(b[1].toUpperCase()==='H'?'B':b[1].toUpperCase())+bv;}return o;}
+const zelle=i=>S.src===0?(S.ak[i]||''):BA.demo?'':(BA.z[i]||'');
+function zellenZahl(){return S.src===0?S.ak.length:BA.demo?0:BA.z.length;}
+function setzeAkk(a,b,n){if(S.src===0){while(S.ak.length<b)S.ak.push('');for(let i=a;i<b;i++)S.ak[i]=n;while(S.ak.length&&!S.ak[S.ak.length-1])S.ak.pop();if(S.ak.length%2)S.ak.push(S.ak[S.ak.length-1]);}else{S.korr={...S.korr};for(let i=a;i<b;i++){S.korr['z'+i]=n||'-';if(i<BA.z.length)BA.z[i]=n||'-';}}z();}
+// ---------------------------------------------------------------- Kurven
+const kv=(k,b)=>{const a=S.kurven[k];return a&&a[b]!=null?a[b]:.5;};
+function setzeKurve(k,b,v){const a=[...(S.kurven[k]||[])];while(a.length<=b)a.push(.5);a[b]=klemm(v,0,1);S.kurven={...S.kurven,[k]:a};}
+function kurveTeil(k,p,form){schritt();const n=p.b-p.a;for(let i=0;i<n;i++){const u=n>1?i/(n-1):0;setzeKurve(k,p.a+i,form==='gerade'?.5:form==='auf'?.30+.42*u:form==='ab'?.72-.42*u:form==='bogen'?.34+.40*Math.sin(Math.PI*u):.5);}z();}
+function kurveFuer(i,L){if(!S.kurven.band&&!S.kurven[i])return[];const r=[];for(let b=0;b<L;b++)r.push(rund(klemm(kv('band',b)+kv(i,b)-.5,0,1),3));return r;}
+// ---------------------------------------------------------------- Engine
+function konfig(){const P=S.probe,L=Math.max(laenge(),P?28:0),g={kit:S.kit,ekit:S.ekit,metal:S.metal,bassAmp:S.bassAmp,bassArt:S.bassArt,kino:S.kino};let T=S.tracks,Q=S.parts,sn={},demo=S.story&&P&&P.t==='story'?S.story.ch:S.demoCh||['Am','F','C','G'];
+ if(P&&P.t==='pat')T=[{id:P.i,vol:(spur(P.i)||{vol:INST[P.i].vol}).vol,pan:0,mute:false,solo:false,clips:[{a:0,b:L+8,lv:P.lv,pat:P.pat,seed:P.seed,tempo:P.tempo,up:P.up}]}];
+ if(P&&P.t==='story'){Q=storyTeile();T=storySpuren(S.story,Q);Object.assign(g,storySet(S.story));sn=storyKlang(S.story);}
+ const al=S.alle/78,s={};for(const t of T){const o={...snd(t.id),...(sn[t.id]||{})};s[t.id]=o;}
+ return{tracks:T.map(t=>({id:t.id,vol:rund(Math.min(1.3,t.vol/100*al),4),pan:t.pan||0,mute:!!t.mute,solo:!!t.solo,...spiel(t.id),kurve:P&&P.t==='pat'?[]:kurveFuer(t.id,L),clips:t.clips.map(c=>[c.a,c.b,rund(c.lv,3),c.pat,c.seed||0,c.tempo||0,c.up||0])})),parts:Q.map(p=>[p.a,p.b,p.t]),snd:s,...g,takte:L+(P?8:0),wurf:S.wurf,master:S.mst/100,mic:S.mic,deharsh:S.deharsh,dbl:S.dbl,gtrDbl:S.gtrDbl,cab:S.cab,dPeg:S.dPeg,dAtt:S.dAtt,dSus:S.dSus,dTon:S.dTon,sPeg:S.sPeg,sPan:S.sPan,sum:S.sum,src:S.src,start:S.start,schleife:S.schleife,cells:S.ak.map(x=>x||'-'),korr:S.src?S.korr:{},demo:demo.flatMap(c=>[c,c]),probe:!!P};}
+function merk(){const o={};for(const k in S)if(!FLUECHTIG.includes(k))o[k]=S[k];return o;}
+let kAlt='',mAlt='',sq=0,bereit=false;
+function schick(){if(!bereit)return;clearTimeout(sq);sq=0;const k=konfig(),t=JSON.stringify(k);if(t!==kAlt){kAlt=t;BA.send('konfig',k);}}
+function z(){zeichne();if(!bereit)return;if(!sq)sq=setTimeout(()=>{sq=0;schick();clearTimeout(z.m);z.m=setTimeout(()=>{const m=merk(),t=JSON.stringify(m);if(t!==mAlt){mAlt=t;BA.send('merk',m);}},400);},45);}
+let ht=0;function hinweis(t){S.hinw=t;clearTimeout(ht);ht=setTimeout(()=>{S.hinw='';zeichne();},4200);zeichne();}
+function lade(o){if(o&&o.tracks)for(const k in o)S[k]=o[k];S.kurven=S.kurven||{};S.saat=S.saat||{};bereit=true;kAlt='';}
