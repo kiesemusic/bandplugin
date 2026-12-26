@@ -19,6 +19,8 @@ Alle Samples in den Paketen `BandArchitect.bapack` und `BandArchitect_2.bapack` 
 | Drums Rock und Metal | Naked Drums (Wilkinson Audio), neu gemischt, geschichtet und bearbeitet | CC BY 4.0 |
 | Drums Rock und Metal, Zusatz-Snare | Frankensnare (Karoryfer Samples) | CC0 1.0 |
 | Drums Rock und Metal, Ersatzset | MuldjordKit (DrumGizmo-Team, Lars Muldjord) | CC BY 4.0 |
+| Kick- und Snare-Auswahl | Naked Drums (Wilkinson Audio) und Frankensnare (Karoryfer Samples), neu gemischt, geschichtet und mit berechneten Räumen versehen | CC BY 4.0 / CC0 1.0 |
+| Chor | epic-choir (thepok), abgeleitet von VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, https://doi.org/10.5281/zenodo.1442513), gekürzt und bearbeitet | CC BY 4.0 |
 | Drums elektronisch | eigens synthetisiert | - |
 | Pads, Leads, Plucks, Arpeggios, Synth-Bass, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
 
