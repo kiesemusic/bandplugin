@@ -1,6 +1,6 @@
 // Zustand, Bearbeitung und Verbindung zur Engine
 const BR=window.__JUCE__&&window.__JUCE__.backend;
-const BA=window.BA={live:{takt:0,bpm:120,host:false,vor:false,m:{},g:1,t:{},s:[0,0],sp:{}},z:[],pack:'',keinPack:false,pack2:true,pack3:true,pc:{},eigen:[[],[]],send(t,d){(BA.log=BA.log||[]).push([t,d]);if(BA.log.length>60)BA.log.shift();if(BR)BR.emitEvent('ui',{t,d:JSON.stringify([d??null])});}};
+const BA=window.BA={live:{takt:0,bpm:120,host:false,vor:false,m:{},g:1,t:{},s:[0,0],sp:{}},z:[],pack:'',keinPack:false,pack2:true,pack3:true,pack4:true,pc:{},eigen:[[],[]],send(t,d){(BA.log=BA.log||[]).push([t,d]);if(BA.log.length>60)BA.log.shift();if(BR)BR.emitEvent('ui',{t,d:JSON.stringify([d??null])});}};
 let MU={},KL={}; // Muster und Klaenge je Instrument
 const kopie=o=>JSON.parse(JSON.stringify(o)),klemm=(x,a,b)=>Math.max(a,Math.min(b,x)),rund=(x,n=0)=>+x.toFixed(n);
 // Eine Spur heisst u: 'gtr' ist die erste E-Gitarre, 'gtr#2' die zweite. Die Schicht in der Engine folgt daraus

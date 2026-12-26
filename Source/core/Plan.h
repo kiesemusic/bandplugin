@@ -3,8 +3,8 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iChor, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "choir" }; return N[i]; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iChor, iKiese, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "choir", "kiese" }; return N[i]; }
 inline bool istSynth (int i) { return i >= iPad && i <= iOrg; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
@@ -20,7 +20,7 @@ using Eigen = std::vector<Smp>;
 struct Settings
 {
     int lay = 0; int wahl[2] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; Kick und Snare: 0 wie im Set, 1.. Auswahl, -1 eigene Datei
-    int vokal = -1; float cPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
+    int vokal = -1, kVokal = -1; float cPeg[4] { 1, 1, 1, 1 }, kPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
     std::vector<Slot> band; std::vector<Part> parts; float bpm = 120;
     int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
@@ -58,7 +58,7 @@ public:
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
     const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
-    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
+    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }

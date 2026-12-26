@@ -4,7 +4,7 @@
 using namespace ba;
 int main (int c, char** v)
 {
-    if (c < 4) return 1; Pack a, b; a.open (std::string (v[1])); b.open (std::string (v[2])); Rng r (5); const char* AK[] = { "Am", "F", "C", "G", "Em", "Dm", "Bb", "F#m7b5", "D/F#", "E5", "Asus4", "Ebmaj7" }; int fehl = 0; Buehne e; Pack d; if (c > 4) d.open (std::string (v[4])); e.pk = &a; e.pk2 = &b; e.pk3 = &d; float still = 0;
+    if (c < 4) return 1; Pack a, b; a.open (std::string (v[1])); b.open (std::string (v[2])); Rng r (5); const char* AK[] = { "Am", "F", "C", "G", "Em", "Dm", "Bb", "F#m7b5", "D/F#", "E5", "Asus4", "Ebmaj7" }; int fehl = 0; Buehne e; Pack d; if (c > 4) d.open (std::string (v[4])); Pack d4; if (c > 5) d4.open (std::string (v[5])); e.pk4 = &d4; e.pk = &a; e.pk2 = &b; e.pk3 = &d; float still = 0;
     for (int n = 0; n < atoi (v[3]); ++n)
     {
         const double sr = n % 3 == 0 ? 44100 : n % 3 == 1 ? 48000 : 96000; const int blk = n % 4 == 0 ? 64 : n % 4 == 1 ? 511 : 1024; e.prepare (sr, blk); double bpm = r.u (70, 190), ppq = r.i (20); std::vector<float> L ((size_t) blk), R ((size_t) blk); float pk = 0; bool nan = false;
