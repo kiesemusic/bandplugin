@@ -1,0 +1,145 @@
+// Band Architect - DSP-Bausteine ohne Fremdabhaengigkeiten
+#pragma once
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <vector>
+#include <array>
+#include <algorithm>
+namespace ba {
+constexpr double kPi = 3.14159265358979323846;
+inline float db (float d) { return std::pow (10.0f, d / 20.0f); }
+inline float clampf (float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
+inline float smooth (float u) { u = clampf (u, 0, 1); return u * u * (3 - 2 * u); }
+
+inline double ftanh (double x) { if (x > 4.9) return 1; if (x < -4.9) return -1; const double q = x * x; const double y = x * (135135. + q * (17325. + q * (378. + q))) / (135135. + q * (62370. + q * (3150. + q * 28.))); return y > 1 ? 1 : y < -1 ? -1 : y; }
+inline bool endlich (float x) { uint32_t u; std::memcpy (&u, &x, 4); return (u & 0x7f800000u) != 0x7f800000u; }
+struct Rng // deterministisch: gleicher Wurf klingt immer gleich
+{
+    uint64_t s;
+    explicit Rng (uint64_t seed = 1) : s (seed * 0x9E3779B97F4A7C15ull + 0x1234567) { next(); next(); }
+    uint64_t next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; }
+    float u() { return (float) ((next() >> 40) & 0xFFFFFF) / 16777216.0f; }
+    float u (float a, float b) { return a + (b - a) * u(); }
+    int i (int n) { return n <= 1 ? 0 : (int) (u() * (float) n) % n; }
+    float n (float sd = 1.f) { float a = 0; for (int k = 0; k < 6; ++k) a += u(); return (a - 3.f) * 1.4142f * sd; }
+    bool p (float q) { return u() < q; }
+};
+inline uint64_t mix (uint64_t a, uint64_t b) { a ^= b + 0x9E3779B97F4A7C15ull + (a << 6) + (a >> 2); return a * 0xff51afd7ed558ccdull; }
+
+struct Biquad
+{
+    double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+    enum T { LP, HP, PK, LS, HS };
+    void set (T t, double fs, double f, double q, double g = 0)
+    {
+        f = std::min (f, fs * .47); const double A = std::pow (10, g / 40), w = 2 * kPi * f / fs, c = std::cos (w), s = std::sin (w), al = s / (2 * q), r = 2 * std::sqrt (A) * al; double B0, B1, B2, A0, A1, A2;
+        switch (t)
+        {
+            case LP: B0 = (1 - c) / 2; B1 = 1 - c; B2 = B0; A0 = 1 + al; A1 = -2 * c; A2 = 1 - al; break;
+            case HP: B0 = (1 + c) / 2; B1 = -(1 + c); B2 = B0; A0 = 1 + al; A1 = -2 * c; A2 = 1 - al; break;
+            case PK: B0 = 1 + al * A; B1 = -2 * c; B2 = 1 - al * A; A0 = 1 + al / A; A1 = -2 * c; A2 = 1 - al / A; break;
+            case LS: B0 = A * ((A + 1) - (A - 1) * c + r); B1 = 2 * A * ((A - 1) - (A + 1) * c); B2 = A * ((A + 1) - (A - 1) * c - r); A0 = (A + 1) + (A - 1) * c + r; A1 = -2 * ((A - 1) + (A + 1) * c); A2 = (A + 1) + (A - 1) * c - r; break;
+            default: B0 = A * ((A + 1) + (A - 1) * c + r); B1 = -2 * A * ((A - 1) + (A + 1) * c); B2 = A * ((A + 1) + (A - 1) * c - r); A0 = (A + 1) - (A - 1) * c + r; A1 = 2 * ((A - 1) - (A + 1) * c); A2 = (A + 1) - (A - 1) * c - r;
+        }
+        b0 = B0 / A0; b1 = B1 / A0; b2 = B2 / A0; a1 = A1 / A0; a2 = A2 / A0;
+    }
+    inline double operator() (double x) { const double y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
+    void reset() { z1 = z2 = 0; }
+};
+struct Pole { float z = 0, a = 1; void set (double fs, double f) { a = (float) (1 - std::exp (-2 * kPi * f / fs)); } inline float lp (float x) { return z += a * (x - z); } void reset() { z = 0; } };
+
+struct Fir // direkte Faltung, kurz genug fuer null Latenz
+{
+    std::vector<float> h, x; int n = 0, w = 0;
+    void set (const std::vector<float>& ir) { n = (int) ir.size(); h.assign (ir.rbegin(), ir.rend()); x.assign ((size_t) (2 * std::max (1, n)), 0.f); w = 0; }
+    inline float operator() (float v)
+    {
+        if (! n) return v;
+        x[(size_t) w] = x[(size_t) (w + n)] = v; w = (w + 1) % n; const float* p = x.data() + w; const float* q = h.data(); float s0 = 0, s1 = 0, s2 = 0, s3 = 0; int i = 0;
+        for (; i + 16 <= n; i += 16) { float a = 0, b = 0, c = 0, d = 0; for (int k = 0; k < 4; ++k) { a += p[i + k] * q[i + k]; b += p[i + 4 + k] * q[i + 4 + k]; c += p[i + 8 + k] * q[i + 8 + k]; d += p[i + 12 + k] * q[i + 12 + k]; } s0 += a; s1 += b; s2 += c; s3 += d; }
+        for (; i < n; ++i) s0 += p[i] * q[i];
+        return s0 + s1 + s2 + s3;
+    }
+    void reset() { std::fill (x.begin(), x.end(), 0.f); }
+};
+
+// Roehrenamp, streamend, 4-fach Oversampling
+struct Amp
+{
+    double g = 1, ms = 1, th = 0, env = 0, gt = 0, sag = 0; int st = 2, OS = 4; double t12 = std::tanh (.12), t30 = std::tanh (.30), t18 = std::tanh (.18);
+    Biquad hp, hp2, pre, plp, u1, u2, d1, d2, ba, mi, tr, ps, rs, v1, v2, w1, w2; Pole k1, k2, k3, l1, l2, l3;
+    void set (double fs, const std::array<double, 12>& p)
+    {
+        OS = fs > 80000 ? 2 : 4; const double F = fs * OS; u1.set (Biquad::LP, F, fs * .44, .541); u2.set (Biquad::LP, F, fs * .44, 1.307); d1 = v1 = w1 = u1; d2 = v2 = w2 = u2;
+        hp.set (Biquad::HP, fs, p[1], .707); hp2.set (Biquad::HP, fs, p[1] * .8, .9); pre.set (Biquad::PK, fs, p[10], .55, p[2]); plp.set (Biquad::LP, fs, 7200, .707);
+        k1.set (F, 38); k2.set (F, p[11]); k3.set (F, p[11] * .65); l1.set (F, 14000); l2.set (F, 9500); l3.set (F, 8500);
+        ba.set (Biquad::LS, fs, 130, .7, p[3]); mi.set (Biquad::PK, fs, 620, .75, p[4]); tr.set (Biquad::HS, fs, 2600, .7, p[5]); ps.set (Biquad::HS, F, 3800, .7, p[6]); rs.set (Biquad::PK, F, 105, .9, p[6] * .4);
+        g = std::pow (10, p[0] / 20); ms = std::pow (10, p[7] / 20); th = std::pow (10, p[8] / 20); st = (int) p[9];
+    }
+    inline float operator() (float in)
+    {
+        double x = in, a = std::fabs (x); env += (a > env ? .02 : .0006) * (a - env); const double t = env > th ? 1 : (env < th * .5 ? 0 : (env - th * .5) / (th * .5)); gt += (t > gt ? .01 : .0009) * (t - gt);
+        x = plp (pre (hp2 (hp (x)))) * gt; double y = 0, o = 0;
+        for (int k = 0; k < OS; ++k)
+        {
+            double v = u2 (u1 (k ? 0 : x * OS)); v = ftanh (v * g * .9 + .12) - t12; v -= k1.lp ((float) v); v = l1.lp ((float) v);
+            if (st > 2) { v = t30 - ftanh (v * 3.6 + .30); v -= k2.lp ((float) v); v = l2.lp ((float) v); }
+            if (st > 3) { v = ftanh (v * 3.2 + .18) - t18; v -= k3.lp ((float) v); v = l3.lp ((float) v); }
+            y = d2 (d1 (v)); if (k == 0) o = y;
+        }
+        o = tr (mi (ba (o))); double r = 0;
+        for (int k = 0; k < OS; ++k) { double v = v2 (v1 (k ? 0 : o * OS)); v = rs (ps (v)); sag += 2e-6 * (std::fabs (v) - sag); v = ftanh (v * ms / (1 + .35 * sag * ms)) * .9; y = w2 (w1 (v)); if (k == 0) r = y; }
+        return (float) r;
+    }
+};
+
+struct Comp // weich, stereo gekoppelt
+{
+    float e = 0, thr = .1f, sl = .5f, a = .01f, r = .001f, mk = 1;
+    void set (double fs, float schwelle, float ratio, float att, float rel, float make = 1.f) { thr = schwelle; sl = 1.f / ratio - 1.f; a = 1 - std::exp (-1.f / (float) (fs * att)); r = 1 - std::exp (-1.f / (float) (fs * rel)); mk = make; }
+    inline float gain (float p) { e += (p > e ? a : r) * (p - e); return (e > thr ? std::pow (e / thr, sl) : 1.f) * mk; }
+};
+struct Transient // Attack-Regler: -1 weich .. +1 knackig
+{
+    float f = 0, l = 0, cf = .01f, cl = .001f; void set (double fs) { cf = 1 - std::exp (-1.f / (float) (fs * .0018)); cl = 1 - std::exp (-1.f / (float) (fs * .025)); }
+    inline float gain (float p, float amt) { f += cf * (p - f); l += cl * (p - l); if (amt == 0.f) return 1.f; const float d = clampf (8.686f * std::log ((f + 1e-5f) / (l + 1e-5f)), 0.f, 12.f) * amt * .75f; return db (clampf (d, -7.f, 7.f)); }
+};
+struct DeHarsh // senkt 2,3-6 kHz nur, wenn es dort scharf wird
+{
+    Biquad h[2], l[2]; float eb = 0, ef = 0, ab = .01f, af = .01f, g = 1;
+    void set (double fs) { for (int c = 0; c < 2; ++c) { h[c].set (Biquad::HP, fs, 2300, .6); l[c].set (Biquad::LP, fs, 6200, .6); } ab = 1 - std::exp (-1.f / (float) (fs * .009)); af = 1 - std::exp (-1.f / (float) (fs * .027)); }
+    void operator() (float& L, float& R, float amt)
+    {
+        const float a = (float) l[0] (h[0] (L)), b = (float) l[1] (h[1] (R)); eb += ab * (.5f * (a * a + b * b) - eb); ef += af * (.5f * (L * L + R * R) - ef); if (amt <= 0) return;
+        const float r = 4.343f * std::log ((eb + 1e-11f) / (ef + 1e-10f)), t = db (-clampf (r + 13.5f, 0, 14) * .75f * amt); g += .002f * (t - g); L -= a * (1 - g); R -= b * (1 - g);
+    }
+};
+struct Reverb // FDN mit acht Linien, moduliert
+{
+    std::vector<float> d[8], pd; int n[8] {}, w[8] {}, pw = 0, pn = 1; float fb[8] {}, z[8] {}, lc[2] {}; double ph = 0, inc = 0; float dampC = .3f; Biquad in1, in2;
+    void set (double fs, double t60, double pre, double lo, double hi, double size, int seed)
+    {
+        static const double T[8] = { .0297, .0371, .0411, .0437, .0533, .0617, .0683, .0797 }; Rng r ((uint64_t) seed);
+        for (int k = 0; k < 8; ++k) { n[k] = (int) (T[k] * size * fs * r.u (.97f, 1.03f)); d[k].assign ((size_t) n[k] + 64, 0.f); w[k] = 0; fb[k] = (float) std::pow (10, -3.0 * n[k] / (t60 * fs)); z[k] = 0; }
+        pn = std::max (1, (int) (pre * fs)); pd.assign ((size_t) pn, 0.f); pw = 0; inc = 2 * kPi * .35 / fs; dampC = (float) std::exp (-2 * kPi * hi / fs); in1.set (Biquad::HP, fs, lo, .707); in2.set (Biquad::LP, fs, std::min (hi * 1.6, 15000.0), .707);
+    }
+    inline void operator() (float L, float R, float& oL, float& oR)
+    {
+        float x = (float) in2 (in1 (.5f * (L + R))); std::swap (x, pd[(size_t) pw]); if (++pw >= pn) pw = 0; ph += inc; float o[8], s = 0; const float md = (float) std::sin (ph);
+        for (int k = 0; k < 8; ++k) { const int len = n[k] + 32; const float off = 14.f + 12.f * ((k & 1) ? md : -md); float rp = (float) w[k] - (float) n[k] - off + (float) len * 2; int i = (int) rp; const float f = rp - (float) i; i %= len; const int j = (i + 1) % len; const float v = d[k][(size_t) i] * (1 - f) + d[k][(size_t) j] * f; z[k] = v + dampC * (z[k] - v); o[k] = z[k] * fb[k]; s += o[k]; }
+        s *= .25f; const float sd = (L - R) * .25f;
+        for (int k = 0; k < 8; ++k) { const int len = n[k] + 32; d[k][(size_t) w[k]] = o[k] - s + x * .35f + ((k & 1) ? sd : -sd) * .35f + 1e-20f; if (++w[k] >= len) w[k] = 0; }
+        oL = .5f * (o[0] - o[2] + o[4] - o[6]); oR = .5f * (o[1] - o[3] + o[5] - o[7]);
+    }
+    void reset() { for (auto& q : d) std::fill (q.begin(), q.end(), 0.f); std::fill (pd.begin(), pd.end(), 0.f); for (float& q : z) q = 0; }
+};
+struct Echo // Ping-Pong, ducken uebernimmt der Kanal
+{
+    std::vector<float> a, b; int w = 0; Pole la, lb; float fb = .36f; int len = 1;
+    void set (double fs) { a.assign ((size_t) (fs * 2.2), 0.f); b = a; la.set (fs, 3600); lb.set (fs, 3600); w = 0; }
+    void time (double fs, double s) { len = std::max (1, std::min ((int) a.size() - 2, (int) (fs * s))); }
+    inline void operator() (float x, float& L, float& R) { const int n = (int) a.size(), r = (w - len + n) % n; L = la.lp (a[(size_t) r]); R = lb.lp (b[(size_t) r]); a[(size_t) w] = x + R * fb; b[(size_t) w] = L; if (++w >= n) w = 0; }
+    void reset() { std::fill (a.begin(), a.end(), 0.f); std::fill (b.begin(), b.end(), 0.f); }
+};
+} // namespace ba
