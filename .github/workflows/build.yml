@@ -6,7 +6,7 @@ on:
     paths: ['BUILDNUMMER']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: windows-latest
@@ -34,16 +34,8 @@ jobs:
       - name: Verpacken
         shell: bash
         run: |
-          mkdir out && cp -r "build/BandArchitect_artefacts/Release/VST3/Band Architect.vst3" out/ && cp INSTALLATION.txt CREDITS.md out/
-          cd out && cmake -E tar cf ../Band-Architect-Windows-VST3.zip --format=zip . && ls -la ..
+          mkdir out && cp -r "build/BandArchitect_artefacts/Release/VST3/Band Architect.vst3" out/ && cp INSTALLATION.txt CREDITS.md out/ && ls -R out
       - uses: actions/upload-artifact@v4
         with:
           name: Band-Architect-Windows-VST3
           path: out
-      - name: An das Release haengen
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view v0.1 >/dev/null 2>&1 || gh release create v0.1 --title "Band Architect 0.1 (Test)" --notes "Erste Testversion. Plugin (ZIP) und Sample-Paket (bapack) laden, siehe INSTALLATION.txt." --prerelease
-          gh release upload v0.1 Band-Architect-Windows-VST3.zip --clobber
