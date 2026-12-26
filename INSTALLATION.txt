@@ -1,0 +1,14 @@
+BAND ARCHITECT 0.1 - Testversion fuer Windows
+
+1. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren.
+2. BandArchitect.bapack (Sample-Paket, rund 1,6 GB) nach Dokumente\KieseMusic\Band Architect legen.
+   Jeder andere Ort geht auch, dann im Plugin auf "Datei waehlen" klicken.
+3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen.
+4. Neue Spur, FX, "VSTi: Band Architect (KieseMusic)" laden.
+
+AKKORDE
+- Eingetippt: ein Akkord je Takt, zwei im Takt mit Strich (C|G).
+- Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen, im Plugin "Chord Detector" waehlen.
+- MIDI-Spur: Spur mit Akkorden per Send auf diese Spur, Song einmal abspielen, danach kennt die Band die Wechsel vorher.
+
+Die Oberflaeche braucht Microsoft WebView2 (in Windows 11 enthalten).

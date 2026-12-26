@@ -1,0 +1,49 @@
+# Baut Band Architect fuer Windows (VST3). Startet nur, wenn sich die Datei BUILDNUMMER aendert oder von Hand.
+name: Windows-Build
+on:
+  push:
+    branches: [main]
+    paths: ['BUILDNUMMER']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: WebView2-Entwicklungspaket
+        shell: bash
+        run: |
+          mkdir -p pakete/Microsoft.Web.WebView2.1.0.1901.177
+          curl -fL --retry 3 -o wv.nupkg https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.1901.177
+          cd pakete/Microsoft.Web.WebView2.1.0.1901.177 && cmake -E tar xf ../../wv.nupkg && ls
+      - name: Konfigurieren
+        shell: bash
+        run: cmake -B build -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$(cygpath -m "$PWD/pakete")"
+      - name: Bauen
+        run: cmake --build build --config Release --target BandArchitect_VST3 --parallel 4
+      - name: Pruefen (pluginval)
+        shell: bash
+        continue-on-error: true
+        run: |
+          curl -fL --retry 3 -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          cmake -E tar xf pv.zip
+          ./pluginval.exe --strictness-level 5 --timeout-ms 120000 --verbose --validate "$(cygpath -w "$PWD/build/BandArchitect_artefacts/Release/VST3/Band Architect.vst3")" 2>&1 | tail -120
+      - name: Verpacken
+        shell: bash
+        run: |
+          mkdir out && cp -r "build/BandArchitect_artefacts/Release/VST3/Band Architect.vst3" out/ && cp INSTALLATION.txt CREDITS.md out/
+          cd out && cmake -E tar cf ../Band-Architect-Windows-VST3.zip --format=zip . && ls -la ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Band-Architect-Windows-VST3
+          path: out
+      - name: An das Release haengen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.1 >/dev/null 2>&1 || gh release create v0.1 --title "Band Architect 0.1 (Test)" --notes "Erste Testversion. Plugin (ZIP) und Sample-Paket (bapack) laden, siehe INSTALLATION.txt." --prerelease
+          gh release upload v0.1 Band-Architect-Windows-VST3.zip --clobber

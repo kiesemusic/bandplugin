@@ -1,3 +1,4 @@
 build/
 *.bapack
 .DS_Store
+core

@@ -29,7 +29,7 @@ private:
     std::shared_ptr<Plan> plan, neu, alt; Settings S2; bool neuDa = false, sDa = false; std::atomic_flag lock = ATOMIC_FLAG_INIT;
     static constexpr int NP = 220, NB = 72; std::vector<Pluck> P; std::vector<Bow> B; size_t idx[iCount] {}; struct Mem { int id[9] {}; int w = 0; }; std::vector<Mem> mem;
     enum { bMetL, bMetR, bCruL, bCruR, bClean, bLead, bBass, bPiano, bAco, bDrums, bEns, bViolin, bViola, bCello, bKb, bCount }; std::vector<float> buf[bCount][2]; float rest[bCount] {}; 
-    Amp aM[2], aC[2], aCl, aL, aB; Fir fM[2], fC[2], fCl, fL, fB, preM[2], preL; Biquad q[bCount][2][5]; Comp co[iCount]; Biquad tiefQ[iCount][2]; Transient tr[iCount]; DeHarsh dh[iCount]; Biquad teil[2], box[2][2][2], bLow[4], mLow[2][3]; Reverb saal, raum_; Echo echo; Comp mc; Pole duck[iCount]; float envL[2] {}; int bAmp = -1; float bDrive = -1, gDrive = -1; float  ziel[iCount * 2] {}; Rng rng { 77 }; 
+    Amp aM[2], aC[2], aCl, aL, aB; Fir fM[2], fC[2], fCl, fL, fB, preM[2], preL; Biquad q[bCount][2][5]; Comp co[iCount]; Biquad tiefQ[iCount][2]; Transient tr[iCount]; DeHarsh dh[iCount]; Biquad teil[2], box[2][2][2], bLow[4], mLow[2][3]; Reverb saal, raum_; Echo echo; Comp mc, cc; Pole duck[iCount]; float envL[2] {}; int bAmp = -1; float bDrive = -1, gDrive = -1; float  ziel[iCount * 2] {}; Rng rng { 77 }; 
     const Smp* waehle (const std::vector<Smp>& L, int note, int dyn, int st, int nah, int key);
     void starte (const Ev& e, double delay, double spb); void bogen (const Ev& e, double delay, double spb); void ampBass(); void klang();
     void rendere (int n, double ppq, double spb); void rendereBow (Bow& v, int n, double ppq, double dppq);
