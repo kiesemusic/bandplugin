@@ -7,10 +7,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: WebView2-Entwicklungspaket
@@ -21,7 +22,7 @@ jobs:
           cd pakete/Microsoft.Web.WebView2.1.0.1901.177 && cmake -E tar xf ../../wv.nupkg && ls
       - name: Konfigurieren
         shell: bash
-        run: cmake -B build -DBA_EXTRA=Standalone -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$(cygpath -m "$PWD/pakete")"
+        run: cmake -B build -DBA_EXTRA=Standalone -DBA_TEST=ON -DJUCE_WEBVIEW2_PACKAGE_LOCATION="$(cygpath -m "$PWD/pakete")"
       - name: Bauen
         run: cmake --build build --config Release --target BandArchitect_VST3 --parallel 4
       - name: Pruefen (pluginval)
@@ -31,16 +32,47 @@ jobs:
           curl -fL --retry 3 -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
           cmake -E tar xf pv.zip
           ./pluginval.exe --strictness-level 5 --timeout-ms 120000 --verbose --validate "$(cygpath -w "$PWD/build/BandArchitect_artefacts/Release/VST3/Band Architect.vst3")" 2>&1 | tail -120
-      - name: Fenster ansehen
-        shell: pwsh
+      - name: Sample-Paket holen
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: Band-Architect-Samples
+          path: paket
+          run-id: 51889512654
+          github-token: ${{ github.token }}
+      - name: Testprogramme bauen
         continue-on-error: true
         run: |
           cmake --build build --config Release --target BandArchitect_Standalone --parallel 4 | Select-Object -Last 3
+          cmake --build build --config Release --target batest --parallel 4 | Select-Object -Last 15
+      - name: Host-Test unter Windows
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          $env:BAPACK = "$PWD\paket\BandArchitect.bapack"
+          Get-ChildItem paket
+          $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"; "cdb: " + (Test-Path $cdb)
+          $t = (Get-ChildItem -Recurse build -Filter batest.exe | Select-Object -First 1).FullName
+          & $t; "Ende " + $LASTEXITCODE
+          if ($LASTEXITCODE -ne 0) { & $cdb -g -G -lines -c ".ecxr;kpn 40;q" $t | Select-Object -Last 70 }
+      - name: Fenster unter Windows
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 6
+        run: |
+          $env:BAPACK = "$PWD\paket\BandArchitect.bapack"; $env:BA_PROTOKOLL = "$PWD\protokoll.txt"
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          $p = Start-Process "build/BandArchitect_artefacts/Release/Standalone/Band Architect.exe" -PassThru
+          $exe = (Resolve-Path "build/BandArchitect_artefacts/Release/Standalone/Band Architect.exe").Path
+          $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"
           mkdir bild | Out-Null
-          foreach ($i in 1..3) { Start-Sleep 8; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD/bild/fenster$i.png") }
-          "laeuft noch: " + (-not $p.HasExited); if (-not $p.HasExited) { $p.Kill() }
+          function Bild($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD/bild/$n.png"); $c=@{}; for($x=8;$x -lt $b.Width;$x+=16){for($y=8;$y -lt $b.Height;$y+=16){$c[$m.GetPixel($x,$y).ToArgb()]=1}}; "Bild ${n}: $($b.Width)x$($b.Height), Farben $($c.Count)" }
+          $p = Start-Process $exe -PassThru; $null = $p.Handle
+          foreach ($i in 1..3) { Start-Sleep 7; "nach $($i*7) s beendet: " + $p.HasExited; Bild "fenster$i" }
+          if ($p.HasExited) { "Code: 0x{0:X8}" -f $p.ExitCode } else { $p.Kill() }
+          "--- Protokoll"; Get-Content protokoll.txt -ErrorAction SilentlyContinue
+          "--- Ereignisse"; Get-WinEvent -FilterHashtable @{LogName='Application'; Id=1000,1001} -MaxEvents 4 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }
+          if ($p.HasExited -and (Test-Path $cdb)) { "--- Debugger"; $q = Start-Process $cdb -ArgumentList '-g','-G','-lines','-logo','cdb.txt','-c','".ecxr;kpn 45;~*k 12;q"',"`"$exe`"" -PassThru; Start-Sleep 45; if (-not $q.HasExited) { $q.Kill() }; Get-Content cdb.txt | Where-Object { $_ -notmatch "^ModLoad" } | Select-Object -Last 160 }
       - uses: actions/upload-artifact@v4
         with:
           name: Fensterbild

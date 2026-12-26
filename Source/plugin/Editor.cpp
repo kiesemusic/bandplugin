@@ -13,13 +13,14 @@ struct Leiste : juce::Component
 class BandEditor : public juce::AudioProcessorEditor
 {
 public:
+    static void protokoll (const String& s) { static const char* f = std::getenv ("BA_PROTOKOLL"); if (f) juce::File (String::fromUTF8 (f)).appendText (s + "\n"); }
     BandEditor (BandProcessor& q) : AudioProcessorEditor (&q), p (q), zip (new juce::MemoryInputStream (BinaryData::ui_zip, BinaryData::ui_zipSize, false), true)
     {
         juce::WebBrowserComponent::Options o; 
        #if JUCE_WINDOWS
         o = o.withBackend (juce::WebBrowserComponent::Options::Backend::webview2).withWinWebView2Options (juce::WebBrowserComponent::Options::WinWebView2().withBackgroundColour (juce::Colour (0xff03070a)).withStatusBarDisabled().withBuiltInErrorPageDisabled().withUserDataFolder (juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("BandArchitectWeb")));
        #endif
-        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var d = juce::JSON::parse (m["d"].toString()); if (t == "hallo") seiteDa = true; if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else p.vonUI (t, d); });
+        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var dl = juce::JSON::parse (m["d"].toString()); const var d = dl.isArray() && dl.size() > 0 ? dl[0] : var(); if (t != "merk" && t != "konfig") protokoll ("Seite: " + t + " " + d.toString().substring (0, 300)); if (t == "hallo") seiteDa = true; if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else p.vonUI (t, d); });
         geht = juce::WebBrowserComponent::areOptionsSupported (o); if (geht) { web = std::make_unique<juce::WebBrowserComponent> (o); addAndMakeVisible (*web); web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot()); }
         p.anUI = [this] (const String& t, const var& d) { if (! web || ! seiteDa) return; auto* x = new juce::DynamicObject(); x->setProperty ("t", t); x->setProperty ("d", d); const var xv (x); { const juce::ScopedLock sl (zl); const String j = juce::JSON::toString (xv, true); if (t == "live") live = j; else { post.push_back ({ ++folge, j }); if (post.size() > 60) post.erase (post.begin()); } } if (! abholen) web->emitEventIfBrowserIsVisible ("ba", xv); }; p.gedruckt = [this] (const juce::Array<juce::File>& f) { zeige (f); }; addChildComponent (leiste); leiste.zu = [this] { leiste.setVisible (false); resized(); }; setResizable (true, true); setResizeLimits (800, 500, 2880, 1846); setSize (1280, 800);
     }
