@@ -34,9 +34,9 @@ const std::vector<PatInfo>& patterns()
         { iArp, "Klassisch", "Aufwärts" }, { iArp, "Klassisch", "Auf und ab" }, { iArp, "Klassisch", "Abwärts" }, { iArp, "Klassisch", "Zwei Oktaven weit" }, { iArp, "Rhythmisch", "Punktiert" }, { iArp, "Rhythmisch", "Triolen" }, { iArp, "Rhythmisch", "Trance-Bass-Wechsel" }, { iArp, "Rhythmisch", "Mit Lücken" }, { iArp, "Ruhig", "Achtel gebrochen" }, { iArp, "Ruhig", "Sterne" }, { iArp, "Ruhig", "Langsame Viertel" },
         { iSBass, "Tief", "Lange Subs" }, { iSBass, "Tief", "808 mit Gleiten" }, { iSBass, "Puls", "Achtel-Puls" }, { iSBass, "Puls", "Offbeat" }, { iSBass, "Puls", "Rollende Sechzehntel" }, { iSBass, "Puls", "Synthwave-Oktaven" }, { iSBass, "Groove", "Acid-Linie" }, { iSBass, "Groove", "House-Groove" }, { iSBass, "Groove", "Wobble-Halbe" }, { iSBass, "Groove", "Future-Synkopen" }, { iSBass, "Tief", "Drops im Breakdown" },
         { iOrg, "Flächen", "Gospel-Teppich" }, { iOrg, "Flächen", "Gehaltene Akkorde" }, { iOrg, "Flächen", "Anschwellend" }, { iOrg, "Rhythmus", "Rock-Stabs" }, { iOrg, "Rhythmus", "Offbeat" }, { iOrg, "Rhythmus", "Percussion-Achtel" }, { iOrg, "Rhythmus", "Shuffle" }, { iOrg, "Melodie", "Melodie mit Teppich" },
-        { iChor, "Flächen", "Weite Akkorde" }, { iChor, "Flächen", "Bewegte Stimmen" }, { iChor, "Flächen", "Leises Uh" }, { iChor, "Flächen", "Anschwellend" }, { iChor, "Flächen", "Tiefe Männer" }, { iChor, "Flächen", "Helle Frauen" }, { iChor, "Melodie", "Sopran über Akkorden" }, { iChor, "Melodie", "Hymne im Unisono" }, { iChor, "Melodie", "Männer rufen, Frauen antworten" }, { iChor, "Melodie", "Einsame Stimme" }, { iChor, "Melodie", "Choral in Vierteln" },
-        { iChor, "Rhythmus", "Epische Stöße" }, { iChor, "Rhythmus", "Treibende Achtel" }, { iChor, "Rhythmus", "Kriegsmarsch" }, { iChor, "Rhythmus", "Synkopen-Rufe" }, { iChor, "Rhythmus", "Triolen-Sturm" }, { iChor, "Rhythmus", "Ruf und Echo" }, { iChor, "Groß", "Akkorde mit Stößen" }, { iChor, "Groß", "Hymne mit Stößen" }, { iChor, "Groß", "Finale" },
-        { iKiese, "Pop-Chor", "Ooh-Teppich" }, { iKiese, "Pop-Chor", "Refrain-Aah" }, { iKiese, "Pop-Chor", "Ooh wird Aah" }, { iKiese, "Pop-Chor", "Doppel-Ooh" }, { iKiese, "Pop-Chor", "Radio-Backings" }, { iKiese, "Pop-Chor", "Na-los-Refrain" }, { iKiese, "Pop-Chor", "Frage und Antwort" }, { iKiese, "Pop-Chor", "Solo mit Seele" }, { iKiese, "Intim", "Summen" }, { iKiese, "Intim", "Summende Linien" }, { iKiese, "Intim", "Weiches Uh" }, { iKiese, "Intim", "Uh mit Melodie" }, { iKiese, "Intim", "Glockenakkord" }, { iKiese, "Oper", "Große Oper" }, { iKiese, "Oper", "Arie" }, { iKiese, "Barbershop", "Bom läuft" }, { iKiese, "Barbershop", "Bom und Dou" }, { iKiese, "Barbershop", "Doo-Wop im Sechser" }, { iKiese, "Barbershop", "Bom Bom Dou Dou" }, { iKiese, "Barbershop", "Swing-Quartett" }, { iKiese, "Barbershop", "Dou-Hook" }, { iKiese, "Barbershop", "Dou-Kette" }, { iKiese, "Barbershop", "Treibendes Bom" }, { iKiese, "Barbershop", "Alle zusammen" }, { iKiese, "Dumme Geräusche", "Dumme Akkorde" }, { iKiese, "Dumme Geräusche", "Dummes Arpeggio" }, { iKiese, "Dumme Geräusche", "Dummer Bass" }, { iKiese, "Dumme Geräusche", "Kluge Frage, dumme Antwort" }, { iKiese, "Dumme Geräusche", "Maschinengewehr-Mund" }, { iKiese, "Dumme Geräusche", "Einzelner Quatsch" }, { iKiese, "Dumme Geräusche", "Quatsch-Walzer" }, { iKiese, "Dumme Geräusche", "Beatbox für Arme" } };
+        { iChor, "Flächen", "Weite Akkorde" }, { iChor, "Flächen", "Bewegte Stimmen" }, { iChor, "Flächen", "Leises Uh" }, { iChor, "Flächen", "Anschwellend" }, { iChor, "Flächen", "Tiefe Männer" }, { iChor, "Flächen", "Helle Frauen" }, { iChor, "Melodie", "Sopran über Akkorden" }, { iChor, "Melodie", "Hymne im Unisono" }, { iChor, "Melodie", "Männer rufen, Frauen antworten" }, { iChor, "Melodie", "Einsame Stimme" }, { iChor, "Melodie", "Choral in Halben" },
+        { iChor, "Groß", "Epische Wand" }, { iChor, "Bewegt", "Wandernde Mitte" }, { iChor, "Flächen", "Dunkler Nebel" }, { iChor, "Bewegt", "Vorhalte" }, { iChor, "Bewegt", "Großer Atem" }, { iChor, "Bewegt", "Frauen über Männern" }, { iChor, "Groß", "Getragene Akkorde" }, { iChor, "Groß", "Getragene Hymne" }, { iChor, "Groß", "Finale" },
+        { iKiese, "Pop-Chor", "Ooh-Teppich" }, { iKiese, "Pop-Chor", "Refrain-Ooh" }, { iKiese, "Pop-Chor", "Ooh geht auf" }, { iKiese, "Pop-Chor", "Doppel-Ooh" }, { iKiese, "Pop-Chor", "Radio-Backings" }, { iKiese, "Pop-Chor", "Na-los-Refrain" }, { iKiese, "Pop-Chor", "Frage und Antwort" }, { iKiese, "Pop-Chor", "Solo mit Seele" }, { iKiese, "Intim", "Summen" }, { iKiese, "Intim", "Summende Linien" }, { iKiese, "Intim", "Weiches Uh" }, { iKiese, "Intim", "Uh mit Melodie" }, { iKiese, "Intim", "Glockenakkord" }, { iKiese, "Oper", "Ferne Oper" }, { iKiese, "Oper", "Oper im Nebel" }, { iKiese, "Barbershop", "Bom läuft" }, { iKiese, "Barbershop", "Bom und Dou" }, { iKiese, "Barbershop", "Doo-Wop im Sechser" }, { iKiese, "Barbershop", "Bom Bom Dou Dou" }, { iKiese, "Barbershop", "Swing-Quartett" }, { iKiese, "Barbershop", "Dou-Hook" }, { iKiese, "Barbershop", "Dou-Kette" }, { iKiese, "Barbershop", "Treibendes Bom" }, { iKiese, "Barbershop", "Alle zusammen" }, { iKiese, "Dumme Geräusche", "Dumme Akkorde" }, { iKiese, "Dumme Geräusche", "Dummes Arpeggio" }, { iKiese, "Dumme Geräusche", "Dummer Bass" }, { iKiese, "Dumme Geräusche", "Kluge Frage, dumme Antwort" }, { iKiese, "Dumme Geräusche", "Maschinengewehr-Mund" }, { iKiese, "Dumme Geräusche", "Einzelner Quatsch" }, { iKiese, "Dumme Geräusche", "Quatsch-Walzer" }, { iKiese, "Dumme Geräusche", "Beatbox für Arme" } };
     return P;
 }
 // Riffs: m Mute, M Mute betont, P Powerchord, u/v Powerchord eine Stufe hoeher/tiefer, O Oktave, o Oktave eine Stufe hoeher, D Reibung, T/t Einzelton, - Pause
@@ -72,15 +72,16 @@ const std::vector<MEns> kEns = {
 // Chor. Stimmen als Bits: 1 Sopran, 2 Alt, 4 Tenor, 8 Bass. X alle betont, x alle, m Maenner, f Frauen
 const std::vector<MChor> kChor = {
     { 0, {}, 15, -1, 0 }, { 1, {}, 15, -1, 0 }, { 0, {}, 15, 2, 0 }, { 0, {}, 15, -1, 1 }, { 0, {}, 12, 1, 0 }, { 0, {}, 3, 2, 0 }, { 2, {}, 15, -1, 0 }, { 3, {}, 15, 0, 0 }, { 4, {}, 15, -1, 0 }, { 7, {}, 1, 2, 0 }, { 6, {}, 15, -1, 0 },
-    { 5, { "X.......X.......", "X.......X...X..." }, 15, -1, 0 }, { 5, { "X.x.x.x.X.x.x.x.", "X.x.x.x.X.x.X.X." }, 15, -1, 0 }, { 5, { "X..xX...X..xX...", "X..xX...X.x.X.X." }, 15, -1, 0 }, { 5, { "X..X..X...X.X...", "X..X..X...X..X.." }, 15, -1, 0 }, { 5, { "XxxXxxXxxXxx", "XxxXxxXxxX.X" }, 15, -1, 0 }, { 5, { "m.m.m...f.f.f...", "m.m.m...f.f.X.X." }, 15, -1, 0 },
-    { 0, { "X.......X.......", "X.......X..xX..." }, 15, -1, 0 }, { 2, { "X...X...X...X...", "X...X...X.X.X.X." }, 15, 0, 0 }, { 3, { "X..X..X.X..X..X.", "X..X..X.X.X.X.X." }, 15, 0, .5f } };
+    // ab hier frueher rhythmisch: jetzt alles getragen, die Aufnahmen brauchen Zeit zum Aufbluehen
+    { 0, {}, 15, 0, .35f }, { 8, {}, 15, -1, 0 }, { 1, {}, 12, 2, .4f }, { 9, {}, 15, -1, 0 }, { 1, {}, 15, -1, 1 }, { 10, {}, 15, -1, 0 },
+    { 0, {}, 15, 1, .4f }, { 2, {}, 15, 0, .3f }, { 3, {}, 15, 0, .5f } };
 const std::vector<MKiese> kKiese = {
     { 2, 0, {}, "", {}, {}, {}, 0 },
-    { 0, 2, {}, "", {}, {}, {}, 0 },
+    { 1, 2, {}, "", {}, {}, {}, 0 },
     { 2, 4, {}, "", {}, {}, {}, .6f },
     { 1, 1, {}, "", {}, {}, {}, 0 },
     { 2, 6, { "--X...X.........", "--X...X...X....." }, "", {}, {}, {}, 0 },
-    { 0, 6, { "X..X..X...X..X..", "X..X..X...X....." }, "", {}, {}, {}, 0 },
+    { 1, 6, { "X..X..X...X..X..", "X..X..X...X....." }, "", {}, {}, {}, 0 },
     { 2, 7, {}, "", {}, {}, {}, 0 },
     { 2, 3, {}, "", {}, {}, {}, 0 },
     { 4, 0, {}, "", {}, {}, {}, 0 },
@@ -88,8 +89,8 @@ const std::vector<MKiese> kKiese = {
     { 5, 0, {}, "", {}, {}, {}, 0 },
     { 5, 2, {}, "", {}, {}, {}, 0 },
     { 5, 5, {}, "", {}, {}, {}, 0 },
-    { 3, 0, {}, "", {}, {}, {}, 1 },
-    { 3, 2, {}, "", {}, {}, {}, 0 },
+    { 3, 0, {}, "", {}, {}, {}, .8f },
+    { 3, 5, {}, "", {}, {}, {}, .5f },
     { -1, 0, {}, "B", { "R...5...R...W...", "R...3...5...W..." }, {}, {}, 0 },
     { -1, 0, {}, "BD", { "R.......5.......", "R.......5...W..." }, { "....X.......X..." }, {}, 0 },
     { -1, 0, {}, "BD", { "R..R.R5..5.W" }, { "..x..X..x..X", "..x..X..xx.X" }, {}, 0 },
@@ -98,7 +99,7 @@ const std::vector<MKiese> kKiese = {
     { -1, 0, {}, "BDD", { "R.....R.5.......", "R.....R.5...W..." }, {}, { "4..4..5.4...3...", "4..4..5.6...5.4." }, 0 },
     { -1, 0, {}, "BDD", { "R.......R......." }, {}, { "1.2.3.4.5.4.3.2.", "1.2.3.4.5.6.5.4." }, 0 },
     { -1, 0, {}, "BD", { "R.R.R.R.R.R.5.5.", "R.R.R.R.5.5.W.W." }, { "....X.......X.x." }, {}, 0 },
-    { 0, 6, { "X.......--------", "X.......--------" }, "BD", { "........R...5...", "........R.R.W.W." }, { "........X...X...", "........X.X.X.X." }, {}, 0 },
+    { 1, 6, { "X.......--------", "X.......--------" }, "BD", { "........R...5...", "........R.R.W.W." }, { "........X...X...", "........X.X.X.X." }, {}, 0 },
     { -1, 0, {}, "HH", { "R.......R......." }, { "....X.......X...", "....X.......X.x." }, {}, 0 },
     { -1, 0, {}, "HHH", {}, {}, { "1.2.3.4.5.4.3.2.", "1.2.3.4.6.5.4.3." }, 0 },
     { -1, 0, {}, "H", { "R.R.5.R.R.R.5.W." }, {}, {}, 0 },

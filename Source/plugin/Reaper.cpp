@@ -16,7 +16,7 @@ namespace reaper
 void ReaperBruecke::setIHostApplication (Steinberg::FUnknown* h)
 {
     if (h == nullptr) return; reaper::IReaperHostApplication* r = nullptr; if (h->queryInterface (reaper::IReaperHostApplication::iid, (void**) &r) != Steinberg::kResultOk || r == nullptr) return; auto hol = [&] (auto& f, const char* n) { f = reinterpret_cast<std::remove_reference_t<decltype (f)>> (r->getReaperApi (n)); };
-    hol (cmd, "Main_OnCommand"); hol (stand, "GetPlayState"); hol (setCur, "SetEditCurPos2"); hol (zuZeit, "TimeMap2_QNToTime"); hol (zuQn, "TimeMap2_timeToQN"); hol (holCur, "GetCursorPosition"); hol (bereich, "GetSet_LoopTimeRange2"); hol (rep, "GetSetRepeat"); hol (marke, "EnumProjectMarkers"); r->release();
+    hol (cmd, "Main_OnCommand"); hol (stand, "GetPlayState"); hol (setCur, "SetEditCurPos2"); hol (zuZeit, "TimeMap2_QNToTime"); hol (zuQn, "TimeMap2_timeToQN"); hol (holCur, "GetCursorPosition"); hol (hoer, "GetPlayPosition"); hol (bereich, "GetSet_LoopTimeRange2"); hol (rep, "GetSetRepeat"); hol (marke, "EnumProjectMarkers"); r->release();
 }
 void ReaperBruecke::schleife (double a, double b)
 {
