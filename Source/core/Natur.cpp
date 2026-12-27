@@ -3,20 +3,20 @@ namespace ba {
 const std::vector<NKlang>& naturKlaenge (int inst)
 {
     static const std::vector<std::vector<NKlang>> A = {
-        /* Brass    */ { { "Quartett", "Satz", { "BBs", "BPs", "BXs", "BTs" }, { "BBk", "BPk", "BXk", "BTk" }, 53, 79, 66, 1 }, { "Heller Satz", "Satz", { "BPs", "BPs", "BTs", "BTs" }, { "BPk", "BPk", "BTk", "BTk" }, 55, 82, 69, 1 }, { "Sax-Satz", "Satz", { "BBs", "BXs", "BXs", "BXs" }, { "BBk", "BXk", "BXk", "BXk" }, 50, 77, 63, 1 }, { "Gestopfte Trompete", "Leise", { "BPs", "BXs", "BMs", "BMs" }, { "BPk", "BXk", "BMs", "BMs" }, 57, 80, 68, 1 } },
-        /* OBrass   */ { { "Volles Blech", "Groß", { "BUs", "BPs", "BHs", "BTs" }, { "BUk", "BPk", "BHk", "BTk" }, 48, 77, 62, 1 }, { "Hörner", "Weich", { "BHs", "BHs", "BHs", "BHs" }, { "BHk", "BHk", "BHk", "BHk" }, 48, 74, 60, 1 }, { "Tiefes Blech", "Groß", { "BUs", "BPs", "BPs", "BHs" }, { "BUk", "BPk", "BPk", "BHk" }, 41, 65, 53, 1 }, { "Weicher Choral", "Weich", { "BUs", "BHs", "BHs", "BTv" }, { "BUk", "BHk", "BHk", "BTk" }, 50, 76, 63, 1 } },
-        /* Mallets  */ { { "Glockenspiel", "Hell", { "MGl" }, { "MGl" }, 79, 100, 88, 1 }, { "Xylophon", "Holz", { "MXy" }, { "MXy" }, 69, 96, 81, 1 }, { "Marimba", "Holz", { "MMa" }, { "MMa" }, 50, 84, 66, 1 }, { "Vibraphon", "Weich", { "MVi" }, { "MVi" }, 55, 84, 69, 1 }, { "Vibraphon hart", "Hell", { "MVh" }, { "MVh" }, 55, 84, 69, 1 }, { "Celesta", "Hell", { "MCe" }, { "MCe" }, 67, 98, 81, 1 }, { "Spieluhr", "Verträumt", { "MSp" }, { "MSp" }, 69, 95, 81, 1 }, { "Röhrenglocken", "Groß", { "MTu" }, { "MTu" }, 60, 78, 68, 1 }, { "Kinderklavier", "Verträumt", { "MTp" }, { "MTp" }, 72, 94, 82, 1 } },
-        /* E-Piano  */ { { "Rhodes", "Weich", { "ERh" }, { "ERh" }, 53, 80, 65, 1 }, { "Wurlitzer", "Rau", { "EWu" }, { "EWu" }, 53, 80, 65, 1 } },
-        /* Nylon    */ { { "Nylongitarre", "Warm", { "ZNy" }, { "ZNy" }, 52, 79, 64, 1 } },
-        /* Ukulele  */ { { "Ukulele", "Hell", { "ZUk" }, { "ZUk" }, 60, 81, 69, 1 } },
-        /* Banjo    */ { { "Banjo", "Hell", { "ZBj" }, { "ZBj" }, 50, 74, 62, 1 } },
-        /* Steel    */ { { "Pedal Steel", "Country", { "ZSt" }, { "ZSt" }, 57, 83, 69, 1 } },
-        /* Harmonica*/ { { "Mundharmonika", "Vibrato", { "AHv" }, { "AHn" }, 57, 84, 71, 1 }, { "Mundharmonika gerade", "Klar", { "AHn" }, { "AHn" }, 57, 84, 71, 1 } },
-        /* Akkordeon*/ { { "Knopfakkordeon", "Zwei Zungen", { "AAk" }, { "AAk" }, 52, 77, 64, 1 } },
-        /* Holz     */ { { "Holzbläser-Quartett", "Satz", { "WBs", "WCs", "WOs", "WFs" }, { "WBk", "WCk", "WOk", "WFk" }, 55, 86, 69, 1 }, { "Flöte", "Solo", { "WFs", "WFs", "WFs", "WFs" }, { "WFk", "WFk", "WFk", "WFk" }, 62, 91, 76, 1 }, { "Oboe", "Solo", { "WOs", "WOs", "WOs", "WOs" }, { "WOk", "WOk", "WOk", "WOk" }, 60, 86, 72, 1 }, { "Klarinette", "Solo", { "WCs", "WCs", "WCs", "WCs" }, { "WCk", "WCk", "WCk", "WCk" }, 52, 84, 67, 1 }, { "Fagott", "Solo", { "WBs", "WBs", "WBs", "WBs" }, { "WBk", "WBk", "WBk", "WBk" }, 43, 67, 55, 1 } },
-        /* Perc     */ { { "Percussion", "Alles", { "Per" }, { "Per" }, 0, 30, 10, 1 } },
-        /* Cembalo  */ { { "Cembalo", "Barock", { "KCe" }, { "KCe" }, 53, 82, 67, 1 } },
-        /* Kirche   */ { { "Volles Werk", "Groß", { "KOl" }, { "KOl" }, 53, 84, 67, 1 }, { "Leises Register", "Leise", { "KOq" }, { "KOq" }, 53, 84, 67, 1 } } };
+        /* Brass    */ { { "Quartett", "Satz", { "BBs", "BPs", "BXs", "BTs" }, { "BBk", "BPk", "BXk", "BTk" }, 53, 79, 66, 0.841f }, { "Heller Satz", "Satz", { "BPs", "BPs", "BTs", "BTs" }, { "BPk", "BPk", "BTk", "BTk" }, 55, 82, 69, 0.785f }, { "Sax-Satz", "Satz", { "BBs", "BXs", "BXs", "BXs" }, { "BBk", "BXk", "BXk", "BXk" }, 50, 77, 63, 0.887f }, { "Gestopfte Trompete", "Leise", { "BPs", "BXs", "BMs", "BMs" }, { "BPk", "BXk", "BMs", "BMs" }, 57, 80, 68, 0.772f } },
+        /* OBrass   */ { { "Volles Blech", "Groß", { "BUs", "BPs", "BHs", "BTs" }, { "BUk", "BPk", "BHk", "BTk" }, 48, 77, 62, 0.797f }, { "Hörner", "Weich", { "BHs", "BHs", "BHs", "BHs" }, { "BHk", "BHk", "BHk", "BHk" }, 48, 74, 60, 0.895f }, { "Tiefes Blech", "Groß", { "BUs", "BPs", "BPs", "BHs" }, { "BUk", "BPk", "BPk", "BHk" }, 41, 65, 53, 0.871f }, { "Weicher Choral", "Weich", { "BUs", "BHs", "BHs", "BTv" }, { "BUk", "BHk", "BHk", "BTk" }, 50, 76, 63, 0.892f } },
+        /* Mallets  */ { { "Glockenspiel", "Hell", { "MGl" }, { "MGl" }, 79, 100, 88, 0.541f }, { "Xylophon", "Holz", { "MXy" }, { "MXy" }, 69, 96, 81, 0.741f }, { "Marimba", "Holz", { "MMa" }, { "MMa" }, 50, 84, 66, 0.866f }, { "Vibraphon", "Weich", { "MVi" }, { "MVi" }, 55, 84, 69, 0.729f }, { "Vibraphon hart", "Hell", { "MVh" }, { "MVh" }, 55, 84, 69, 0.684f }, { "Celesta", "Hell", { "MCe" }, { "MCe" }, 67, 98, 81, 0.669f }, { "Spieluhr", "Verträumt", { "MSp" }, { "MSp" }, 69, 95, 81, 0.767f }, { "Röhrenglocken", "Groß", { "MTu" }, { "MTu" }, 60, 78, 68, 0.635f }, { "Kinderklavier", "Verträumt", { "MTp" }, { "MTp" }, 72, 94, 82, 0.716f } },
+        /* E-Piano  */ { { "Rhodes", "Weich", { "ERh" }, { "ERh" }, 53, 80, 65, 0.808f }, { "Wurlitzer", "Rau", { "EWu" }, { "EWu" }, 53, 80, 65, 0.817f } },
+        /* Nylon    */ { { "Nylongitarre", "Warm", { "ZNy" }, { "ZNy" }, 52, 79, 64, 0.846f } },
+        /* Ukulele  */ { { "Ukulele", "Hell", { "ZUk" }, { "ZUk" }, 60, 81, 69, 0.866f } },
+        /* Banjo    */ { { "Banjo", "Hell", { "ZBj" }, { "ZBj" }, 50, 74, 62, 1.168f } },
+        /* Steel    */ { { "Pedal Steel", "Country", { "ZSt" }, { "ZSt" }, 57, 83, 69, 0.684f } },
+        /* Harmonica*/ { { "Mundharmonika", "Vibrato", { "AHv" }, { "AHn" }, 57, 84, 71, 0.586f }, { "Mundharmonika gerade", "Klar", { "AHn" }, { "AHn" }, 57, 84, 71, 0.750f } },
+        /* Akkordeon*/ { { "Knopfakkordeon", "Zwei Zungen", { "AAk" }, { "AAk" }, 52, 77, 64, 0.955f } },
+        /* Holz     */ { { "Holzbläser-Quartett", "Satz", { "WBs", "WCs", "WOs", "WFs" }, { "WBk", "WCk", "WOk", "WFk" }, 55, 86, 69, 1.035f }, { "Flöte", "Solo", { "WFs", "WFs", "WFs", "WFs" }, { "WFk", "WFk", "WFk", "WFk" }, 62, 91, 76, 0.955f }, { "Oboe", "Solo", { "WOs", "WOs", "WOs", "WOs" }, { "WOk", "WOk", "WOk", "WOk" }, 60, 86, 72, 0.933f }, { "Klarinette", "Solo", { "WCs", "WCs", "WCs", "WCs" }, { "WCk", "WCk", "WCk", "WCk" }, 52, 84, 67, 0.966f }, { "Fagott", "Solo", { "WBs", "WBs", "WBs", "WBs" }, { "WBk", "WBk", "WBk", "WBk" }, 43, 67, 55, 1.279f } },
+        /* Perc     */ { { "Percussion", "Alles", { "Per" }, { "Per" }, 0, 30, 10, 1.080f } },
+        /* Cembalo  */ { { "Cembalo", "Barock", { "KCe" }, { "KCe" }, 53, 82, 67, 0.928f } },
+        /* Kirche   */ { { "Volles Werk", "Groß", { "KOl" }, { "KOl" }, 53, 84, 67, 0.799f }, { "Leises Register", "Leise", { "KOq" }, { "KOq" }, 53, 84, 67, 0.871f } } };
     return A[(size_t) ba::mn ((int) A.size() - 1, ba::mx (0, inst - iBrass))];
 }
 const std::vector<NMuster>& naturMuster()

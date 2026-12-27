@@ -4,20 +4,20 @@ namespace ba {
 const std::vector<PKlang>& pulsKlaenge()
 {
     static const std::vector<PKlang> K = {
-        { "Neon-Puls",         0, 11, 3, .4f, 1, .46f, 0, 620, 3.1f, .38f, .15f, .12f, .85f, .42f, 1, .55f, .11f, .75f, 0, 1 },
-        { "Rostpuls",          2, 14, 2, 2.6f, 1.5f, .82f, 2, 780, 2.5f, .30f, .13f, .22f, .80f, .38f, 0, .60f, .09f, .70f, .10f, 1 },
-        { "Stahlgitter",       1, 9, 3, 1.2f, 3, .74f, 1, 900, 2.4f, .42f, .11f, .16f, .75f, .60f, 1, .75f, .17f, .85f, 0, 1 },
-        { "Glasfaser",         4, 7, 2, 2.2f, 3.5f, .34f, 0, 1500, 1.9f, .22f, .12f, .08f, .60f, .60f, 2, .65f, .13f, 1, 0, 1 },
-        { "Digitalregen",      4, 6, 2, 3.4f, 5, .42f, 1, 1900, 1.6f, .25f, .09f, .05f, .55f, .75f, 2, .80f, .21f, 1, .16f, 1 },
-        { "Vocoder-Puls",      3, 12, 3, .6f, 1, .52f, 0, 1100, 2.0f, .50f, .15f, .30f, .75f, .35f, 0, .70f, .15f, .80f, 0, 1 },
-        { "Arena-Säge",        0, 21, 7, .2f, 1, .44f, 0, 1500, 2.2f, .18f, .19f, .34f, .80f, .45f, 0, .45f, .08f, 1, 0, 1 },
-        { "Herzmaschine",      2, 6, 1, 1.4f, .5f, .40f, 0, 300, 2.6f, .35f, .16f, .06f, 1.f, .22f, 0, .40f, .06f, .45f, 0, 1 },
-        { "Schwarzer Motor",   2, 10, 2, 3.2f, .5f, .90f, 2, 420, 3.0f, .45f, .12f, .20f, .95f, .30f, 1, .70f, .07f, .60f, 0, 1 },
-        { "Säure-Puls",        0, 0, 1, .3f, 1, .66f, 1, 330, 3.9f, .86f, .13f, .06f, .70f, .30f, 0, .45f, .05f, .40f, 0, 1 },
-        { "Glitch",            4, 9, 2, 4.2f, 2.5f, .70f, 1, 1700, 1.4f, .30f, .06f, .10f, .60f, .90f, 2, .95f, .9f, .95f, .34f, 1 },
-        { "Synthwave-Motor",   0, 7, 2, .1f, 1, .26f, 0, 560, 2.7f, .30f, .17f, .12f, .85f, .26f, 0, .40f, .07f, .65f, 0, 1 },
-        { "Gebrochenes Herz",  3, 9, 3, 1.0f, 2, .30f, 0, 900, 1.8f, .24f, .22f, .14f, .60f, .46f, 2, .60f, .10f, 1, .05f, 1 },
-        { "Rave-Hammer",       0, 26, 5, 1.6f, 1, .86f, 1, 1200, 2.4f, .26f, .11f, .24f, .85f, .55f, 1, .55f, .12f, .90f, 0, 1 } };
+        { "Neon-Puls",         0, 11, 3, .4f, 1, .46f, 0, 620, 3.1f, .38f, .15f, .12f, .85f, .42f, 1, .55f, .11f, .75f, 0, 1.047f },
+        { "Rostpuls",          2, 14, 2, 2.6f, 1.5f, .82f, 2, 780, 2.5f, .30f, .13f, .22f, .80f, .38f, 0, .60f, .09f, .70f, .10f, 0.702f },
+        { "Stahlgitter",       1, 9, 3, 1.2f, 3, .74f, 1, 900, 2.4f, .42f, .11f, .16f, .75f, .60f, 1, .75f, .17f, .85f, 0, 0.803f },
+        { "Glasfaser",         4, 7, 2, 2.2f, 3.5f, .34f, 0, 1500, 1.9f, .22f, .12f, .08f, .60f, .60f, 2, .65f, .13f, 1, 0, 0.691f },
+        { "Digitalregen",      4, 6, 2, 3.4f, 5, .42f, 1, 1900, 1.6f, .25f, .09f, .05f, .55f, .75f, 2, .80f, .21f, 1, .16f, 0.567f },
+        { "Vocoder-Puls",      3, 12, 3, .6f, 1, .52f, 0, 1100, 2.0f, .50f, .15f, .30f, .75f, .35f, 0, .70f, .15f, .80f, 0, 0.895f },
+        { "Arena-Säge",        0, 21, 7, .2f, 1, .44f, 0, 1500, 2.2f, .18f, .19f, .34f, .80f, .45f, 0, .45f, .08f, 1, 0, 0.926f },
+        { "Herzmaschine",      2, 6, 1, 1.4f, .5f, .40f, 0, 300, 2.6f, .35f, .16f, .06f, 1.f, .22f, 0, .40f, .06f, .45f, 0, 1.118f },
+        { "Schwarzer Motor",   2, 10, 2, 3.2f, .5f, .90f, 2, 420, 3.0f, .45f, .12f, .20f, .95f, .30f, 1, .70f, .07f, .60f, 0, 0.888f },
+        { "Säure-Puls",        0, 0, 1, .3f, 1, .66f, 1, 330, 3.9f, .86f, .13f, .06f, .70f, .30f, 0, .45f, .05f, .40f, 0, 1.051f },
+        { "Glitch",            4, 9, 2, 4.2f, 2.5f, .70f, 1, 1700, 1.4f, .30f, .06f, .10f, .60f, .90f, 2, .95f, .9f, .95f, .34f, 0.716f },
+        { "Synthwave-Motor",   0, 7, 2, .1f, 1, .26f, 0, 560, 2.7f, .30f, .17f, .12f, .85f, .26f, 0, .40f, .07f, .65f, 0, 1.249f },
+        { "Gebrochenes Herz",  3, 9, 3, 1.0f, 2, .30f, 0, 900, 1.8f, .24f, .22f, .14f, .60f, .46f, 2, .60f, .10f, 1, .05f, 1.016f },
+        { "Rave-Hammer",       0, 26, 5, 1.6f, 1, .86f, 1, 1200, 2.4f, .26f, .11f, .24f, .85f, .55f, 1, .55f, .12f, .90f, 0, 0.842f } };
     return K;
 }
 static inline float saeg (double p, double d) { float y = (float) (2 * p - 1); if (p < d) { const float x = (float) (p / d); y -= x + x - x * x - 1; } else if (p > 1 - d) { const float x = (float) ((p - 1) / d); y -= x * x + x + x + 1; } return y; }
@@ -61,21 +61,21 @@ bool PulsMaschine::render (float* L, float* R, int n, double ppq, double bpm, bo
                 }
                 float top = 0; if (tz > .003f) { if (k.obenArt == 0) top = (v.r.u() - .5f) * 2; else if (k.obenArt == 1) { v.top += f0 * 27.3 * inv; v.top -= std::floor (v.top); top = (float) std::sin (6.283185307 * v.top + 2.6 * std::sin (6.283185307 * v.top * .382)) + (v.r.u() - .5f); } else { v.top += f0 * 32 * inv; v.top -= std::floor (v.top); top = (float) std::sin (6.283185307 * v.top) * ((int) (q * 90) % 2 ? .4f : 1.f) + .5f * (v.r.u() - .5f); } v.tz[0][0] += .32f * (top - v.tz[0][0]); top = (top - v.tz[0][0]) * tz; }
                 v.sub += dsub; if (v.sub >= 1) v.sub -= 1; const float s = (float) std::sin (6.283185307 * v.sub), sub = ftanh (s * 1.5f) * .85f * k.tief * (v.akkord ? 0.f : 1.f);
-                const float gg = am * (.35f + .75f * ak) * k.gain, pl = 1 - ba::mx (0.f, v.pan), pr = 1 + ba::mn (0.f, v.pan); sb[o] += sub * gg * .55f; ml[o] += (y[0] * .42f * (v.akkord ? .62f : 1.f) + top * .5f) * gg * pl; mr[o] += (y[1] * .42f * (v.akkord ? .62f : 1.f) + top * .5f) * gg * pr;
+                const float gg = am * (.35f + .75f * ak) * k.gain, pl = 1 - ba::mx (0.f, v.pan), pr = 1 + ba::mn (0.f, v.pan); sb[o] += sub * gg * .33f; ml[o] += (y[0] * .58f * (v.akkord ? .62f : 1.f) + top * 1.05f) * gg * pl; mr[o] += (y[1] * .58f * (v.akkord ? .62f : 1.f) + top * 1.05f) * gg * pr;
             }
             pos += m;
         }
     }
     // ---- ganze Spur: wandernde Kerben, kurze Verdopplung fuer die Breite, Bass bleibt in der Mitte
-    const float tiefe = clampf (K.beweg * bew, 0, 1.6f), wd = clampf (K.breit * brt, 0, 1.4f), pump = clampf (.12f + S.syn[iPulse][5], 0, .95f); const double sp = bpm / 60. / sr; const int DN = (int) dl[0].size(); const int cr = K.crush > 0 ? 1 + (int) (K.crush * 10 * sr / 48000) : 0; const float hpA = (float) (1 - std::exp (-2 * kPi * 125 / sr));
+    const float tiefe = clampf (K.beweg * bew, 0, 1.6f), wd = clampf (K.breit * brt, 0, 1.4f), pump = clampf (.12f + S.syn[iPulse][5], 0, .95f); const double sp = bpm / 60. / sr; const int DN = (int) dl[0].size(); const int cr = K.crush > 0 ? 1 + (int) (K.crush * 10 * sr / 48000) : 0; const float hpA = (float) (1 - std::exp (-2 * kPi * 110 / sr)), hpS = (float) (1 - std::exp (-2 * kPi * 260 / sr)), shA = (float) (1 - std::exp (-2 * kPi * 2200 / sr));
     for (int s = 0; s < N; ++s)
     {
         lf[0] += K.tempo / sr; lf[1] += K.tempo * .617 / sr; for (double& x : lf) if (x >= 1) x -= 1; float x[2] = { ml[s], mr[s] }; if (cr) { if (++hz >= cr) { hz = 0; hl[0] = std::round (x[0] * 40) / 40; hl[1] = std::round (x[1] * 40) / 40; } const float cm = ba::mn (.8f, K.crush * 2.4f); for (int c = 0; c < 2; ++c) x[c] += (hl[c] - x[c]) * cm; }
         for (int c = 0; c < 2; ++c)
         {
-            const double ph = lf[0] + (c ? .22 : 0), ph2 = lf[1] + (c ? .31 : 0); const float w = .5f + .34f * (float) std::sin (6.283185307 * ph) + .16f * (float) std::sin (6.283185307 * ph2 * 2); const float a = -.94f + 1.05f * w * w; float y = x[c] + rueck[c] * .42f * ba::mn (1.f, tiefe); for (int i = 0; i < 6; ++i) { const float aa = clampf (a + .05f * (float) i, -.98f, .6f), o = aa * y + ap[c][i]; ap[c][i] = y - aa * o; y = o; } rueck[c] = y; x[c] = x[c] * (1 - .32f * ba::mn (1.f, tiefe)) + y * .62f * tiefe * .8f; hp[c][0] += hpA * (x[c] - hp[c][0]); x[c] -= hp[c][0];
+            const double ph = lf[0] + (c ? .22 : 0), ph2 = lf[1] + (c ? .31 : 0); const float w = .5f + .34f * (float) std::sin (6.283185307 * ph) + .16f * (float) std::sin (6.283185307 * ph2 * 2); const float a = -.94f + 1.05f * w * w; float y = x[c] + rueck[c] * .42f * ba::mn (1.f, tiefe); for (int i = 0; i < 6; ++i) { const float aa = clampf (a + .05f * (float) i, -.98f, .6f), o = aa * y + ap[c][i]; ap[c][i] = y - aa * o; y = o; } rueck[c] = y; x[c] = x[c] * (1 - .32f * ba::mn (1.f, tiefe)) + y * .62f * tiefe * .8f; hp[c][0] += hpA * (x[c] - hp[c][0]); x[c] -= hp[c][0]; hp[c][1] += hpA * (x[c] - hp[c][1]); x[c] -= hp[c][1]; dc[c][0] += shA * (x[c] - dc[c][0]); x[c] += .85f * (x[c] - dc[c][0]);
         }
-        dl[0][(size_t) dw] = x[0]; dl[1][(size_t) dw] = x[1]; auto les = [&] (int c, float ms) { int p = dw - (int) (ms * .001f * (float) sr); if (p < 0) p += DN; return dl[c][(size_t) p]; }; const float a = les (1, 11.3f), b = les (0, 14.7f); if (++dw >= DN) dw = 0; const float mi = .5f * (x[0] + x[1]), si = .5f * (x[0] - x[1]) * (.5f + .9f * wd) + .30f * wd * (a - b); float l = mi + si + sb[s], r = mi - si + sb[s];
+        dl[0][(size_t) dw] = x[0]; dl[1][(size_t) dw] = x[1]; auto les = [&] (int c, float ms) { int p = dw - (int) (ms * .001f * (float) sr); if (p < 0) p += DN; return dl[c][(size_t) p]; }; const float a = les (1, 11.3f), b = les (0, 14.7f); if (++dw >= DN) dw = 0; const float mi = .5f * (x[0] + x[1]), si0 = .5f * (x[0] - x[1]) * (.5f + .9f * wd) + .30f * wd * (a - b); dc[0][1] += hpS * (si0 - dc[0][1]); float si1 = si0 - dc[0][1]; dc[1][1] += hpS * (si1 - dc[1][1]); const float si = si1 - dc[1][1]; float l = mi + si + sb[s], r = mi - si + sb[s];
         l = ftanh (l * 1.25f) * .92f; r = ftanh (r * 1.25f) * .92f; if (play && pump > 0) { const double p = ppq + s * sp; const float u = (float) (p - std::floor (p)); const float e = u < .015f ? 1 - u / .015f : smooth ((u - .015f) / .42f); const float g = 1 - pump * (1 - e); l *= g; r *= g; } if (! endlich (l) || ! endlich (r)) { l = r = 0; for (auto& q : ap) for (float& z : q) z = 0; rueck[0] = rueck[1] = 0; } L[s] = l; R[s] = r;
     }
     return true;
