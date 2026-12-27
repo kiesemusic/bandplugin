@@ -1,9 +1,11 @@
-BAND ARCHITECT 0.6 - Testversion fuer Windows
+BAND ARCHITECT 0.7 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
-2. Die Sample-Dateien und BandArchitect_Kiese.km bleiben, wo sie sind (unveraendert), normalerweise Dokumente\KieseMusic\Band Architect.
+2. NEU: BandArchitect_5.bapack (die 14 neuen Instrumente) zu den anderen Sample-Dateien legen, normalerweise Dokumente\KieseMusic\Band Architect.
+   Alle bisherigen Sample-Dateien und BandArchitect_Kiese.km bleiben, wo sie sind (unveraendert).
+   Wer die grosse Datei BandArchitect_Komplett.bapack benutzt, legt BandArchitect_5.bapack einfach daneben und packt auf Wunsch neu.
    Alles in einer Datei: im Tab "Song" unter "Drucken" "Alles in eine grosse Datei packen". Das schreibt BandArchitect_Komplett.bapack
-   in denselben Ordner (braucht 2,3 GB Platz), danach koennen die einzelnen Dateien geloescht werden.
+   in denselben Ordner (braucht 2,8 GB Platz), danach koennen die einzelnen Dateien geloescht werden.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen. Projekte aus 0.2 werden uebernommen.
 
 VORHOEREN
@@ -27,6 +29,13 @@ Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im 
 EIGENE KICKS UND SNARES
 WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Klang > Kick oder Snare anklicken.
 
+INSTRUMENTE FINDEN
+Im Studio unten: "Alle Instrumente" zeigt alles mit Suche und den zuletzt benutzten. Der Pfeil neben jedem Namen zeigt Bild und Beschreibung.
+Favoriten: Instrument in die Leiste ziehen, dort umsortieren, herausziehen entfernt es. Aus der Leiste oder der Bibliothek in den Song ziehen legt es dort ab.
+
+PULSES
+Tab Klang: Filter, Bewegung, Breite, Dreck, Laenge und Pumpen. Tonhoehe: gleich, nur Akkordtoene oder auch schraege Halbtoene. Wuerfeln gibt eine neue Bewegung.
+
 AKKORDE (Tab "Song")
 - Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen. Fehler direkt im Raster korrigieren.
 - Tempo geaendert? Die Akkorde bleiben auf ihren Takten. "Neu einlesen" uebernimmt die Zeiten des Chord Detectors beim jetzigen Tempo.
@@ -35,7 +44,7 @@ AKKORDE (Tab "Song")
 
 KIESE
 Klick: er winkt, dann oeffnet sich sein Instrument. Ziehen dreht den Stuhl. Schnell weiterklicken (5, 10, 15 mal) aergert ihn.
-Im Studio Woerter tippen: KIESE, MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD. Dafuer muss das Plugin-Fenster angeklickt sein.
+Im Studio Woerter tippen: KIESE, MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD, COMEHERE und danach GOAWAY. Dafuer muss das Plugin-Fenster angeklickt sein.
 
 TASTEN
 Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A
