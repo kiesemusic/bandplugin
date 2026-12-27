@@ -7,7 +7,7 @@ const std::vector<PKlang>& pulsKlaenge();
 class PulsMaschine
 {
 public:
-    void prepare (double fs); void note (const Ev& e, double delay, double spb, const Settings& S, int64_t uhr); void still (int64_t uhr, bool hart); int aktiv() const { int n = 0; for (auto& v : V) n += v.an; return n; }
+    void prepare (double fs); void note (const Ev& e, double delay, double spb, const Settings& S, int64_t uhr); void still (int64_t uhr, bool hart); void aus (int note, int64_t t) { for (auto& v : V) if (v.an && (int) (v.note + .5f) == note && v.aus > t) v.aus = t; } int aktiv() const { int n = 0; for (auto& v : V) n += v.an; return n; }
     bool render (float* L, float* R, int n, double ppq, double bpm, bool play, const Settings& S, int64_t uhr);
 private:
     struct St { bool an = false; double p[7] {}, sub = 0, fm = 0, top = 0; int64_t on = 0, aus = 0; float amp = 0, vel = .7f, ton = 0, pan = 0, note = 40, hoch = 1; const PKlang* k = nullptr; float z[2][6] {}, tz[2][2] {}, alt[2] {}, halt = 0; int hz = 0; Rng r { 1 }; bool stirbt = false, akkord = false; };

@@ -59,6 +59,7 @@ inline int patCount (int inst) { int k = 0; for (auto& p : patterns()) k += p.in
 
 /** eine einzelne Note von Hand oder vom Keyboard: alle Stimmen, die dafuer klingen. art wie spielarten() */
 std::vector<Ev> stimmen (int inst, int note, float vel, double len, int art, const Settings& S, double sek);
+/** Nummer der Spielart, mit der ein Ereignis klingt, wie in spielarten() */ int artVon (const Ev& e);
 /** waehlbare Spielarten je Instrument: Nummer und Name */
 const std::vector<std::pair<int, const char*>>& spielarten (int inst);
 class Planner

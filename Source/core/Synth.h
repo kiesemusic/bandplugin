@@ -24,7 +24,7 @@ struct SynBus { std::vector<float> d[2]; int w = 0; double ph = 0, rp = 0; float
 class SynthMaschine
 {
 public:
-    void prepare (double fs, int mx); void note (const Ev& e, double delay, double spb, const Settings& S, int64_t uhr); void still (int64_t uhr, bool hart, int inst = -1); int aktiv() const { int n = 0; for (auto& v : V) n += v.an; return n; }
+    void prepare (double fs, int mx); void note (const Ev& e, double delay, double spb, const Settings& S, int64_t uhr); void still (int64_t uhr, bool hart, int inst = -1); void aus (int inst, int note, int64_t t) { for (auto& v : V) if (v.an && v.inst == inst && (int) (v.note + .5f) == note && v.aus > t) v.aus = t; } int aktiv() const { int n = 0; for (auto& v : V) n += v.an; return n; }
     /** schreibt die Synth-Instrumente in L[i], R[i] (i = 0 fuer iPad) */
     void render (float* const* L, float* const* R, int n, double ppq, double bpm, bool play, const Settings& S, int64_t uhr, bool* da);
 private:
