@@ -1,5 +1,6 @@
 // Neue Spielweisen aus den Tabellen in Muster.cpp: Gitarren, Piano, Bass, Drums, Orgel und Synthies
 #include "Muster.h"
+#include <set>
 namespace ba {
 void bogen (Dyn&, const std::vector<std::array<double, 3>>&, uint64_t, float, const std::function<float (double)>&, float, double);
 static int len (const char* q) { return (int) std::strlen (q); }
@@ -149,6 +150,29 @@ void Planner::wege (const Slot& sl)
             UB[b] = s; UE[b] = sl.uT < .02f ? 0 : ba::mn (s >= 3 ? 3 : s >= 2 || ! frueh ? 2 : 1, sl.uT < .2f ? 1 : sl.uT < .45f ? 2 : 3);
         }
     }
+    for (auto& v : VL) { const size_t b = (size_t) v.first; UB[b] = ohneVL ? 0.f : v.second; UE[b] = ohneVL ? 0 : sl.inst == iEns || sl.inst == iBass || sl.inst == iDrums ? (v.second >= 2 ? 2 : 1) : 2; }
+}
+/** Wer setzt im naechsten Teil neu ein und darf sich vorher kurz ankuendigen? Nur Instrumente, zu denen das passt, hoechstens drei gleichzeitig, und nur, wenn vorher schon jemand spielt */
+std::vector<std::pair<int, float>> Planner::vorlauf (const Slot& sl, const std::vector<Slot>& alle) const
+{
+    std::vector<std::pair<int, float>> R; static const int RANG[] = { iDrums, iEns, iGtr, iLead, iViolin, iCello, iBass, iBrass, iOBrass, iPiano, iPluck, iMallet, iWood, iEP, iViola, iCemb, iNylon, iBanjo }; auto rang = [&] (int i) { int k = 0; for (int x : RANG) { if (x == i) return k; ++k; } return 99; };
+    if (sl.uT < .02f || rang (sl.inst) > 90) return R; auto setztEin = [&] (const Slot& q, int b) -> const Clip* { if (q.mute || q.uT < .02f || clipBei (q, b - 1)) return nullptr; const Clip* k = clipBei (q, b); return k && ! k->tempo && (int) k->a == b ? k : nullptr; };
+    auto kraft = [&] (const Slot& q, const Clip& k, int b) { return clampf ((.30f + k.lv) * ((size_t) b < q.kurve.size() ? q.kurve[(size_t) b] : .6f), 0, 1); }; auto will = [&] (const Slot& q, int b) { const Clip* k = setztEin (q, b); if (! k) return 0.f; const float t = kraft (q, *k, b); if (q.inst == iDrums) return t < .24f ? 0.f : t > .62f && k->pat > 1 ? 2.f : 1.f; if (q.inst == iGtr) return t > .55f ? 1.f : 0.f; if (q.inst == iBass) return t > .36f ? 1.f : 0.f; if (q.inst == iEns) return t > .66f ? 2.f : t > .34f ? 1.f : 0.f; return t > .34f ? 1.f : 0.f; };
+    for (auto& p : PT)
+    {
+        const int b = (int) std::lround (p.a); if (b < 1 || b >= bars) continue; float w = will (sl, b); if (w <= 0 || C[(size_t) b * 2 - 1].leer) continue; bool da = false; int vor = 0; for (auto& q : alle) { da |= ! q.mute && clipBei (q, b - 1) != nullptr; if (&q != &sl && rang (q.inst) < rang (sl.inst) && will (q, b) > 0) ++vor; } if (! da || vor >= 3) continue;
+        for (auto& g : WG) if (std::fabs (g.b - b) < .01) w = ba::mn (w, (float) ((g.b - g.a) * 4)); if (w >= .5f) R.push_back ({ b - 1, w });
+    }
+    return R;
+}
+/** Vom Takt vor dem Einstieg bleibt nur der Weg hinein. ohne: dieselbe Stelle ohne Uebergang gespielt, was dort auch klingt, ist kein Vorlaeufer */
+void Planner::siebe (const Slot& sl, const Plan& ohne, std::vector<Ev>& E, double t0, double t1, double dichteAb)
+{
+    std::map<int, int> takt; int kurz_ = 0; for (auto& e : E) if (e.t >= t1 - 1e-6 && e.t < t1 + 4 - 1e-6) { if (! takt[(int) std::lround (e.t * 24)]++) ++kurz_; } const bool passt = kurz_ >= dichteAb || (sl.inst == iEns && kurz_ >= 2);
+    std::set<std::pair<int, int>> A; if (sl.inst != iDrums) for (auto& e : ohne.ev[sl.inst]) if (e.t >= t1 - 4 - 1e-6 && e.t < t1 - 1e-6) A.insert ({ (int) std::lround (e.t * 24), e.note });
+    E.erase (std::remove_if (E.begin(), E.end(), [&] (const Ev& e) { return e.t >= t1 - 4 - 1e-6 && e.t < t1 - 1e-6 && (! passt || e.t < t0 - 1e-6 || A.count ({ (int) std::lround (e.t * 24), e.note })); }), E.end());
+    std::map<int, double> erst; for (auto& e : E) if (e.t >= t0 - 1e-6 && e.t < t1 + 4) { auto f = erst.find (e.line); if (f == erst.end() || e.t < f->second) erst[e.line] = e.t; } for (auto& e : E) if (e.t >= t0 - 1e-6 && e.t < t1 + 4 && std::fabs (erst[e.line] - e.t) < 1e-6) { e.leg = 0; e.gest = 0; }
+    if (sl.inst == iGtr) riff.erase (std::remove_if (riff.begin(), riff.end(), [&] (const Riff& q) { return q.t >= t1 - 4 - 1e-6 && q.t < t1 - 1e-6; }), riff.end());
 }
 /** Lauf auf z zu (z selbst nicht enthalten): gerade, in Vierergruppen, erst hinab dann hinauf, oder als gebrochener Akkord mit Anlauf */
 std::vector<int> Planner::anlauf (int z, int n, int form, const std::array<bool, 12>& SK, int lo) const

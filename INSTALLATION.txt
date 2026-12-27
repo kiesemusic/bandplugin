@@ -1,4 +1,4 @@
-BAND ARCHITECT 0.8 - Testversion fuer Windows
+BAND ARCHITECT 0.9 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -17,6 +17,10 @@ Intensitaet: Stift = frei zeichnen, Linear = einen Teil gerade hoch oder runter 
 Uebergaenge: in der Spur vor einem Teilwechsel nach links ziehen. Ab dort bereiten alle Instrumente den naechsten Teil vor. Rechts haengt der Block immer am Teilende.
   Ganz nach rechts = kein Uebergang. Doppelklick oder Rechtsklick = die Engine entscheidet wieder selbst (gestrichelt).
 
+MIX JE SONGTEIL
+Im Mixer rechts bei "Mix fuer" einen Songteil waehlen. Regler zeigen dann nur Plus und Minus zum Mix des ganzen Songs und gehen in der Story mit.
+Songteile im Song anfassen und ziehen verschiebt sie, die Raender verlaengern und kuerzen. Bloecke, Intensitaet und Uebergaenge folgen.
+
 VORHOEREN
 Ein Klick auf ein Pattern spielt sofort in Schleife, Doppelklick legt es in den Song oder ersetzt die gewaehlten Bloecke.
 Karten, Instrumente und Stories lassen sich in den Song ziehen. Unter die letzte Spur gezogen entsteht eine eigene zweite Spur.
@@ -28,10 +32,10 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 - Weitergeben: einfach die Datei schicken. Dateien im Ordner erscheinen nach wenigen Sekunden von selbst, oder ueber + importieren.
 - Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
 
-STORIES BEARBEITEN (EDIT oben rechts)
-EDIT einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
+STORIES BEARBEITEN (DEV oben rechts)
+DEV einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
 PATTERNS BEARBEITEN
-EDIT einschalten und ein Instrument oeffnen. Auf jeder Karte: Punkte = umbenennen, Diskette = gewaehlte Variation wird die neue Grundfassung,
+DEV einschalten und ein Instrument oeffnen. Auf jeder Karte: Punkte = umbenennen, Diskette = gewaehlte Variation wird die neue Grundfassung,
 Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im Noten-Editor gibt es dann "Speichern".
 Ist eine Story geladen, die das Pattern spielt, fragt das Plugin: nur in dieser Story oder das Pattern ueberall aendern.
 NOTEN-EDITOR
