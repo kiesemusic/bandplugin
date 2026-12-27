@@ -1,4 +1,4 @@
-BAND ARCHITECT 0.9 - Testversion fuer Windows
+BAND ARCHITECT 1.0 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -32,17 +32,20 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 - Weitergeben: einfach die Datei schicken. Dateien im Ordner erscheinen nach wenigen Sekunden von selbst, oder ueber + importieren.
 - Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
 
-STORIES BEARBEITEN (DEV oben rechts)
-DEV einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
-PATTERNS BEARBEITEN
-DEV einschalten und ein Instrument oeffnen. Auf jeder Karte: Punkte = umbenennen, Diskette = gewaehlte Variation wird die neue Grundfassung,
-Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im Noten-Editor gibt es dann "Speichern".
-Ist eine Story geladen, die das Pattern spielt, fragt das Plugin: nur in dieser Story oder das Pattern ueberall aendern.
+DEV-FENSTER (Knopf DEV oben rechts)
+Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, CHECK, TESTING, DONE, DELETE.
+Alles bleibt von selbst als Entwurf liegen. Speichern (Strg+S), TESTING oder DONE uebernimmt den Stand fuer alle Projekte. DELETE loescht nichts, es merkt nur vor.
+Oben die Story als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Was verdraengt wird, liegt rechts in der Ablage.
+Akkordfelder oben: anklicken und tippen, ziehen sortiert um, Pfeile transponieren. "Im Song hoeren": Reaper laeuft durch, jede angeklickte Story spielt sofort mit.
+Einspielen: Spur in Reaper scharf schalten, Monitoring an, Feld anklicken, spielen. Taste R: ein Takt Einzaehler, drei Durchgaenge ueber C G Am F Ab Bb C C.
+Noten: Doppelklick setzt oder loescht, ziehen verschiebt, Oberkante = Anschlag, rechte Kante = Laenge, rechts ziehen = mehrere, Pfeile = Ton und Zeit,
+Zifferntasten = Artikulation, Q = Quantisieren, Leertaste = Play, Strg+Z / Y.
+UEBERGABE: DEV > Liste > "Uebergabe packen" schreibt Dokumente\KieseMusic\Band Architect\Uebergabe.zip. Diese Datei zurueckschicken.
+
 NOTEN-EDITOR
 Strg+Mausrad: Breite, Alt+Mausrad: Hoehe, Mausrad und Umschalt+Mausrad: schieben. Dunkle Zeilen liegen ausserhalb der Tonleiter und sind erlaubt.
 "MIDI nach Reaper ziehen" auf eine Spur ziehen. Nur klicken legt es auf eine neue Spur am Cursor.
 Zurueck: das MIDI-Item in Reaper mit gedruecktem Strg+Alt ins Fenster ziehen, oder markieren und "Aus Reaper holen". Das alte Riff wird ersetzt, vier Takte zaehlen.
-"Alle packen" schreibt Dokumente\KieseMusic\Band Architect\Meine Stories.zip. Diese Datei zurueckschicken.
 
 EIGENE KICKS UND SNARES
 WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Klang > Kick oder Snare anklicken.
