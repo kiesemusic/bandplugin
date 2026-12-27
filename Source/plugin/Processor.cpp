@@ -25,7 +25,7 @@ BandProcessor::~BandProcessor() { stopTimer(); schluss = true; for (int i = 0; i
 /** kurzes Start-Protokoll: zeigt, welcher Schritt wie lange gedauert hat */
 void BandProcessor::notiere (const String& t)
 {
-    if (++notizen > 120) return; const String z = String ((juce::Time::getMillisecondCounterHiRes() - t0) / 1000., 2).paddedLeft (' ', 8) + " s  " + t; const bool erste = notizen == 1; imHintergrund ([z, erste] { auto f = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Start.txt"); f.getParentDirectory().createDirectory(); if (erste && f.getSize() > 60000) f.deleteFile(); f.appendText ((erste ? "\n---- " + juce::Time::getCurrentTime().toString (true, true) + ", Band Architect 0.7\n" : String()) + z + "\n"); });
+    if (++notizen > 120) return; const String z = String ((juce::Time::getMillisecondCounterHiRes() - t0) / 1000., 2).paddedLeft (' ', 8) + " s  " + t; const bool erste = notizen == 1; imHintergrund ([z, erste] { auto f = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory).getChildFile ("KieseMusic").getChildFile ("BandArchitect_Start.txt"); f.getParentDirectory().createDirectory(); if (erste && f.getSize() > 60000) f.deleteFile(); f.appendText ((erste ? "\n---- " + juce::Time::getCurrentTime().toString (true, true) + ", Band Architect 0.8\n" : String()) + z + "\n"); });
 }
 void BandProcessor::ladePaket (const juce::Array<juce::File>& K, bool nutzer)
 {

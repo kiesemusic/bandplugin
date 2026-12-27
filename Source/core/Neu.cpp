@@ -139,13 +139,14 @@ void Planner::wege (const Slot& sl)
         UE[(size_t) b] = n;
     }
     // selbst gezeichnete Uebergaenge: der letzte Takt gehoert ganz dem Weg in den naechsten Teil, davor baut es sich Takt fuer Takt auf
+    const bool frueh = istSchlag (sl.inst) ? sl.inst == iDrums : sl.inst == iEns || sl.inst == iBass || sl.inst == iPulse || sl.inst == iAco; // diese bereiten schon auf der ersten Stufe etwas vor, die anderen brauchen die zweite
     for (auto& w : WG)
     {
         const int e = (int) std::ceil (w.b - 1e-6); const double len = (w.b - w.a) * 4; if (e < 1 || e > bars) continue; if (len < .5) { UB[(size_t) e - 1] = 0; UE[(size_t) e - 1] = 0; continue; }
         const int n = ba::mx (1, (int) std::ceil (len / 4 - 1e-6)); for (int k = 0; k < n && e - 1 - k >= 0; ++k)
         {
             const size_t b = (size_t) (e - 1 - k); if (! clipBei (sl, (int) b)) continue; const float s = k == 0 ? (float) ba::mn (4., len) : k == 1 ? 2.f : k == 2 || k == n - 1 || k % 2 == 0 ? 1.f : 0.f; if (s <= 0) continue;
-            UB[b] = s; UE[b] = sl.uT < .02f ? 0 : ba::mn (s >= 3 ? 3 : s >= 2 ? 2 : 1, sl.uT < .2f ? 1 : sl.uT < .45f ? 2 : 3);
+            UB[b] = s; UE[b] = sl.uT < .02f ? 0 : ba::mn (s >= 3 ? 3 : s >= 2 || ! frueh ? 2 : 1, sl.uT < .2f ? 1 : sl.uT < .45f ? 2 : 3);
         }
     }
 }
@@ -220,7 +221,7 @@ void Planner::bearbeite (const Slot& sl, std::vector<Ev>& E)
             if (! d.neu || d.k == kLeer || d.b != (b - a) % 4) continue; const double p = d.p; if (leer && p >= von (b) - 1e-6) continue; if (ch (b, p).leer) continue; const double t = b * 4. + p; if (t >= c.b * 4 - 1e-6) continue; if (I == iPerc) { Ev& e = add (I, t, .5, ba::mn (22, ba::mx (0, d.ref)), d.v); e.line = e.str = (uint8_t) e.note; continue; } if (I == iDrums) { Ev& e = add (I, t, .5, ba::mn (17, ba::mx (0, d.ref)), d.v); e.str = (uint8_t) (d.ref >= 3 && d.ref <= 6 ? 1 : 0); continue; }
             int n = editTon (d, ch (b, p), L (b, p)); while (n < 21) n += 12; while (n > 103) n -= 12; const Ev* vb = nullptr; double bd = 1e9; for (auto& e : alt) { const double q = std::fabs (e.t - t) + .02 * std::abs (e.note - n); if (q < bd) { bd = q; vb = &e; } } Ev v; if (vb) v = *vb; const double len = ba::mx (.1, (double) d.d);
             auto neu = [&] (int line, float pan) -> Ev& { Ev& e = add (I, t, len, n, d.v); e.art = v.art; e.rel = v.rel; e.line = (uint8_t) line; e.pan = pan; return e; };
-            if (I == iGtr) { const int art = ! vb ? 3 : v.art == 1 && n > 48 ? 2 : (v.art == 0 && len < .3) ? 2 : v.art; if (art <= 4) for (int g = 0; g < (S->gtrDbl ? 2 : 1); ++g) { Ev& e = neu (g, S->gtrDbl ? (g ? .92f : -.92f) : 0); e.art = (uint8_t) art; e.str = (uint8_t) (4 - g % 1); if (art == 1) e.d = ba::mn (e.d, .25); } else { Ev& e = neu (art == 5 ? 0 : 4, art == 5 ? -.25f : 0); e.art = (uint8_t) art; e.str = 5; } }
+            if (I == iGtr) { const int art = ! vb ? 3 : v.art == 1 && len > ba::mx (.35, v.d * 1.6) ? 0 : v.art == 1 && n > 48 ? 2 : (v.art == 0 && len < .3) ? 2 : v.art; if (art <= 4) for (int g = 0; g < (S->gtrDbl ? 2 : 1); ++g) { Ev& e = neu (g, S->gtrDbl ? (g ? .92f : -.92f) : 0); e.art = (uint8_t) art; e.str = (uint8_t) (4 - g % 1); if (art == 1) e.d = ba::mn (e.d, .25); } else { Ev& e = neu (art == 5 ? 0 : 4, art == 5 ? -.25f : 0); e.art = (uint8_t) art; e.str = 5; } }
             else if (I == iAco) { int s = 5; while (s > 0 && kOpen[s] > n) --s; for (int g = 0; g < (S->dbl ? 2 : 1); ++g) { Ev& e = neu (g, S->dbl ? (g ? .88f : -.88f) : 0); e.str = (uint8_t) s; e.art = 0; e.rel = .06f; } }
             else if (istStreicher (I) || I == iChor || I == iKiese)
             {
@@ -272,7 +273,7 @@ void Planner::chor (const Slot& sl)
     }
     for (int j = 0; j < 5; ++j)
     {
-        std::stable_sort (N[j].begin(), N[j].end(), [] (auto& a, auto& b) { return a[0] < b[0]; }); ruhig (N[j]); std::vector<std::array<double, 3>> Q; for (auto& n : N[j]) { if (! Q.empty() && Q.back()[2] == n[2] && std::fabs (Q.back()[0] + Q.back()[1] - n[0]) < 1e-6 && n[1] >= 2 && Q.back()[1] < 7.9 && r.p (.5f)) Q.back()[1] += n[1]; else Q.push_back (n); }
+        std::stable_sort (N[j].begin(), N[j].end(), [] (auto& a, auto& b) { return a[0] < b[0]; }); ruhig (N[j]); std::vector<std::array<double, 3>> Q; for (auto& n : N[j]) { if (! Q.empty() && Q.back()[2] == n[2] && std::fabs (Q.back()[0] + Q.back()[1] - n[0]) < 1e-6 && n[1] >= 2 && Q.back()[1] < 7.9 && Rng (mix (sd, 9000 + (uint64_t) j * 101 + (uint64_t) std::lround (n[0] * 4) * 7)).p (.5f)) Q.back()[1] += n[1]; else Q.push_back (n); }
         const bool vorn = j == 0; bogen (P->dyn[iChor * 100 + j], Q, mix (sd, 60 + (uint64_t) j), 0, [&] (double t) { const int b = ba::mn (bars - 1, (int) (t / 4)); const int ty = pb[(size_t) b] >= 0 ? M_ (b).typ : 0; const float x = ty == 2 || ty == 3 ? (vorn ? .10f : -.08f) : 0; return clampf (lvl (t) + x, .04f, .97f); }, .13f, j * .03); Rng q (mix (sd, 80 + (uint64_t) j));
         for (size_t i = 0; i < Q.size(); ++i) { Ev& e = add (iChor, Q[i][0], Q[i][1], (int) Q[i][2], .7f); e.kind = kBow; e.line = (uint8_t) j; e.str = (uint8_t) (j == 4 ? 3 : j); e.art = (uint8_t) vok (ba::mn (bars - 1, (int) (Q[i][0] / 4 + 1e-6)), false); e.leg = i && std::fabs (Q[i - 1][0] + Q[i - 1][1] - Q[i][0]) < 1e-6; e.gest = e.leg && Q[i - 1][2] == Q[i][2] ? 3 : 0; e.dt = q.n (.012f * hU); e.rel = .45f; }
     }

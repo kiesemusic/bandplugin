@@ -1,12 +1,21 @@
-BAND ARCHITECT 0.7 - Testversion fuer Windows
+BAND ARCHITECT 0.8 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
-2. NEU: BandArchitect_5.bapack (die 14 neuen Instrumente) zu den anderen Sample-Dateien legen, normalerweise Dokumente\KieseMusic\Band Architect.
+2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
    Alle bisherigen Sample-Dateien und BandArchitect_Kiese.km bleiben, wo sie sind (unveraendert).
    Wer die grosse Datei BandArchitect_Komplett.bapack benutzt, legt BandArchitect_5.bapack einfach daneben und packt auf Wunsch neu.
    Alles in einer Datei: im Tab "Song" unter "Drucken" "Alles in eine grosse Datei packen". Das schreibt BandArchitect_Komplett.bapack
    in denselben Ordner (braucht 2,8 GB Platz), danach koennen die einzelnen Dateien geloescht werden.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen. Projekte aus 0.2 werden uebernommen.
+
+FENSTER
+Frei in Breite und Hoehe ziehbar. Die Linie zwischen oben und Song und die Linie zwischen Spurnamen und Takten lassen sich verschieben, Doppelklick stellt sie zurueck.
+
+INTENSITAET UND UEBERGAENGE (im Song, beide einklappbar)
+Intensitaet: Stift = frei zeichnen, Linear = einen Teil gerade hoch oder runter ziehen, Steigerung = steigt bis zum Startwert des naechsten Teils, Abbauen = das Gegenteil.
+  Umschalt+Klick holt die Vorgabe zurueck.
+Uebergaenge: in der Spur vor einem Teilwechsel nach links ziehen. Ab dort bereiten alle Instrumente den naechsten Teil vor. Rechts haengt der Block immer am Teilende.
+  Ganz nach rechts = kein Uebergang. Doppelklick oder Rechtsklick = die Engine entscheidet wieder selbst (gestrichelt).
 
 VORHOEREN
 Ein Klick auf ein Pattern spielt sofort in Schleife, Doppelklick legt es in den Song oder ersetzt die gewaehlten Bloecke.
@@ -23,14 +32,20 @@ STORIES BEARBEITEN (EDIT oben rechts)
 EDIT einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
 PATTERNS BEARBEITEN
 EDIT einschalten und ein Instrument oeffnen. Auf jeder Karte: Punkte = umbenennen, Diskette = gewaehlte Variation wird die neue Grundfassung,
-Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im Noten-Editor gibt es dann "Fest speichern". Fertige Songs bleiben, wie sie sind.
+Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im Noten-Editor gibt es dann "Speichern".
+Ist eine Story geladen, die das Pattern spielt, fragt das Plugin: nur in dieser Story oder das Pattern ueberall aendern.
+NOTEN-EDITOR
+Strg+Mausrad: Breite, Alt+Mausrad: Hoehe, Mausrad und Umschalt+Mausrad: schieben. Dunkle Zeilen liegen ausserhalb der Tonleiter und sind erlaubt.
+"MIDI nach Reaper ziehen" auf eine Spur ziehen. Nur klicken legt es auf eine neue Spur am Cursor.
+Zurueck: das MIDI-Item in Reaper mit gedruecktem Strg+Alt ins Fenster ziehen, oder markieren und "Aus Reaper holen". Das alte Riff wird ersetzt, vier Takte zaehlen.
 "Alle packen" schreibt Dokumente\KieseMusic\Band Architect\Meine Stories.zip. Diese Datei zurueckschicken.
 
 EIGENE KICKS UND SNARES
 WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Klang > Kick oder Snare anklicken.
+Dort laesst sich jede Trommel einzeln aus jedem Set nehmen, auch aus allen elektronischen.
 
 INSTRUMENTE FINDEN
-Im Studio unten: "Alle Instrumente" zeigt alles mit Suche und den zuletzt benutzten. Der Pfeil neben jedem Namen zeigt Bild und Beschreibung.
+Im Studio unten: "Alle Instrumente" zeigt alles mit Suche. Der Pfeil neben jedem Namen zeigt Bild und Beschreibung.
 Favoriten: Instrument in die Leiste ziehen, dort umsortieren, herausziehen entfernt es. Aus der Leiste oder der Bibliothek in den Song ziehen legt es dort ab.
 
 PULSES
@@ -43,7 +58,7 @@ AKKORDE (Tab "Song")
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
 
 KIESE
-Klick: er winkt, dann oeffnet sich sein Instrument. Ziehen dreht den Stuhl. Schnell weiterklicken (5, 10, 15 mal) aergert ihn.
+Klick oeffnet sofort sein Instrument. Ziehen dreht den Stuhl.
 Im Studio Woerter tippen: MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD, COMEHERE und danach GOAWAY. Dafuer muss das Plugin-Fenster angeklickt sein.
 
 TASTEN
