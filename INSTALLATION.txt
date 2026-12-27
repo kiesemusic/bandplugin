@@ -33,9 +33,11 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 - Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
 
 DEV-FENSTER (Knopf DEV oben rechts)
-Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, CHECK, TESTING, DONE, DELETE.
+Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, TESTING, DONE, DELETE.
 Alles bleibt von selbst als Entwurf liegen. Speichern (Strg+S), TESTING oder DONE uebernimmt den Stand fuer alle Projekte. DELETE loescht nichts, es merkt nur vor.
-Oben die Story als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Was verdraengt wird, liegt rechts in der Ablage.
+Oben die Story als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Part auf Part ziehen tauscht die beiden.
+Oben rechts der Mixer der ganzen Story. Klick auf einen Part (Ueberschrift): unten sein eigener Mix als Plus und Minus. Alles wird sofort gesichert.
+Linien zwischen den Bereichen sind verschiebbar, Doppelklick stellt zurueck. Pfeil neben dem Plus klappt die Liste ein.
 Akkordfelder oben: anklicken und tippen, ziehen sortiert um, Pfeile transponieren. "Im Song hoeren": Reaper laeuft durch, jede angeklickte Story spielt sofort mit.
 Einspielen: Spur in Reaper scharf schalten, Monitoring an, Feld anklicken, spielen. Taste R: ein Takt Einzaehler, drei Durchgaenge ueber C G Am F Ab Bb C C.
 Noten: Doppelklick setzt oder loescht, ziehen verschiebt, Oberkante = Anschlag, rechte Kante = Laenge, rechts ziehen = mehrere, Pfeile = Ton und Zeit,

@@ -6,7 +6,7 @@ const edKey=()=>{const k=S.edSong||(S.story&&S.story.key);return k&&KAT.some(s=>
 function ausSongVoll(o){const n=ausSong(),ART={0:'S',1:'R',5:'B',7:'D',4:'P',3:'I',8:'O',2:'B',6:'B'},da=new Set(S.parts.map(p=>ART[p.t]));if(S.parts.filter(p=>p.t===1).length>1)da.add('L');const fehlt=ROLLEN.map(r=>r[0]).filter(k=>!da.has(k)),spielt=q=>fehlt.some(k=>q[k]!=null&&q[k]>=0);
  n.inst.forEach(q=>{const a=o.inst.find(x=>x.u===q.u);if(!a)return;for(const k of fehlt){if(a[k]!=null)q[k]=a[k];for(const f of['vs','ed','T'])if(a[f]&&a[f][k]!=null)q[f]={...(q[f]||{}),[k]:a[f][k]};}if(fehlt.includes('I')&&fehlt.includes('O'))q.intro=a.intro;});o.inst.forEach(a=>{if(!n.inst.some(q=>q.u===a.u)&&spielt(a))n.inst.push({...kopie(a),...Object.fromEntries([...da].map(k=>[k,-1]))});});
  return{...n,form:o.form,n:o.n,g:o.g,m:o.m,bpm:o.bpm,ch:o.ch,kurve:n.kurve||o.kurve,key:o.key,werk:o.werk};}
-function edKandidat(){const k=edKey();if(!k)return null;const o=KAT.find(s=>s.key===k);return S.edSong===k?ausSongVoll(o):{...kopie(S.story),n:o.n,g:o.g,m:o.m,werk:o.werk};}
+function edKandidat(){const k=edKey();if(!k)return null;const o={...KAT.find(s=>s.key===k),...(DS.entw[k]||{}),key:k};return S.edSong===k?ausSongVoll(o):{...kopie(S.story),n:o.n,g:o.g,m:o.m,werk:o.werk};}
 const edText=s=>{const o=JSON.parse(alsDatei(s));delete o.geaendert;delete o.werk;delete o.eigen;delete o.n;delete o.g;return JSON.stringify(o);};
 let edZeit=0,edWar=false;
 /** hat die Story ungespeicherte Aenderungen? */
