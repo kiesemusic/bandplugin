@@ -20,7 +20,7 @@ function setz(i,qg,k){const p=J.joints[i][1],o=p<0?[0,0,0,1]:glob(p).q;sq(i,sl(l
 const DIG=['Index','Middle','Ring','Little','Thumb'];
 /** P: das Werkzeug fuer eine Haltung. Orte im Mass der Figur: Boden -18.8, Sitz etwa -13.5, Gesicht im Sitzen etwa (0,-5.2,1.2), +z zum Betrachter, +x rechts im Bild (seine linke Seite) */
 const P={};
-P.neu=()=>{P.zu=0;P.gross=0;P.auge=null;P.req=[];P.x=0;P.z=0;P.y=0;P.gier=0;P.kopf=1;P.klein=1;P.dunkel=0;P.licht=null;P.alpha=1;P.breit=false;P.nah=false;P.blase='';P.wackel=0;P.schatten=1;P.katze=null;P.ohneCap=false;P.kipp=0;P.weg=false;P.ton=null;};
+P.neu=()=>{P.zu=0;P.gross=0;P.auge=null;P.req=[];P.x=0;P.z=0;P.y=0;P.gier=0;P.kopf=1;P.klein=1;P.kleinUm=null;P.dunkel=0;P.licht=null;P.alpha=1;P.breit=false;P.nah=false;P.blase='';P.wackel=0;P.schatten=1;P.katze=null;P.ohneCap=false;P.kipp=0;P.weg=false;P.ton=null;};
 /** Gelenk auf Winkel (Grad um die Raumachsen, wie in den Clips) */
 P.rel=(n,w,k=1)=>{const i=I[n],p=J.joints[i][1];setz(i,qm(qm(delta(p),qe(w)),GQ[i]),k);};
 /** zusaetzlich drehen */
