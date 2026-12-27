@@ -36,16 +36,16 @@ public:
     bool ok() const { return base != nullptr; }
     const std::vector<Smp>& get (const std::string& k) const { static const std::vector<Smp> e; auto i = I.find (k); return i == I.end() ? e : i->second; }
    #ifdef _WIN32
-    bool open (const std::wstring& p)
+    bool open (const std::wstring& p, int nr = 0)
     {
         close(); fh = CreateFileW (p.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr); if (fh == INVALID_HANDLE_VALUE) { fehler = "Datei nicht gefunden"; return false; }
-        LARGE_INTEGER s; GetFileSizeEx (fh, &s); size = (size_t) s.QuadPart; mh = CreateFileMappingW (fh, nullptr, PAGE_READONLY, 0, 0, nullptr); if (! mh) { close(); return false; } base = (const uint8_t*) MapViewOfFile (mh, FILE_MAP_READ, 0, 0, 0); return parse();
+        LARGE_INTEGER s; GetFileSizeEx (fh, &s); size = (size_t) s.QuadPart; mh = CreateFileMappingW (fh, nullptr, PAGE_READONLY, 0, 0, nullptr); if (! mh) { close(); return false; } base = (const uint8_t*) MapViewOfFile (mh, FILE_MAP_READ, 0, 0, 0); return parse (nr);
     }
     void close() { I.clear(); if (base) UnmapViewOfFile (base); if (mh) CloseHandle (mh); if (fh != INVALID_HANDLE_VALUE) CloseHandle (fh); base = nullptr; mh = nullptr; fh = INVALID_HANDLE_VALUE; }
    #else
-    bool open (const std::string& p)
+    bool open (const std::string& p, int nr = 0)
     {
-        close(); fd = ::open (p.c_str(), O_RDONLY); if (fd < 0) { fehler = "Datei nicht gefunden"; return false; } struct stat s; fstat (fd, &s); size = (size_t) s.st_size; void* m = mmap (nullptr, size, PROT_READ, MAP_SHARED, fd, 0); if (m == MAP_FAILED) { close(); return false; } base = (const uint8_t*) m; return parse();
+        close(); fd = ::open (p.c_str(), O_RDONLY); if (fd < 0) { fehler = "Datei nicht gefunden"; return false; } struct stat s; fstat (fd, &s); size = (size_t) s.st_size; void* m = mmap (nullptr, size, PROT_READ, MAP_SHARED, fd, 0); if (m == MAP_FAILED) { close(); return false; } base = (const uint8_t*) m; return parse (nr);
     }
     void close() { I.clear(); if (base) munmap ((void*) base, size); if (fd >= 0) ::close (fd); base = nullptr; fd = -1; }
    #endif
@@ -56,8 +56,10 @@ private:
    #else
     int fd = -1;
    #endif
-    bool parse()
+    /** Komplettdatei: ein Kopf (BAKOMPL1, Anzahl, je Teil Anfang und Laenge), dahinter die einzelnen Pakete unveraendert */
+    bool parse (int nr)
     {
+        const uint8_t* const alles = base; const size_t ganz = size; const uint8_t* base = alles; size_t size = ganz; if (alles && ganz > 4096 && std::memcmp (alles, "BAKOMPL1", 8) == 0) { uint32_t n; std::memcpy (&n, alles + 8, 4); uint64_t o = 0, l = 0; if (nr >= 0 && (uint32_t) nr < n && n < 100) { std::memcpy (&o, alles + 16 + 16 * nr, 8); std::memcpy (&l, alles + 24 + 16 * nr, 8); } if (l < 4096 || o > ganz || l > ganz - o) { close(); fehler = "Paket ist unvollstaendig"; return false; } base = alles + o; size = (size_t) l; }
         if (! base || size < 4096 || std::memcmp (base, "BAPACK02", 8) != 0) { close(); fehler = "Paket ist beschaedigt oder zu alt"; return false; }
         uint32_t n, of; std::memcpy (&n, base + 8, 4); std::memcpy (&of, base + 12, 4); if ((size_t) of > size || (size_t) n + 16 > size) { close(); fehler = "Paket ist unvollstaendig"; return false; }
         const char *p = (const char*) base + 16, *e = p + n; int id = 0;

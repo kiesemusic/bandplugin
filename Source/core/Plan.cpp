@@ -26,7 +26,7 @@ std::shared_ptr<Plan> Planner::build (const Settings& s, const std::vector<Chord
 /** Eine Umkehrung weiter: Akkordtoene ruecken auf den naechsten Akkordton, Durchgangstoene um eine Terz in der Tonleiter */
 int Planner::schieb (int n, int bar, double p, int up, int inst, bool power) const
 {
-    if (! up || inst == iDrums) return n; static const int LO[iCount] = { 28, 21, 36, 23, 0, 28, 55, 48, 36, 24, 36, 48, 48, 40, 22, 36, 40, 38 }, HI[iCount] = { 92, 106, 88, 55, 0, 96, 98, 88, 79, 52, 98, 100, 100, 102, 55, 96, 84, 74 };
+    if (! up || inst == iDrums) return n; static const int LO[iCount] = { 28, 21, 36, 23, 0, 28, 55, 48, 36, 24, 36, 48, 48, 40, 22, 36, 33, 40, 38 }, HI[iCount] = { 92, 106, 88, 55, 0, 96, 98, 88, 79, 52, 98, 100, 100, 102, 55, 96, 88, 84, 74 };
     if (inst == iBass || inst == iKb || inst == iSBass) { for (int k = 0; k < std::abs (up); ++k) { const int m = n + (up > 0 ? 12 : -12); if (m >= LO[inst] && m <= HI[inst]) n = m; } return n; }
     const Chord& c = ch (bar, p); const auto LL = L (bar, p); const int d = up > 0 ? 1 : -1; for (int k = 0; k < std::abs (up); ++k) { int m = n; auto drin = [&] (int x) { const int q = ((x % 12) + 12) % 12; return power ? q == c.root || q == c.quint() : c.hat (x); }; if (drin (n)) { do m += d; while (! drin (m)); } else if (power) m += 6 * d; else { m = step (n, d, LL); m = step (m, d, LL); } if (m < LO[inst] || m > HI[inst]) break; n = m; } return n;
 }

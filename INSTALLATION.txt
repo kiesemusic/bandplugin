@@ -1,9 +1,9 @@
-BAND ARCHITECT 0.5 - Testversion fuer Windows
+BAND ARCHITECT 0.6 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
-2. BandArchitect.bapack und BandArchitect_2.bapack bleiben, wo sie sind (unveraendert). Neu dazu: BandArchitect_3.bapack
-   (Chor, Kick- und Snare-Auswahl) und BandArchitect_4.bapack (Kiese) in denselben Ordner,
-   normalerweise Dokumente\KieseMusic\Band Architect. Ebenfalls dorthin: BandArchitect_Kiese.km (die 3D-Figur).
+2. Die Sample-Dateien und BandArchitect_Kiese.km bleiben, wo sie sind (unveraendert), normalerweise Dokumente\KieseMusic\Band Architect.
+   Alles in einer Datei: im Tab "Song" unter "Drucken" "Alles in eine grosse Datei packen". Das schreibt BandArchitect_Komplett.bapack
+   in denselben Ordner (braucht 2,3 GB Platz), danach koennen die einzelnen Dateien geloescht werden.
 3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen. Projekte aus 0.2 werden uebernommen.
 
 VORHOEREN
@@ -19,6 +19,9 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 
 STORIES BEARBEITEN (EDIT oben rechts)
 EDIT einschalten, Story anklicken, aendern (Patterns, oder in den Song laden und dort Mixer, Klaenge und Intensitaet), Diskette klicken. Stift: umbenennen, Muelleimer: loeschen (landet im Papierkorb).
+PATTERNS BEARBEITEN
+EDIT einschalten und ein Instrument oeffnen. Auf jeder Karte: Punkte = umbenennen, Diskette = gewaehlte Variation wird die neue Grundfassung,
+Plus = als eigenes Pattern sichern, Pfeil = Original, Muelleimer = loeschen. Im Noten-Editor gibt es dann "Fest speichern". Fertige Songs bleiben, wie sie sind.
 "Alle packen" schreibt Dokumente\KieseMusic\Band Architect\Meine Stories.zip. Diese Datei zurueckschicken.
 
 EIGENE KICKS UND SNARES
@@ -32,6 +35,7 @@ AKKORDE (Tab "Song")
 
 KIESE
 Klick: er winkt, dann oeffnet sich sein Instrument. Ziehen dreht den Stuhl. Schnell weiterklicken (5, 10, 15 mal) aergert ihn.
+Im Studio Woerter tippen: KIESE, MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD. Dafuer muss das Plugin-Fenster angeklickt sein.
 
 TASTEN
 Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A

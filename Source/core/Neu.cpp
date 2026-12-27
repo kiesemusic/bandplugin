@@ -80,7 +80,7 @@ void Planner::orgel (const Slot& sl) { synth (sl); }
 /** Synthies: Stimmen fuehren wie bei allen anderen, Melodie und Lauf in den naechsten Teil inklusive */
 void Planner::synth (const Slot& sl)
 {
-    const int I = sl.inst; const int mi = I == iPad ? 62 : I == iLead ? 74 : I == iPluck ? 70 : I == iArp ? 64 : 64; auto V4 = leadVoices (C, 4, mi - 13, mi + 13, mi, 19); auto V3 = leadVoices (C, 3, mi - 9, mi + 13, mi, 13); auto B = bassLine (C, I == iSBass ? 26 : 34, I == iSBass ? 38 : 46, I == iSBass ? 31 : 39); std::vector<std::array<double, 3>> M; melodie (sl, 66, 86, 76, M, mix (base, 700 + (uint64_t) I)); const int npad = patCount (I); (void) npad;
+    const int I = sl.inst; const int mi = I == iPad ? 62 : I == iLead ? 74 : I == iPluck ? 70 : I == iArp ? 64 : I == iPulse ? 63 : 64; auto V4 = leadVoices (C, 4, mi - 13, mi + 13, mi, 19); auto V3 = leadVoices (C, 3, mi - 9, mi + 13, mi, 13); auto B = bassLine (C, I == iSBass ? 26 : I == iPulse ? 41 : 34, I == iSBass ? 38 : I == iPulse ? 53 : 46, I == iSBass ? 31 : I == iPulse ? 46 : 39); std::vector<std::array<double, 3>> M; melodie (sl, 66, 86, 76, M, mix (base, 700 + (uint64_t) I)); const int npad = patCount (I); (void) npad;
     std::map<int, Ev*> halt; (void) halt; std::vector<std::array<double, 4>> H; // liegende Toene ueber Takte zusammenfassen: t, d, n, v
     jeTakt (sl, [&] (const Ctx& c)
     {
@@ -92,6 +92,19 @@ void Planner::synth (const Slot& sl)
             const int st = b % 2 ? uE : ba::mn (1, uE); const int z = b + 1 < bars ? B[(size_t) b * 2 + 2] : B[0]; const int r1 = B[(size_t) b * 2 + 1]; const bool lauf = st >= 1 && r1 != z && N == 16 && c.pat != 0 && c.pat != 4;
             for (int k = 0; k < N; ++k) { const char x = q[k]; if (x == '.' || x == '-' || x == '_') continue; int l = 1; while (k + l < N && q[k + l] == '.') ++l; const double p = 4. * k / N; if (lauf && p >= (st >= 2 ? 3. : 3.5)) break; const double d = 4. * l / N; const int R = p >= 2 ? r1 : B[(size_t) b * 2]; const Chord& h = ch (b, p); int n = R; if (x == 'O') n = R + 12; if (x == '5') n = nearPc (h.quint(), R + 7); if (x == '3') n = nearPc (h.terz(), R + 4); Ev& e = E (p, d * m.lang, n, v + (k % 4 == 0 ? .08f : -.03f)); if (k + l < N && q[k + l] == '_') { e.d = 4. * (l + 1) / N; const int zn = nearPc (h.quint(), n + 5); e.b[e.nb++] = { (float) (d * sek - .05), (float) (zn - n), .09f }; } if (c.pat == 1 && k == 0 && b % 2 == 0) { e.b[e.nb++] = { 0, 0, .01f }; } }
             if (lauf) { const int cnt = st >= 2 ? 2 : 1; auto w = wayTo (r1, z, L (b, 3), cnt, 24); for (int k = 0; k < cnt; ++k) E (4 - .5 * cnt + .5 * k, .5 * m.lang, w[(size_t) k], v); } return;
+        }
+        if (m.typ == 5)
+        {
+            // Vor einem neuen Teil laeuft der Puls auf den naechsten Grundton zu, sonst bleibt er im Raster. Betonungen wandern leicht, damit nichts wie eine Maschine klingt, die festhaengt
+            const bool auf = uE >= 1 && c.last; const int z = b + 1 < bars ? B[(size_t) b * 2 + 2] : B[0];
+            for (int k = 0; k < N; ++k)
+            {
+                const char x = q[k]; if (x == '.' || x == '-') continue; int l = 1; while (k + l < N && q[k + l] == '.') ++l; const double p = 4. * k / N; if (auf && p >= (uE >= 2 ? 2.99 : 3.49)) break; const int hv = p >= 2; const int R = B[(size_t) b * 2 + (size_t) hv]; const Chord& h = ch (b, p); const auto& w = V3[(size_t) b * 2 + (size_t) hv];
+                const bool stark = x == 'R' || x == 'O' || x == 'C'; const float steig = m.okt ? -.22f + .30f * (float) k / (float) N : 0; const float a = clampf (v + (stark ? .10f : -.13f) + (k == 0 ? .05f : 0) + steig + r.n (.018f), .12f, 1.f); const double d = 4. * l / N * m.lang * (stark ? 1.08 : .9);
+                if (x == 'C' || x == 'c') { for (int n : w) E (p, d, n, a - .04f); if (x == 'C') E (p, d, R, a); continue; }
+                int n = R; if (x == 'O' || x == 'o') n = R + 12; else if (x == 'q') n = nearPc (h.quint(), R + 7); else if (x >= '1' && x <= '9') { const int i = x - '1'; n = w[(size_t) (i % 3)] + 12 * (i / 3); } E (p, d, n, a);
+            }
+            if (auf) { const int cnt = uE >= 2 ? 4 : 2; const double st = uE >= 2 ? 3. : 3.5; const int R = B[(size_t) b * 2 + 1]; for (int k = 0; k < cnt; ++k) { const int n = k == cnt - 1 ? nearPc (ch (b, 3.9).quint(), z + (R > z ? 5 : -5)) : k == cnt - 2 && cnt > 2 ? R + 12 : R; E (st + .25 * k, .25 * m.lang, n, clampf (v + .02f + .05f * (float) k, .1f, 1.f)); } } return;
         }
         if (m.typ == 4) { std::vector<int> T; const auto& w = V3[(size_t) b * 2]; (void) w; for (int k = 0; k < N; ++k) { const double p = 4. * k / N; const auto& x = V3[(size_t) b * 2 + (p >= 2)]; const int i = q[k] - '1'; E (p, 4. / N * m.lang * 1.6, x[(size_t) (i % 3)] + 12 * (i / 3) - 5 + 5, v + (k % 4 == 0 ? .07f : k % 2 ? -.06f : -.02f) + r.n (.015f)); } return; }
         for (int k = 0; k < N; ++k)

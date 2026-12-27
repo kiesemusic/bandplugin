@@ -17,7 +17,7 @@ struct Klang
     template <class F> Klang& mit (F f) { f (*this); return *this; }
 private: int no0 = 0;
 };
-const std::vector<Klang>& klaenge (int inst); // iPad .. iOrg
+const std::vector<Klang>& klaenge (int inst); // iPad .. iPulse
 struct SynSt { double ph[2][7]; float amp = 0, fe = 0, fmE = 1, pcE = 1, kl = 1; int as = 0, fst = 0; float z[2][4] {}; };
 struct SynV { bool an = false; int inst = 0, note = 0; const Klang* k = nullptr; SynSt s; double t0 = 0, off = 0; int64_t on = 0, aus = 0; float vel = .7f, pan = 0, note0 = 0, lp = 0, rnd = 0, cent = 0; double fmP = 0, subP = 0, pcP = 0; Bend b[4]; int nb = 0; bool stirbt = false; float hold = 1; int64_t start = 0; Rng r { 1 }; };
 struct SynBus { std::vector<float> d[2]; int w = 0; double ph = 0, rp = 0; float ch = 0, z[4] {}, halt[2] {}; int hz = 0; float rate = .8f; };
@@ -28,6 +28,6 @@ public:
     /** schreibt die Synth-Instrumente in L[i], R[i] (i = 0 fuer iPad) */
     void render (float* const* L, float* const* R, int n, double ppq, double bpm, bool play, const Settings& S, int64_t uhr, bool* da);
 private:
-    static constexpr int NV = 56; std::vector<SynV> V; SynBus bus[6]; double sr = 48000; float letzte[6] {}; 
+    static constexpr int NV = 72; std::vector<SynV> V; SynBus bus[7]; double sr = 48000; float letzte[7] {}; 
 };
 } // namespace ba

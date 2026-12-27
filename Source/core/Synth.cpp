@@ -13,18 +13,18 @@ struct Tafel { std::vector<float> d; Tafel() { d.assign ((size_t) wAnzahl * 10 *
 static const Tafel& tafel() { static const Tafel t; return t; }
 static inline float blep (double t, double dt) { if (t < dt) { const float x = (float) (t / dt); return x + x - x * x - 1; } if (t > 1 - dt) { const float x = (float) ((t - 1) / dt); return x * x + x + x + 1; } return 0; }
 static inline float osz (int w, double ph, double dt, float pw, int mip, const Tafel& T) { if (w == wSaege) return .87f * ((float) (2 * ph - 1) - blep (ph, dt)); if (w == wPuls) { double q = ph + 1 - pw; if (q >= 1) q -= 1; return .5f * ((ph < pw ? 1.f : -1.f) + blep (ph, dt) - blep (q, dt)); } return T.les (w, mip, ph); }
-void SynthMaschine::prepare (double fs, int) { sr = fs; V.assign (NV, {}); (void) tafel(); for (int i = iPad; i <= iOrg; ++i) (void) klaenge (i); for (auto& b : bus) { b = {}; for (auto& x : b.d) x.assign ((size_t) (fs * .06) + 64, 0.f); } for (float& l : letzte) l = 0; }
+void SynthMaschine::prepare (double fs, int) { sr = fs; V.assign (NV, {}); (void) tafel(); for (int i = iPad; i <= iPulse; ++i) (void) klaenge (i); for (auto& b : bus) { b = {}; for (auto& x : b.d) x.assign ((size_t) (fs * .06) + 64, 0.f); } for (float& l : letzte) l = 0; }
 void SynthMaschine::still (int64_t uhr, bool hart, int inst) { for (auto& v : V) if (v.an && (inst < 0 || v.inst == inst)) { if (v.on >= uhr) v.an = false; else { v.aus = ba::mn (v.aus, uhr); v.stirbt = hart; } } }
 void SynthMaschine::note (const Ev& e, double delay, double spb, const Settings& S, int64_t uhr)
 {
-    const int i = e.inst - iPad; if (i < 0 || i > 5) return; const auto& K = klaenge (e.inst); const Klang& k = K[(size_t) ba::mn ((int) K.size() - 1, ba::mx (0, S.klang[e.inst]))]; const int64_t on = uhr + (int64_t) ba::mx (0., delay + (e.dt + e.sp) * sr); float von = (float) e.note;
+    const int i = e.inst - iPad; if (i < 0 || i > 6) return; const auto& K = klaenge (e.inst); const Klang& k = K[(size_t) ba::mn ((int) K.size() - 1, ba::mx (0, S.klang[e.inst]))]; const int64_t on = uhr + (int64_t) ba::mx (0., delay + (e.dt + e.sp) * sr); float von = (float) e.note;
     if (k.mono) for (auto& v : V) if (v.an && v.inst == e.inst && v.aus > on - (int64_t) (.004 * sr)) { von = v.note; v.aus = on; v.hold = 0; v.stirbt = true; }
     SynV* w = nullptr; for (auto& v : V) if (! v.an) { w = &v; break; } if (! w) { int64_t al = INT64_MAX; for (auto& v : V) if (v.on < al) { al = v.on; w = &v; } }
     *w = SynV(); SynV& v = *w; v.an = true; v.inst = e.inst; v.note = e.note; v.k = &k; v.on = on; v.start = on; v.aus = on + (int64_t) (e.d * spb); v.vel = e.vel; v.r = Rng (e.rnd + (uint32_t) on); v.rnd = v.r.u(); v.lp = v.r.u(); v.note0 = k.gleit > 0 && (k.mono ? von != (float) e.note : letzte[i] > 0) ? (k.mono ? von : letzte[i]) : (float) e.note; letzte[i] = (float) e.note; for (auto& o : v.s.ph) for (double& p : o) p = v.r.u(); if (k.mono && e.inst == iSBass) { v.s.ph[0][0] = 0; v.subP = 0; } v.nb = e.nb; for (int q = 0; q < e.nb && q < 4; ++q) v.b[q] = e.b[q]; v.cent = v.r.n (k.drift);
 }
 void SynthMaschine::render (float* const* L, float* const* R, int n, double ppq, double bpm, bool play, const Settings& S, int64_t uhr, bool* da)
 {
-    const Tafel& T = tafel(); constexpr int BL = 16; for (int i = 0; i < 6; ++i) da[i] = false;
+    const Tafel& T = tafel(); constexpr int BL = 16; for (int i = 0; i < 7; ++i) da[i] = false;
     for (auto& v : V)
     {
         if (! v.an || v.on >= uhr + n) continue; const Klang& k = *v.k; const int bi = v.inst - iPad; da[bi] = true; const float* mk = S.syn[v.inst]; const float farbe = (mk[0] - .5f) * 2, bew = mk[1] * 2, brt = mk[2] * 2, ein = std::pow (12.f, (mk[3] - .5f) * 2), ausk = std::pow (4.f, (mk[4] - .5f) * 2); const float A = k.a * ein, Dk = k.d * (ausk > 1 ? 1 : .5f + .5f * ausk), Rl = v.stirbt ? .012f : ba::mx (.006f, k.r * ausk);
@@ -57,7 +57,7 @@ void SynthMaschine::render (float* const* L, float* const* R, int n, double ppq,
         }
     }
     // ---------------- Effekte je Instrument: Bitreduktion, Chorus, Rotor, Pumpen im Takt
-    const double sp = bpm / 60. / sr; for (int i = 0; i < 6; ++i)
+    const double sp = bpm / 60. / sr; for (int i = 0; i < 7; ++i)
     {
         auto& b = bus[i]; if (da[i]) b.ch = 1; else if ((b.ch -= (float) n / (float) sr) <= 0) continue; da[i] = true; const auto& K = klaenge (iPad + i); const Klang& k = K[(size_t) ba::mn ((int) K.size() - 1, ba::mx (0, S.klang[iPad + i]))]; float* l = L[i]; float* r = R[i]; const int N = (int) b.d[0].size(); const float cho = clampf (k.cho * S.syn[iPad + i][2] * 2, 0, 1), pump = clampf (k.pump + S.syn[iPad + i][5], 0, .95f), rot = k.rotor; b.rate += .00002f * (float) n * ((rot > 0 ? .9f + 5.8f * S.syn[iOrg][1] : .5f) - b.rate); const int cr = k.crush > 0 ? 1 + (int) (k.crush * 12 * sr / 48000) : 0;
         for (int s = 0; s < n; ++s)

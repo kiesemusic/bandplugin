@@ -3,9 +3,9 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iChor, iKiese, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "choir", "kiese" }; return N[i]; }
-inline bool istSynth (int i) { return i >= iPad && i <= iOrg; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iPulse, iChor, iKiese, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "pulse", "choir", "kiese" }; return N[i]; }
+inline bool istSynth (int i) { return i >= iPad && i <= iPulse; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
 /** Aenderung aus dem Noten-Editor, gespeichert als Funktion im Akkord. k >= 0: Akkordton Nr. k, k < 0: Leiterstufe -k-1 ueber dem Grundton; ref: Lage (bei Drums das Teil) */

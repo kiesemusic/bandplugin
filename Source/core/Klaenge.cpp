@@ -20,7 +20,10 @@ static std::vector<Klang> pads()
         K ("Zeitlupe", "Komplex").osz (wSaiten, 3, 7, .6f, 0, wOoh).osz (wGlocke, 1, 0, .28f, 24).filter (1500, .35f, 1.5f, 4.f, 4.f, .6f).amp (1.6f, 2.f, .9f, 4.f).lfo (.045f, .9f, 1.f, .1f).fx (.8f, .5f, .3f),
         K ("Retro-Brass", "Groß").osz (wSaege, 2, 9, .9f).osz (wSaege, 2, 7, .7f, -12).filter (900, .12f, 2.1f, .10f, .8f, .45f).amp (.05f, .8f, .8f, .5f).lfo (.2f, .1f, 0, 0, 6).fx (.5f, .1f, 0, .1f),
         K ("Hauch", "Verträumt").osz (wSinus, 2, 5, .8f, 0, wWeich).osz (wOoh, 2, 8, .4f, 12).filter (2400, .05f).amp (.8f, 1.5f, .9f, 2.f).lfo (.11f, .4f, .6f).fx (.6f, .45f).mit ([] (K& k) { k.rausch = .12f; }),
-        K ("Neon-Fläche", "Synthwave").osz (wSaege, 3, 12, .8f).osz (wPuls, 2, 8, .6f, -12).filter (1800, .25f, 1.1f, .6f, 1.6f, .5f).amp (.18f, 1.f, .85f, .9f).lfo (.24f, .3f, .6f).fx (.9f, .2f) };
+        K ("Neon-Fläche", "Synthwave").osz (wSaege, 3, 12, .8f).osz (wPuls, 2, 8, .6f, -12).filter (1800, .25f, 1.1f, .6f, 1.6f, .5f).amp (.18f, 1.f, .85f, .9f).lfo (.24f, .3f, .6f).fx (.9f, .2f),
+        K ("Rostige Fläche", "Modern").osz (wSaege, 5, 19, .8f, 0, wDigital, .9f).osz (wPuls, 3, 12, .5f, -12).filter (1500, .28f, .9f, 1.1f, 3.f, .5f).amp (.35f, 1.f, .9f, 1.2f).lfo (.11f, .8f, .8f, .12f).fx (.6f, .35f, .15f, .55f).mit ([] (K& k) { k.crush = .05f; k.rausch = .03f; k.pump = .2f; }),
+        K ("Kaltes Licht", "Modern").osz (wDigital, 4, 11, .55f, 0, wOoh, .9f).osz (wSaege, 5, 17, .55f, 12, -1, 1).filter (3400, .16f, .7f, .6f, 2.f, .6f).amp (.22f, 1.f, .9f, 1.6f).lfo (.17f, .7f, 1.f).fx (.7f, .45f, .3f, .15f).mit ([] (K& k) { k.pump = .3f; }),
+        K ("Zerbrochene Stimmen", "Modern").osz (wAah, 5, 16, .9f, 0, wDigital, .9f).osz (wOoh, 3, 10, .5f, 12).filter (4200, .12f).amp (.06f, .8f, .85f, .9f).lfo (3.1f, .25f, .9f, .22f).fx (.5f, .4f, .35f, .3f).mit ([] (K& k) { k.crush = .09f; }) };
 }
 static std::vector<Klang> leads()
 {
@@ -40,7 +43,11 @@ static std::vector<Klang> leads()
         K ("Mondlicht", "Verträumt").osz (wGlocke, 2, 4, .7f, 0, wGlas).osz (wSinus, 1, 0, .6f).filter (4200, .05f, .4f, .002f, 1.2f, .4f).amp (.02f, 1.6f, .45f, 1.3f).lfo (.15f, .2f, .7f, .1f, 6).fx (.6f, .4f, .4f),
         K ("8-Bit", "Digital").osz (wPuls, 1, 0, 1).filter (9000, .02f).amp (.002f, .3f, .7f, .06f).lfo (.3f, 0, 0, 0, 10).fx (0, .05f, .15f).mit ([] (K& k) { k.pw = .25f; k.crush = .22f; k.drift = 0; }),
         K ("Digital-Kante", "Digital").osz (wDigital, 3, 9, .8f, 0, wPuls).filter (5200, .25f, .9f, .003f, .4f, .5f).fmod (1.6f, 3, .35f, .25f).amp (.004f, .5f, .8f, .2f).lfo (.5f, .3f, .7f).fx (.3f, .15f, .2f, .2f).mit ([] (K& k) { k.mono = true; k.gleit = .04f; }),
-        K ("Metal-Lead", "Analog").osz (wSaege, 3, 13, .9f).osz (wSaege, 2, 8, .7f, 7).filter (4200, .15f, .5f, .003f, .4f, .7f).amp (.004f, .5f, .9f, .16f).lfo (.3f, 0, 0, 0, 15).fx (.2f, .15f, .2f, .7f).mit ([] (K& k) { k.mono = true; k.gleit = .05f; }) };
+        K ("Metal-Lead", "Analog").osz (wSaege, 3, 13, .9f).osz (wSaege, 2, 8, .7f, 7).filter (4200, .15f, .5f, .003f, .4f, .7f).amp (.004f, .5f, .9f, .16f).lfo (.3f, 0, 0, 0, 15).fx (.2f, .15f, .2f, .7f).mit ([] (K& k) { k.mono = true; k.gleit = .05f; }),
+        K ("Neon-Sirene", "Modern").osz (wSaege, 5, 22, .9f, 0, -1, .6f).osz (wDigital, 2, 9, .5f, 12).filter (4600, .3f, .9f, .004f, .4f, .6f).amp (.004f, .5f, .9f, .16f).lfo (5.2f, .2f, .3f, 0, 18).fx (.2f, .2f, .25f, .6f).mit ([] (K& k) { k.mono = true; k.gleit = .08f; k.pitchE = 3; k.pitchD = .03f; }),
+        K ("Zerhackte Stimme", "Modern").osz (wAah, 3, 12, 1, 0, wOoh, .6f).osz (wPuls, 1, 0, .25f, 12).filter (3800, .2f, .9f, .002f, .18f, .5f).amp (.003f, .3f, .75f, .10f).lfo (.6f, .3f, 1.f).fx (.35f, .25f, .3f, .35f).mit ([] (K& k) { k.crush = .07f; k.gleit = .03f; }),
+        K ("Party-Säge", "Modern").osz (wSaege, 7, 26, 1, 0, -1, .8f).osz (wPuls, 3, 14, .6f, 12, -1, .8f).filter (7000, .1f, .7f, .001f, .25f, .6f).amp (.002f, .35f, .8f, .13f).fx (.15f, .15f, .12f, .55f).mit ([] (K& k) { k.pump = .35f; k.pitchE = 5; k.pitchD = .018f; }),
+        K ("Digitaler Schrei", "Modern").osz (wDigital, 3, 14, .9f, 0, wSaege, .6f).osz (wSaege, 3, 18, .6f, 0).filter (2100, .55f, 1.9f, .003f, .3f, .5f).amp (.003f, .5f, .9f, .14f).lfo (.7f, .5f, .8f, 0, 12).fx (.15f, .2f, .25f, .9f).mit ([] (K& k) { k.mono = true; k.gleit = .05f; k.crush = .05f; }) };
 }
 static std::vector<Klang> plucks()
 {
@@ -56,7 +63,10 @@ static std::vector<Klang> plucks()
         K ("Harfennebel", "Verträumt").osz (wWeich, 2, 5, .9f, 0, wGlas).osz (wDreieck, 1, 0, .3f, 12).filter (3600, .05f, 1.f, .001f, .5f, .15f).amp (.002f, 1.4f, 0, 1.4f).lfo (.2f, .1f, .8f).fx (.6f, .45f, .45f),
         K ("Spieluhr", "Verträumt").osz (wGlocke, 1, 0, .9f, 12).filter (9000, .02f).fmod (.8f, 7.1f, .12f).amp (.001f, 1.3f, 0, 1.1f).fx (.3f, .45f, .4f).mit ([] (K& k) { k.klick = .05f; k.drift = 2.5f; }),
         K ("Lo-Fi-Zupfer", "Lo-Fi").osz (wDreieck, 2, 11, .9f, 0, wWeich).filter (1800, .1f, 1.f, .001f, .2f, .2f).amp (.002f, .6f, .1f, .35f).lfo (.7f, 0, .3f).fx (.4f, .2f, .25f).mit ([] (K& k) { k.lp = 10; k.rausch = .04f; k.crush = .14f; }),
-        K ("Synthwave-Zupfer", "Retro").osz (wSaege, 2, 8, .8f).osz (wPuls, 1, 0, .5f, -12).filter (900, .3f, 2.4f, .001f, .2f, .12f).amp (.001f, .4f, .2f, .25f).fx (.5f, .2f, .35f) };
+        K ("Synthwave-Zupfer", "Retro").osz (wSaege, 2, 8, .8f).osz (wPuls, 1, 0, .5f, -12).filter (900, .3f, 2.4f, .001f, .2f, .12f).amp (.001f, .4f, .2f, .25f).fx (.5f, .2f, .35f),
+        K ("Eisglas", "Modern").osz (wDigital, 2, 5, .8f, 0, wGlas).osz (wSaege, 3, 9, .3f, 12).filter (2600, .25f, 1.7f, .001f, .16f, .15f).fmod (1.4f, 3, .06f).amp (.001f, .5f, .12f, .45f).fx (.35f, .35f, .45f, .2f),
+        K ("Rostzupfer", "Modern").osz (wSaege, 3, 14, .9f, 0, -1, .7f).osz (wPuls, 2, 9, .6f, -12).filter (800, .35f, 2.6f, .001f, .13f, .08f).amp (.001f, .3f, .2f, .16f).fx (.2f, .15f, .3f, .75f).mit ([] (K& k) { k.crush = .05f; }),
+        K ("Zerbrochene Spieluhr", "Modern").osz (wGlocke, 2, 7, .9f, 12, wDigital).filter (7000, .05f).fmod (1.6f, 5.3f, .10f).amp (.001f, 1.1f, 0, .9f).fx (.3f, .4f, .45f, .25f).mit ([] (K& k) { k.crush = .12f; k.lp = 14; k.drift = 7; }) };
 }
 static std::vector<Klang> arps()
 {
@@ -88,7 +98,29 @@ static std::vector<Klang> baesse()
         K ("House-Orgelbass", "Club").osz (wOrgel, 1, 0, .9f).filter (900, .1f, 1.2f, .001f, .10f, .3f).amp (.002f, .25f, .5f, .07f).fx (0).mit ([] (K& k) { k.sub = .4f; }),
         K ("Verzerrt", "Hart").osz (wSaege, 2, 9, .9f, 0, -1, .2f).osz (wPuls, 1, 0, .6f, 12).filter (1500, .2f, .9f, .001f, .2f, .5f).amp (.002f, .4f, .9f, .07f).fx (.05f, 0, 0, 1).mit ([] (K& k) { k.mono = true; k.sub = .8f; }),
         K ("Weicher Dreieck", "Tief").osz (wDreieck, 1, 0, 1).filter (1200, .05f, .6f, .002f, .2f, .4f).amp (.006f, .5f, .85f, .12f).fx (0).mit ([] (K& k) { k.mono = true; k.gleit = .03f; k.sub = .3f; }),
-        K ("Growl", "Hart").osz (wAah, 3, 12, .9f, 0, wDigital, .4f).filter (1300, .4f, .7f, .01f, .3f, .7f).fmod (1.8f, 1, .3f, .7f).amp (.004f, .5f, .95f, .08f).lfo (3.f, 1.f, 1.f).fx (.15f, 0, 0, .7f).mit ([] (K& k) { k.mono = true; k.sub = .8f; }) };
+        K ("Growl", "Hart").osz (wAah, 3, 12, .9f, 0, wDigital, .4f).filter (1300, .4f, .7f, .01f, .3f, .7f).fmod (1.8f, 1, .3f, .7f).amp (.004f, .5f, .95f, .08f).lfo (3.f, 1.f, 1.f).fx (.15f, 0, 0, .7f).mit ([] (K& k) { k.mono = true; k.sub = .8f; }),
+        K ("Drop-Bass", "Modern").osz (wSaege, 3, 18, .9f, 0, wDigital, .3f).osz (wPuls, 2, 11, .7f, 0).filter (900, .3f, 1.5f, .001f, .22f, .5f).amp (.001f, .5f, .92f, .07f).lfo (.3f, .4f, .7f).fx (.05f, 0, 0, .9f).mit ([] (K& k) { k.mono = true; k.sub = 1.f; k.pitchE = 7; k.pitchD = .015f; }),
+        K ("Zerr-Reese", "Modern").osz (wSaege, 5, 32, .9f, 0, -1, .5f).osz (wSaege, 2, 20, .5f, 12).filter (1100, .22f, .5f, .01f, .6f, .8f).amp (.004f, .5f, .95f, .10f).lfo (.35f, .9f).fx (.2f, 0, 0, .8f).mit ([] (K& k) { k.mono = true; k.gleit = .04f; k.sub = .9f; }),
+        K ("Glitch-808", "Modern").osz (wSinus, 1, 0, 1, 0, wDigital).filter (3000, .05f, .8f, .001f, .15f, .3f).amp (.001f, 1.6f, .4f, .16f).lfo (.2f, 0, .35f).fx (0, 0, 0, .8f).mit ([] (K& k) { k.mono = true; k.gleit = .07f; k.pitchE = 17; k.pitchD = .018f; k.klick = .12f; k.crush = .04f; }) };
+}
+// Pulses: rhythmische Synths fuer modernen Metalcore und Verwandtes. Kurz, dicht, mit Biss, gern leicht zerstoert
+static std::vector<Klang> pulses()
+{
+    return {
+        K ("Neon-Puls", "Modern").osz (wSaege, 5, 15, .9f, 0, -1, .8f).osz (wPuls, 2, 8, .6f, -12).filter (950, .3f, 2.3f, .001f, .11f, .16f).amp (.001f, .22f, .45f, .07f).lfo (.05f, .9f).fx (.2f, .12f, .22f, .45f).mit ([] (K& k) { k.pump = .2f; }),
+        K ("Rostpuls", "Hart").osz (wSaege, 3, 17, .9f, 0, wDigital, .7f).osz (wSaege, 2, 12, .7f, -12).filter (1300, .35f, 1.8f, .001f, .12f, .3f).amp (.001f, .25f, .65f, .05f).lfo (.09f, .8f, .8f).fx (.1f, .08f, .12f, 1.f).mit ([] (K& k) { k.crush = .07f; }),
+        K ("Stahlgitter", "Hart").osz (wPuls, 3, 13, .9f, 0, -1, .8f).osz (wSaege, 2, 9, .6f, 7).filter (1700, .3f, 1.6f, .001f, .09f, .25f).amp (.001f, .18f, .55f, .04f).lfo (.07f, .7f, .8f).fx (.1f, .1f, .16f, .85f),
+        K ("Glasfaser", "Kalt").osz (wDigital, 2, 7, .9f, 0, wGlas, .8f).osz (wSaege, 3, 11, .35f, 12).filter (2300, .22f, 1.6f, .001f, .10f, .2f).fmod (1.8f, 3, .05f, .05f).amp (.001f, .2f, .3f, .12f).lfo (.06f, .8f, .9f).fx (.35f, .25f, .4f, .15f),
+        K ("Digitalregen", "Kalt").osz (wGlocke, 2, 6, .7f, 0, wDigital, .9f).osz (wPuls, 2, 7, .4f, 0).filter (3400, .2f, 1.1f, .001f, .09f, .25f).amp (.001f, .16f, .25f, .14f).lfo (.05f, .9f, 1.f).fx (.4f, .3f, .45f, .1f).mit ([] (K& k) { k.crush = .06f; }),
+        K ("Vocoder-Puls", "Modern").osz (wAah, 4, 13, 1, 0, wOoh, .8f).osz (wSaege, 3, 12, .45f, -12).filter (2600, .25f, 1.2f, .001f, .12f, .4f).amp (.002f, .2f, .6f, .06f).lfo (.12f, .4f, 1.f).fx (.25f, .15f, .25f, .5f),
+        K ("Arena-Säge", "Groß").osz (wSaege, 7, 24, 1, 0, -1, .95f).osz (wSaege, 5, 18, .5f, 12, -1, 1).filter (3600, .12f, 1.3f, .001f, .15f, .4f).amp (.001f, .25f, .7f, .08f).lfo (.05f, .6f).fx (.2f, .18f, .15f, .4f).mit ([] (K& k) { k.pump = .4f; }),
+        K ("Herzmaschine", "Dunkel").osz (wHohl, 2, 8, .9f, -12, wSaege, .4f).osz (wSinus, 1, 0, .8f, -12).filter (420, .4f, 2.f, .001f, .13f, .15f).amp (.001f, .25f, .4f, .07f).lfo (.04f, 1.f, .6f).fx (.15f, .15f, .2f, .35f).mit ([] (K& k) { k.klick = .08f; }),
+        K ("Schwarzer Motor", "Dunkel").osz (wSaege, 3, 14, .9f, -12, -1, .5f).osz (wPuls, 2, 10, .7f, -12).filter (520, .45f, 2.2f, .001f, .10f, .15f).amp (.001f, .2f, .55f, .05f).lfo (.045f, 1.2f).fx (.1f, .08f, .15f, .7f).mit ([] (K& k) { k.sub = .3f; }),
+        K ("Säure-Puls", "Hart").osz (wSaege, 1, 0, 1).osz (wPuls, 1, 0, .5f, -12).filter (420, .84f, 3.1f, .001f, .11f, .08f, .3f).amp (.001f, .2f, .6f, .04f).lfo (.05f, 1.1f).fx (.05f, .08f, .2f, .75f).mit ([] (K& k) { k.gleit = .025f; }),
+        K ("Glitch", "Kalt").osz (wPuls, 2, 9, .9f, 0, -1, .9f).osz (wDigital, 1, 0, .6f, 12).filter (5200, .1f, .8f, .001f, .06f, .3f).amp (.001f, .10f, .4f, .03f).lfo (6.f, .3f, .9f).fx (.05f, .12f, .35f, .4f).mit ([] (K& k) { k.pw = .2f; k.crush = .26f; }),
+        K ("Synthwave-Motor", "Retro").osz (wSaege, 2, 8, .9f, 0, -1, .5f).osz (wPuls, 2, 6, .6f, -12).filter (780, .3f, 2.1f, .001f, .15f, .18f).amp (.001f, .25f, .45f, .09f).lfo (.05f, .9f).fx (.45f, .15f, .3f, .2f),
+        K ("Gebrochenes Herz", "Kalt").osz (wWeich, 3, 9, .9f, 0, wOoh, .8f).osz (wGlas, 2, 5, .5f, 12).filter (1900, .15f, 1.5f, .001f, .16f, .25f).amp (.002f, .3f, .35f, .2f).lfo (.08f, .5f, .9f).fx (.6f, .4f, .45f).mit ([] (K& k) { k.pump = .3f; k.lp = 6; }),
+        K ("Rave-Hammer", "Hart").osz (wSaege, 7, 30, 1, 0, -1, .8f).osz (wPuls, 3, 20, .8f, -12, -1, .7f).filter (2900, .2f, 1.5f, .001f, .10f, .35f).amp (.001f, .16f, .6f, .05f).fx (.15f, .12f, .1f, .8f).mit ([] (K& k) { k.pump = .45f; k.pitchE = 4; k.pitchD = .016f; }) };
 }
 static std::vector<Klang> orgeln()
 {
@@ -98,7 +130,7 @@ static std::vector<Klang> orgeln()
 }
 const std::vector<Klang>& klaenge (int inst)
 {
-    static const std::vector<std::vector<Klang>> A = [] { std::vector<std::vector<Klang>> a { pads(), leads(), plucks(), arps(), baesse(), orgeln() }; for (size_t i = 0; i < a.size(); ++i) for (size_t j = 0; j < a[i].size(); ++j) a[i][j].gain *= kKlangKorr[i][j]; return a; }();
-    return A[(size_t) ba::mn (5, ba::mx (0, inst - iPad))];
+    static const std::vector<std::vector<Klang>> A = [] { std::vector<std::vector<Klang>> a { pads(), leads(), plucks(), arps(), baesse(), orgeln(), pulses() }; for (size_t i = 0; i < a.size(); ++i) for (size_t j = 0; j < a[i].size(); ++j) a[i][j].gain *= kKlangKorr[i][j]; return a; }();
+    return A[(size_t) ba::mn (6, ba::mx (0, inst - iPad))];
 }
 } // namespace ba
