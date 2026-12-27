@@ -1,6 +1,6 @@
 # Samples und Bausteine
 
-Alle Samples in den Paketen `BandArchitect.bapack` und `BandArchitect_2.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
+Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `BandArchitect_3.bapack` und `BandArchitect_5.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
 
 | Instrument | Quelle | Lizenz |
 |---|---|---|
@@ -21,7 +21,20 @@ Alle Samples in den Paketen `BandArchitect.bapack` und `BandArchitect_2.bapack` 
 | Drums Rock und Metal, Ersatzset | MuldjordKit (DrumGizmo-Team, Lars Muldjord) | CC BY 4.0 |
 | Kick- und Snare-Auswahl | Naked Drums (Wilkinson Audio) und Frankensnare (Karoryfer Samples), neu gemischt, geschichtet und mit berechneten Räumen versehen | CC BY 4.0 / CC0 1.0 |
 | Chor | epic-choir (thepok), abgeleitet von VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, https://doi.org/10.5281/zenodo.1442513), gekürzt und bearbeitet | CC BY 4.0 |
+| Trompete, Posaune, Horn, Tuba, Flöte, Oboe, Klarinette, Fagott | Versilian Studios, VSCO 2 CE | CC0 1.0 |
+| Tenorsaxofon, Glockenspiel, Xylophon, Marimba, Vibraphon, Röhrenglocken, Cembalo, Kirchenorgel, Mundharmonika, Percussion, Bausteine des Kinderklaviers | Versilian Studios, VCSL | CC0 1.0 |
+| Baritonsaxofon | Karoryfer Samples, Bear Sax | CC0 1.0 |
+| Rhodes | jRhodes3c, Jeff Learman, https://github.com/sfzinstruments/jlearman.jRhodes3c | CC BY 4.0 |
+| Wurlitzer | E-Pianos (Wurlitzer EP200), Greg Sullivan, https://github.com/sfzinstruments/GregSullivan.E-Pianos | CC BY 3.0 |
+| Celesta | stamperadam (Freesound, Pack 6166) | CC0 1.0 |
+| Spieluhr | UbikPhonik (Freesound, Pack 11206) | CC BY 4.0 |
+| Nylongitarre | Meta Open Sound, Meta Nylon Guitar | CC0 1.0 |
+| Pedal Steel | berechnet aus Karoryfer Samples, Black And Green Guitars | CC0 1.0 |
+| Banjo | Ganjo, aufgenommen von itsclipping | CC0 1.0 |
+| Ukulele | FreePats, aufgenommen von Mateusz Dąbrowski | CC0 1.0 |
+| Akkordeon | FreePats, Button accordion HN, aufgenommen von Jeff Stauffer | CC0 1.0 |
+| Rassel, Spielzeug-Tamburin, Spielzeug-Shaker | Signature Sounds, Childrens Toys | CC0 1.0 |
 | Drums elektronisch | eigens synthetisiert | - |
-| Pads, Leads, Plucks, Arpeggios, Synth-Bass, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
+| Pads, Leads, Plucks, Arpeggios, Synth-Bass, Pulses, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
 
 Schrift: Manrope (SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
