@@ -3,8 +3,10 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iPulse, iChor, iKiese, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "pulse", "choir", "kiese" }; return N[i]; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iPulse, iChor, iKiese, iBrass, iOBrass, iMallet, iEP, iNylon, iUke, iBanjo, iSteel, iHarm, iAkk, iWood, iPerc, iCemb, iKirche, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "pulse", "choir", "kiese", "brass", "orchbrass", "mallets", "epiano", "nylon", "ukulele", "banjo", "steel", "harmonica", "accordion", "woodwinds", "percussion", "harpsichord", "churchorgan" }; return N[i]; }
+inline bool istNatur (int i) { return i >= iBrass && i < iCount; }
+inline bool istSchlag (int i) { return i == iDrums || i == iPerc; }
 inline bool istSynth (int i) { return i >= iPad && i <= iPulse; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
@@ -27,9 +29,9 @@ struct Settings
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
     float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
     float sPeg[5], sPan[5] {}; // Streichergruppe: Celli, Bratschen, Geigen 2, Geigen 1, Baesse
-    float syn[iCount][6]; // Synth: Farbe, Bewegung, Breite, Einschwingen, Ausklang, Pumpen; .5 = wie im Klang vorgesehen
+    int pTon = 0, pWurf = 1; /* Pulses: 0 gleicher Ton 1 Akkordtoene 2 auch Halbtoene; Wurf fuer Betonungen */ float syn[iCount][6]; // Synth: Farbe, Bewegung, Breite, Einschwingen, Ausklang, Pumpen; .5 = wie im Klang vorgesehen
     float sumTief = 0, sumMitte = 0, sumAir = 0, sumGlue = .35f, sumDruck = 0;
-    Settings() { for (int i = 0; i < iCount; ++i) { hallL[i] = .5f; hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; hall[iChor] = .6f; }
+    Settings() { for (int i = 0; i < iCount; ++i) { hallL[i] = .5f; hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; hall[iChor] = .6f; hall[iPerc] = .18f; hall[iNylon] = hall[iUke] = hall[iBanjo] = .22f; hall[iOBrass] = .5f; hall[iKirche] = .6f; }
 };
 enum Kind : uint8_t { kPluck, kBow, kChoke };
 struct Bend { float t, d, w; }; // s nach Beginn, Halbtoene, Dauer
@@ -58,7 +60,7 @@ public:
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
     const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
-    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
+    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); void natur (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }
