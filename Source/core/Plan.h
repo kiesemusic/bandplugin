@@ -1,5 +1,6 @@
 // Der Plan: aus Akkorden, Songteilen und Einstellungen werden Noten-Ereignisse. Rein musikalisch, kein Audio.
 #pragma once
+#include <functional>
 #include "Harmony.h"
 #include <memory>
 namespace ba {
@@ -13,7 +14,9 @@ inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (
 /** Aenderung aus dem Noten-Editor, gespeichert als Funktion im Akkord. k >= 0: Akkordton Nr. k, k < 0: Leiterstufe -k-1 ueber dem Grundton; ref: Lage (bei Drums das Teil) */
 /** k ab 100: Halbtoene ueber dem Grundton, fuer Toene ausserhalb der Tonleiter. kLeer: das ganze Muster ist ersetzt, es klingen nur die eigenen Noten */
 constexpr int kLeer = -99;
-struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60; };
+/** Aufnahme ueber das Lernpattern C G Am F Ab Bb C C: kNote steht fuer eine gespielte Note (ref Tonhoehe, b = Durchgang * 8 + Takt), kRad fuer das Modulationsrad (v), kBeuge fuer Pitchbend (ref - 60 Halbtoene, v Feinwert) */
+constexpr int kNote = 200, kRad = 201, kBeuge = 202, kLernTakte = 8;
+struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60, art = -1; }; // art: Spielart, -1 waehlt die Engine
 struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
 struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = -1; float uA = .35f, uT = .7f, virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt (absolut), leer = Staerke des Blocks; uA/uT: wie aufwendig die Wege in den naechsten Akkord und in den naechsten Teil sind, ueb >= 0 legt sie fest
 enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
@@ -54,6 +57,10 @@ const std::vector<PatInfo>& patterns();
 inline std::string patName (int inst, int nr) { int k = 0; for (auto& p : patterns()) if (p.inst == inst && k++ == nr) return p.name; return {}; }
 inline int patCount (int inst) { int k = 0; for (auto& p : patterns()) k += p.inst == inst; return k; }
 
+/** eine einzelne Note von Hand oder vom Keyboard: alle Stimmen, die dafuer klingen. art wie spielarten() */
+std::vector<Ev> stimmen (int inst, int note, float vel, double len, int art, const Settings& S, double sek);
+/** waehlbare Spielarten je Instrument: Nummer und Name */
+const std::vector<std::pair<int, const char*>>& spielarten (int inst);
 class Planner
 {
 public:
@@ -62,6 +69,7 @@ public:
     /** alle Schichten zusammen: Bass und Drums hoeren auf die Gitarre, egal in welcher Spur sie liegt */
     std::vector<std::shared_ptr<Plan>> alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf);
     /** Ton einer Bearbeitung im Akkord eines halben Taktes, und umgekehrt */
+    void lerne (const Slot&, const Clip&, int a, int z, const std::function<double (int)>& von, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz);
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
     const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; std::vector<std::pair<int, float>> VL; bool ohneVL = false; /* Vorlaeufer: Takt vor dem Einstieg und Schlaege */ std::vector<std::pair<int, float>> vorlauf (const Slot&, const std::vector<Slot>& alle) const; void siebe (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1, double dichteAb); /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }

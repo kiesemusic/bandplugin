@@ -1,6 +1,8 @@
 // Neue Spielweisen aus den Tabellen in Muster.cpp: Gitarren, Piano, Bass, Drums, Orgel und Synthies
 #include "Muster.h"
 #include <set>
+#include <map>
+#include "Natur.h"
 namespace ba {
 void bogen (Dyn&, const std::vector<std::array<double, 3>>&, uint64_t, float, const std::function<float (double)>&, float, double);
 static int len (const char* q) { return (int) std::strlen (q); }
@@ -236,25 +238,33 @@ void Planner::bearbeite (const Slot& sl, std::vector<Ev>& E)
 {
     const int I = sl.inst; for (auto& c : sl.clips)
     {
-        if (c.ed.empty()) continue; const int a = (int) c.a, z = ba::mn (bars, (int) std::ceil (c.b)); bool leer = false; for (auto& d : c.ed) leer |= d.k == kLeer;
+        if (c.ed.empty()) continue; const int a = (int) c.a, z = ba::mn (bars, (int) std::ceil (c.b)); bool leer = false, lern = false; for (auto& d : c.ed) { lern |= d.k >= kNote; leer |= d.k == kLeer || d.k >= kNote; }
         // ersetztes Pattern: vom Muster bleibt nur, was gerade in den naechsten Teil fuehrt
         auto von = [&] (int b) { if (! leer) return 9.; const float ub = (size_t) b < UB.size() ? UB[(size_t) b] : -1.f; const int u = (size_t) b < UE.size() ? UE[(size_t) b] : 0; bool teil = b + 1 == z || ub > 0; for (auto& p : PT) teil |= std::fabs (p.b - (b + 1)) < .01; if (! teil || u <= 0 || ub == 0) return 9.; if (istSchlag (I)) return ub > 0 ? 4. - (double) ub : u == 1 ? 3. : 2.; if (istStreicher (I)) return u == 1 ? 3. : u == 2 ? 2. : ub > 0 ? 0. : 2.; return u >= 2 && I != iPad && I != iChor && I != iKiese ? 3. : 9.; }; std::vector<Ev> alt; for (auto& e : E) if (e.t >= a * 4. - 1e-6 && e.t < z * 4. - 1e-6) alt.push_back (e);
         E.erase (std::remove_if (E.begin(), E.end(), [&] (const Ev& e) { if (e.t < a * 4. - 1e-6 || e.t >= z * 4. - 1e-6) return false; const int b = (int) (e.t / 4 + 1e-6); const double p = e.t - b * 4.; if (leer) return p < von (b) - 1e-6; for (auto& d : c.ed) { if (d.neu || d.b != (b - a) % 4 || std::fabs (d.p - p) > .045) continue; if (istSchlag (I)) { if (d.ref == e.note) return true; continue; } const int n = editTon (d, ch (b, p), L (b, p)); if (n % 12 == e.note % 12 && std::abs (n - e.note) <= 7) return true; } return false; }), E.end());
+        std::map<int, double> bindet; // gebundene Toene: jede Stimme haengt am Ton davor
+        auto setz = [&] (double t, double len, int n, float vel, int art, const std::vector<Bend>& B)
+        {
+            while (n < 21) n += 12; while (n > 103) n -= 12; len = ba::mx (.1, len); if (art < 0)
+            {
+                const Ev* vb = nullptr; double bd = 1e9; for (auto& e : alt) { const double q = std::fabs (e.t - t) + .02 * std::abs (e.note - n); if (q < bd) { bd = q; vb = &e; } } Ev v; if (vb) v = *vb;
+                if (I == iGtr) art = ! vb ? 3 : v.art == 1 && len > ba::mx (.35, v.d * 1.6) ? 0 : v.art == 1 && n > 48 ? 2 : (v.art == 0 && len < .3) ? 2 : v.art; else if (istStreicher (I)) art = len >= .7 ? 0 : vb && v.kind == kPluck && v.art == 3 ? 4 : 3; else if (I == iChor) art = vb ? v.art : 0; else if (I == iKiese) art = vb && (v.kind == kBow) == (len >= .7) ? v.art : len >= .7 ? 2 : 1; else if (istNatur (I)) art = len * sek < .3 ? 1 : 0; else art = 0;
+                if (! istStreicher (I) && I != iGtr && I != iAco && I != iBass && I != iPiano && I != iChor && I != iKiese && vb) { Ev& e = add (I, t, len, n, vel); e.art = istNatur (I) ? (uint8_t) art : v.art; e.rel = v.rel; e.line = v.line; e.pan = v.pan; e.str = v.str; e.nb = (uint8_t) ba::mn (4, (int) B.size()); for (int q = 0; q < e.nb; ++q) e.b[q] = B[(size_t) q]; return; }
+            }
+            int nr = 0; if (((istStreicher (I) && art == 1) || (istSatz (I) && art == 3))) for (auto& e : E) if (std::fabs (e.t - t) < .06 && e.line >= 30 && e.line < 38) ++nr;
+            for (auto& w : stimmen (I, n, vel, len, art, *S, sek))
+            {
+                Ev& e = add (I, t, w.d, n, vel); e.art = w.art; e.kind = w.kind; e.line = w.line; e.str = w.str; e.pan = w.pan; e.rel = w.rel; e.leg = w.leg; e.gest = w.gest; e.nb = (uint8_t) ba::mn (4, (int) B.size()); for (int q = 0; q < e.nb; ++q) e.b[q] = B[(size_t) q];
+                if (w.leg) { e.line = (uint8_t) (30 + ba::mn (7, nr)); auto f = bindet.find (e.line); const double vor = f == bindet.end() ? -9 : f->second; bindet[e.line] = t; const int ln = e.line; const double tt = t; if (t - vor > 8) e.leg = 0; else for (auto& o : E) if (o.line == ln && std::fabs (o.t - vor) < 1e-6 && o.t + o.d > tt - .6) o.d = tt - o.t; }
+                if (e.kind == kBow) { auto& D = P->dyn[I * 100 + e.line].p; D.push_back ({ t, .18f + .7f * vel }); D.push_back ({ t + len * .5, .24f + .74f * vel }); D.push_back ({ t + len, .16f + .7f * vel }); std::stable_sort (D.begin(), D.end(), [] (auto& x, auto& y) { return x.first < y.first; }); }
+            }
+        };
         for (int b = a; b < z; ++b) for (auto& d : c.ed)
         {
-            if (! d.neu || d.k == kLeer || d.b != (b - a) % 4) continue; const double p = d.p; if (leer && p >= von (b) - 1e-6) continue; if (ch (b, p).leer) continue; const double t = b * 4. + p; if (t >= c.b * 4 - 1e-6) continue; if (I == iPerc) { Ev& e = add (I, t, .5, ba::mn (22, ba::mx (0, d.ref)), d.v); e.line = e.str = (uint8_t) e.note; continue; } if (I == iDrums) { Ev& e = add (I, t, .5, ba::mn (17, ba::mx (0, d.ref)), d.v); e.str = (uint8_t) (d.ref >= 3 && d.ref <= 6 ? 1 : 0); continue; }
-            int n = editTon (d, ch (b, p), L (b, p)); while (n < 21) n += 12; while (n > 103) n -= 12; const Ev* vb = nullptr; double bd = 1e9; for (auto& e : alt) { const double q = std::fabs (e.t - t) + .02 * std::abs (e.note - n); if (q < bd) { bd = q; vb = &e; } } Ev v; if (vb) v = *vb; const double len = ba::mx (.1, (double) d.d);
-            auto neu = [&] (int line, float pan) -> Ev& { Ev& e = add (I, t, len, n, d.v); e.art = v.art; e.rel = v.rel; e.line = (uint8_t) line; e.pan = pan; return e; };
-            if (I == iGtr) { const int art = ! vb ? 3 : v.art == 1 && len > ba::mx (.35, v.d * 1.6) ? 0 : v.art == 1 && n > 48 ? 2 : (v.art == 0 && len < .3) ? 2 : v.art; if (art <= 4) for (int g = 0; g < (S->gtrDbl ? 2 : 1); ++g) { Ev& e = neu (g, S->gtrDbl ? (g ? .92f : -.92f) : 0); e.art = (uint8_t) art; e.str = (uint8_t) (4 - g % 1); if (art == 1) e.d = ba::mn (e.d, .25); } else { Ev& e = neu (art == 5 ? 0 : 4, art == 5 ? -.25f : 0); e.art = (uint8_t) art; e.str = 5; } }
-            else if (I == iAco) { int s = 5; while (s > 0 && kOpen[s] > n) --s; for (int g = 0; g < (S->dbl ? 2 : 1); ++g) { Ev& e = neu (g, S->dbl ? (g ? .88f : -.88f) : 0); e.str = (uint8_t) s; e.art = 0; e.rel = .06f; } }
-            else if (istStreicher (I) || I == iChor || I == iKiese)
-            {
-                const bool lang = len >= .7; const int st = I == iKiese ? (n >= 62 ? 0 : n >= 57 ? 1 : n >= 50 ? 2 : 3) : I == iChor ? (n >= 67 ? 0 : n >= 60 ? 1 : n >= 52 ? 2 : 3) : (n >= 74 ? 3 : n >= 67 ? 2 : n >= 55 ? 1 : 0); if (lang) { const int ln = I == iEns ? 14 : I == iChor || I == iKiese ? 6 : 2; Ev& e = neu (ln, 0); e.kind = kBow; e.str = (uint8_t) st; e.leg = 0; e.nb = 0; e.rel = .3f; e.art = I == iKiese ? (uint8_t) (vb && v.kind == kBow ? v.art : 2) : I == iChor && vb ? v.art : 0; auto& D = P->dyn[I * 100 + ln].p; D.push_back ({ t, .18f + .7f * d.v }); D.push_back ({ t + len * .5, .24f + .74f * d.v }); D.push_back ({ t + len, .16f + .7f * d.v }); std::stable_sort (D.begin(), D.end(), [] (auto& x, auto& y) { return x.first < y.first; }); }
-                else { Ev& e = neu (20 + st, 0); e.kind = kPluck; e.str = (uint8_t) st; e.art = I == iKiese ? (uint8_t) (vb && v.kind == kPluck ? v.art : 1) : I == iChor ? (vb ? v.art : 0) : (uint8_t) (vb && v.kind == kPluck && v.art == 3 ? 3 : 2); }
-            }
-            else if (istNatur (I)) { Ev& e = neu (vb ? v.line : 22, 0); e.str = v.str; e.art = (uint8_t) (len * sek < .3 ? 1 : 0); e.rel = vb ? v.rel : .1f; }
-            else { Ev& e = neu (v.line, v.pan); if (I == iBass) { e.art = 0; e.rel = .05f; } if (I == iPiano) e.rel = .13f; }
+            if (lern || ! d.neu || d.k == kLeer || d.b != (b - a) % 4) continue; const double p = d.p; if (leer && p >= von (b) - 1e-6) continue; if (ch (b, p).leer) continue; const double t = b * 4. + p; if (t >= c.b * 4 - 1e-6) continue; if (I == iPerc) { Ev& e = add (I, t, .5, ba::mn (22, ba::mx (0, d.ref)), d.v); e.line = e.str = (uint8_t) e.note; continue; } if (I == iDrums) { Ev& e = add (I, t, .5, ba::mn (17, ba::mx (0, d.ref)), d.v); e.str = (uint8_t) (d.ref >= 3 && d.ref <= 6 ? 1 : 0); continue; }
+            setz (t, d.d, editTon (d, ch (b, p), L (b, p)), d.v, d.art, {});
         }
+        if (lern) lerne (sl, c, a, z, von, setz);
         // die anderen hoeren auf das neue Riff: Bass und Drums folgen ihm wie dem alten
         if (leer && I == iGtr)
         {
