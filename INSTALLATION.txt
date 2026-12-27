@@ -44,7 +44,7 @@ AKKORDE (Tab "Song")
 
 KIESE
 Klick: er winkt, dann oeffnet sich sein Instrument. Ziehen dreht den Stuhl. Schnell weiterklicken (5, 10, 15 mal) aergert ihn.
-Im Studio Woerter tippen: KIESE, MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD, COMEHERE und danach GOAWAY. Dafuer muss das Plugin-Fenster angeklickt sein.
+Im Studio Woerter tippen: MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD, COMEHERE und danach GOAWAY. Dafuer muss das Plugin-Fenster angeklickt sein.
 
 TASTEN
 Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A
