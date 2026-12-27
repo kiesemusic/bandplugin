@@ -1,0 +1,27 @@
+# Kleine Probe ohne Sample-Pakete: laesst sich MIDI mit der Maus aus dem Fenster und wieder hinein ziehen? Startet, wenn sich ZUGPROBE aendert
+name: Zieh-Probe
+on:
+  push:
+    branches: [main]
+    paths: ['ZUGPROBE']
+permissions:
+  contents: read
+jobs:
+  zug:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          mkdir -p pakete/Microsoft.Web.WebView2.1.0.1901.177
+          curl -fL --retry 3 -o wv.nupkg https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.1901.177
+          (cd pakete/Microsoft.Web.WebView2.1.0.1901.177 && cmake -E tar xf ../../wv.nupkg)
+      - shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing; function Bild($n) {}
+          . "$PWD\tools\zug.ps1"; $wv = "$PWD\pakete" -replace '\\','/'
+          cmake -B b -DBA_EXTRA=Standalone "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$wv" | Select-Object -Last 3
+          cmake --build b --config Release --target BandArchitect_Standalone --parallel 4 *> bau.txt; if ($LASTEXITCODE -ne 0) { Select-String -Path bau.txt -Pattern 'error|fatal' | Select-Object -First 15 | ForEach-Object { $_.Line }; exit 1 }
+          $env:BA_PROTOKOLL = "$PWD\prot.txt"; $p = Start-Process (Resolve-Path "b/BandArchitect_artefacts/Release/Standalone/Band Architect.exe").Path -PassThru; Start-Sleep 25
+          Zugprobe "$PWD\prot.txt" p; $p.Kill(); Get-Content prot.txt | Select-Object -Last 40

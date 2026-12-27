@@ -4,21 +4,7 @@ $paket = "$PWD\paket\BandArchitect.bapack"; $wv = "$PWD\pakete" -replace '\\','/
 $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"; mkdir bild,out -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 function Bild($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD/bild/$n.png"); $c=@{}; for($x=8;$x -lt $b.Width;$x+=16){for($y=8;$y -lt $b.Height;$y+=16){$c[$m.GetPixel($x,$y).ToArgb()]=1}}; "   Bild ${n}: Farben $($c.Count)" | Out-Host; for($y=20;$y -lt $b.Height;$y+=48){$z="   ";for($x=8;$x -lt $b.Width;$x+=16){$f=$m.GetPixel($x,$y);$z+=" .:-=+*#%@"[[int](($f.R+$f.G+$f.B)/765*9)]};$z | Out-Host} }
-Add-Type -Namespace U -Name M -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,int x,int y,uint d,UIntPtr e);'
-function Taste($f) { [U.M]::mouse_event($f,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 250 }
-function Weg($x0,$y0,$x1,$y1) { foreach ($i in 1..24) { [void][U.M]::SetCursorPos([int]($x0+($x1-$x0)*$i/24),[int]($y0+($y1-$y0)*$i/24)); [U.M]::mouse_event(1,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 45 } }
-# zieht das MIDI mit der echten Maus aus dem Fenster in ein fremdes Programm und eine Datei zurueck in den Noten-Editor
-function Zugprobe($prot, $n) {
-  foreach ($i in 1..50) { if (Select-String -Path $prot -Pattern 'ZIEHEN ' -Quiet) { break }; Start-Sleep 1 }
-  $z = Select-String -Path $prot -Pattern 'ZIEHEN (\d+) (\d+)' | Select-Object -First 1; if (-not $z) { "Zugprobe: Noten-Editor kam nicht"; return }
-  $aus = "$PWD\ziel_$n.txt"; Remove-Item $aus -ErrorAction SilentlyContinue; Remove-Item "$env:TEMP\Band Architect\*.mid" -ErrorAction SilentlyContinue; $rein = "$PWD\rein.mid"
-  [IO.File]::WriteAllBytes($rein, [byte[]](77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,0,0,0,22,0,0x90,45,100,0x83,0x60,0x80,45,0,0,0x90,46,90,0x83,0x60,0x80,46,0,0,255,47,0))
-  $h = Start-Process powershell -ArgumentList '-NoProfile','-STA','-ExecutionPolicy','Bypass','-File',"$PWD\tools\ziel.ps1",$aus,$rein -PassThru; Start-Sleep 6
-  Weg 420 300 470 320; Start-Sleep 1; $k = Select-String -Path $prot -Pattern 'ZEIGER (\d+) (\d+)' | Select-Object -Last 1; if (-not $k) { "Zugprobe: Maus kommt nicht an"; $h.Kill(); return }
-  $dx = 470 - [int]$k.Matches[0].Groups[1].Value; $dy = 320 - [int]$k.Matches[0].Groups[2].Value; $x = [int]$z.Matches[0].Groups[1].Value + $dx; $y = [int]$z.Matches[0].Groups[2].Value + $dy; "Zugprobe: Knopf bei $x $y"
-  Weg 470 320 $x $y; Taste 2; Weg $x $y 100 640; Bild "${n}_zug"; Start-Sleep -Milliseconds 400; Taste 4; Start-Sleep 2; "Hinaus: " + (Get-Content $aus -ErrorAction SilentlyContinue)
-  Weg 100 640 300 640; Taste 2; Weg 300 640 470 320; Start-Sleep -Milliseconds 400; Taste 4; Start-Sleep 3; Bild "${n}_rein"; "Herein: " + ((Get-Content $aus -ErrorAction SilentlyContinue) -join ' | '); $h.Kill()
-}
+. "$PWD\tools\zug.ps1"
 $Varianten = @( @('msvc', @()), @('clang', @('-T','ClangCL')), @('msvc_od', @('-DBA_PLAN_OD=ON','-DBA_STATISCH=OFF')) ); $gut = ''
 foreach ($va in $Varianten) {
   $n = $va[0]; $B = "b_$n"; "=================== Variante $n"
