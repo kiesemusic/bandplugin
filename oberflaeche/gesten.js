@@ -31,7 +31,9 @@ P.clip=(n,u,k)=>{const a=L.q.slice(),t=L.t.slice(),w=L.w.slice();AV.probe(n,((u%
 function zwei(a,b,c,ziel,pol,k){const A=I[a],B=I[b],C=I[c],o=glob(A).p,l1=hypot(...minus(GP[B],GP[A])),l2=hypot(...minus(GP[C],GP[B]));let v=minus(ziel,o),d=cl(hypot(...v),.35,(l1+l2)*.9985);v=norm(v);const n=norm(minus(pol,v.map(x=>x*dot(pol,v)))),x=(l1*l1+d*d-l2*l2)/(2*d),h=sqrt(max(0,l1*l1-x*x)),E=plus(plus(o,v,x),n,h),Z=plus(o,v,d);
  const D0=delta(J.joints[A][1]),r1=qzu(qv(D0,minus(GP[B],GP[A])),minus(E,o)),D1=qm(r1,D0),r2=qzu(qv(D1,minus(GP[C],GP[B])),minus(Z,E)),D2=qm(r2,D1);return{D1,D2,ax:norm(minus(Z,E)),A,B,C};}
 /** Hand an einen Ort. f: wohin die Finger zeigen, h: wohin die Handflaeche zeigt, griff 0 offen bis 1 Faust */
-P.hand=(s,p,f,h,k=1,griff=.15,pol)=>{if(k<=0)return;const v=s==='L'?1:-1,z=zwei('UpperArm.'+s,'Forearm.'+s,'Hand.'+s,p,pol||[v*.7,-1,-.35],k);const F=norm(f),H=norm(minus(h,F.map(x=>x*dot(h,F)))),K=kreuz(F,H),[a,b,c]=HA[s];/* Basis auf Basis */const S=i=>[0,1,2].map(j=>F[j]*a[i]+H[j]*b[i]+K[j]*c[i]),M=qmat(S(0),S(1),S(2));
+/** grosser Kopf im Studio: Ziele am Gesicht wandern mit nach aussen, Ziele weiter weg bleiben */
+P.kk=1;P.amKopf=p=>{const k=P.kk;if(k<1.01)return p;/* c: naechste Stelle auf dem Gesicht, sie wandert beim Vergroessern nach aussen */const h=glob(I.Head),m=plus(h.p,qv(delta(I.Head),[0,.9,.3])),r=minus(p,m),d=hypot(...r),w=1-rise(d,3.3,5.4);if(w<=0)return p;const c=plus(m,r,min(1,1.45/(d||1))),v=qv(qc(h.q),minus(c,h.p)),z=plus(h.p,qv(h.q,[v[0]*k,v[1]*k+.25*(k-1),v[2]*k]));return p.map((x,i)=>x+(z[i]-c[i])*w);};
+P.hand=(s,p,f,h,k=1,griff=.15,pol)=>{if(k<=0)return;p=P.amKopf(p);const v=s==='L'?1:-1,z=zwei('UpperArm.'+s,'Forearm.'+s,'Hand.'+s,p,pol||[v*.7,-1,-.35],k);const F=norm(f),H=norm(minus(h,F.map(x=>x*dot(h,F)))),K=kreuz(F,H),[a,b,c]=HA[s];/* Basis auf Basis */const S=i=>[0,1,2].map(j=>F[j]*a[i]+H[j]*b[i]+K[j]*c[i]),M=qmat(S(0),S(1),S(2));
  const r=qm(M,qc(z.D2)),tw=dot(r,z.ax),q=qn([z.ax[0]*tw,z.ax[1]*tw,z.ax[2]*tw,r[3]]),D2=qm(sl([0,0,0,1],q[3]<0?q.map(x=>-x):q,.62),z.D2);
  const alt=[z.A,z.B,z.C].map(lq);setz(z.A,qm(z.D1,GQ[z.A]),1);setz(z.B,qm(D2,GQ[z.B]),1);setz(z.C,qm(M,GQ[z.C]),1);[z.A,z.B,z.C].forEach((i,n)=>sq(i,sl(alt[n],lq(i),k)));if(griff!=null)P.finger(s,griff,k);};
 P.finger=(s,g,k=1,nur)=>{const f=s==='L'?1:-1;for(const d of(nur||DIG))for(let i=1;i<=3;i++)P.rel(d+i+'.'+s,d==='Thumb'?[g*22,0,-f*g*21]:[0,0,-f*mx([-3,-8,-8][i-1],[62,69,32][i-1],g)],k);};
@@ -77,6 +79,7 @@ const BAU={
  fliege:()=>{const m=netz();kugel(m,'#16181f',{s:[.13,.12,.2],h:7,n:9});kugel(m,'#b42a2a',{s:.08,p:[0,.04,.2],h:6,n:8});for(const f of[-1,1])kugel(m,'#cfd8e6',{s:[.2,.02,.12],p:[f*.2,.12,-.04],r:[0,f*25,f*18],h:5,n:8});return m;},
  blase:()=>kugel(netz(),'#cfeaff',{s:1,h:16,n:22}),
  ei:()=>{const m=netz();for(const[a,b,c]of[[0,.3,'#ff7ab6'],[.3,.42,'#fff3c4'],[.42,.58,'#54cfd8'],[.58,.7,'#fff3c4'],[.7,1,'#a07bff']])drehk(m,bogen(6,u=>{const g=(a+(b-a)*u)*PI;return[.62*sin(g),-.82*cos(g)*(cos(g)<0?1.12:.95)];}).map(q=>q),c,{n:22});return m;},
+ schaedel:()=>kugel(netz(),'#cc9a83',{s:1,h:26,n:36}),
  klotz:()=>quader(netz(),'#ffffff',[1,1,1])};
 const fertig={};const teil_=n=>fertig[n]||(fertig[n]=AV.netz(new Float32Array(n==='cap'?AV.J.cap:BAU[n]().v)));
 /** Requisit in dieser Haltung zeigen. an: Gelenk, an dem es haengt (Ort im Ruhemass), sonst frei im Raum der Figur */
