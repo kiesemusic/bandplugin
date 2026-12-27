@@ -1,6 +1,11 @@
 #include "Processor.h"
 #if JUCE_WINDOWS
  #include <windows.h>
+ #include <shlobj.h>
+ #include <shlwapi.h>
+ #pragma comment (lib, "shlwapi.lib")
+ #pragma comment (lib, "shell32.lib")
+ #pragma comment (lib, "ole32.lib")
 #else
 extern "C" const unsigned char ba_ui_zip[]; extern "C" const unsigned char ba_ui_zip_ende[];
 #endif
@@ -14,6 +19,21 @@ static std::pair<const void*, size_t> uiZip()
    #endif
 }
 using juce::String; using juce::var;
+/** Datei aus dem Fenster ziehen. Die Oberflaeche laeuft in einem fremden Prozess, deshalb startet Windows das Ziehen hier selbst, ausserhalb der Nachricht aus der Seite */
+static void zieheDatei (const juce::File& f, juce::Component* c)
+{
+   #if JUCE_WINDOWS
+    auto* peer = c->getPeer(); auto h = peer ? (HWND) peer->getNativeHandle() : nullptr; LPITEMIDLIST id = nullptr; IDataObject* d = nullptr;
+    if (SUCCEEDED (SHParseDisplayName (f.getFullPathName().toWideCharPointer(), nullptr, &id, 0, nullptr)) && id) { IShellFolder* o = nullptr; LPCITEMIDLIST kind = nullptr; if (SUCCEEDED (SHBindToParent (id, IID_PPV_ARGS (&o), &kind))) { o->GetUIObjectOf (h, 1, &kind, IID_IDataObject, nullptr, (void**) &d); o->Release(); } if (d) { DWORD e = DROPEFFECT_NONE; SHDoDragDrop (h, d, nullptr, DROPEFFECT_COPY, &e); d->Release(); } CoTaskMemFree (id); }
+   #else
+    juce::DragAndDropContainer::performExternalDragDropOfFiles ({ f.getFullPathName() }, false, c);
+   #endif
+}
+/** MIDI aus der Seite kommt als Base64 */
+static juce::File midiDatei (const var& d)
+{
+    auto o = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Band Architect"); o.createDirectory(); juce::MemoryOutputStream m; if (! juce::Base64::convertFromBase64 (m, d["b64"].toString()) || m.getDataSize() < 22) return {}; auto f = o.getChildFile (juce::File::createLegalFileName (d["name"].toString()).trim() + ".mid"); return f.replaceWithData (m.getData(), m.getDataSize()) ? f : juce::File();
+}
 /** Leiste mit den gedruckten Spuren: anfassen und direkt in Reaper ziehen */
 struct Leiste : juce::Component
 {
@@ -33,7 +53,7 @@ public:
        #if JUCE_WINDOWS
         o = o.withBackend (juce::WebBrowserComponent::Options::Backend::webview2).withWinWebView2Options (juce::WebBrowserComponent::Options::WinWebView2().withBackgroundColour (juce::Colour (0xff03070a)).withStatusBarDisabled().withBuiltInErrorPageDisabled().withUserDataFolder (juce::File::getSpecialLocation (juce::File::windowsLocalAppData).getChildFile ("KieseMusic").getChildFile ("BandArchitectWeb")));
        #endif
-        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var dl = juce::JSON::parse (m["d"].toString()); const var d = dl.isArray() && dl.size() > 0 ? dl[0] : var(); if (t != "merk" && t != "konfig") protokoll ("Seite: " + t + " " + d.toString().substring (0, 300)); if (t == "hallo" && ! seiteDa) { seiteDa = true; resized(); } if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else if (t == "import") importieren(); else p.vonUI (t, d); });
+        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var dl = juce::JSON::parse (m["d"].toString()); const var d = dl.isArray() && dl.size() > 0 ? dl[0] : var(); if (t != "merk" && t != "konfig") protokoll ("Seite: " + t + " " + d.toString().substring (0, 300)); if (t == "hallo" && ! seiteDa) { seiteDa = true; resized(); } if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else if (t == "import") importieren(); else if (t == "midizug" || t == "midiein") { const auto f = midiDatei (d); if (f == juce::File()) return; if (t == "midizug") juce::MessageManager::callAsync ([sp = juce::Component::SafePointer<BandEditor> (this), f] { if (sp) { protokoll ("Ziehen beginnt"); zieheDatei (f, sp); protokoll ("Ziehen fertig"); } }); else if (! p.einlegen (f)) p.anUI ("hinweis", String (juce::CharPointer_UTF8 ("Das geht nur in Reaper. Zieh das Riff stattdessen auf eine Spur."))); else p.anUI ("hinweis", String (juce::CharPointer_UTF8 ("Liegt auf einer neuen Spur am Cursor."))); } else p.vonUI (t, d); });
         geht = juce::WebBrowserComponent::areOptionsSupported (o); if (geht) { web = std::make_unique<juce::WebBrowserComponent> (o); addAndMakeVisible (*web); web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot()); }
         // grosse Nachrichten holt sich die Seite selbst: der direkte Weg kopiert den Text je Sonderzeichen einmal ganz und brauchte bei allen Stories 8 Sekunden
         p.anUI = [this] (const String& t, const var& d) { if (! web || ! seiteDa) return; auto* x = new juce::DynamicObject(); x->setProperty ("t", t); x->setProperty ("d", d); const var xv (x); { const juce::ScopedLock sl (zl); const String j = juce::JSON::toString (xv, true); if (t == "live") live = j; else if (t == "mund") mundJ = j; else { post.push_back ({ ++folge, j }); if (post.size() > 200) post.erase (post.begin()); } } if (abholen) return; if (t == "live" || t == "mund") web->emitEventIfBrowserIsVisible ("ba", xv); else web->emitEventIfBrowserIsVisible ("ba", hinweisPost); }; p.gedruckt = [this] (const juce::Array<juce::File>& f) { zeige (f); }; addChildComponent (leiste); leiste.zu = [this] { leiste.setVisible (false); resized(); }; setResizable (true, true); setResizeLimits (800, 500, 2880, 1846); setSize (1280, 800); p.notiere ("Fenster steht, wartet auf die Oberflaeche");

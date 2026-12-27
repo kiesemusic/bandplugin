@@ -12,7 +12,10 @@ public:
     /** Schleife ueber einen Songteil: vorherige Auswahl wird gemerkt und beim Loslassen zurueckgegeben */
     void schleife (double a, double b); void schleifeAus(); bool inSchleife() const { return gemerkt; } void spiele() const { if (cmd) cmd (1007, 0); }
     struct Marke { bool region; double a, b; juce::String n; }; std::vector<Marke> marken() const;
+    /** Noten des markierten MIDI-Items: Schlag ab Item-Anfang, Laenge in Schlaegen, Ton, Staerke */ bool holMidi (juce::Array<juce::var>& N, juce::String& name) const;
+    /** legt eine MIDI-Datei als Item auf eine neue Spur an den Cursor */ bool legeEin (const juce::File& f) const { return einf && einf (f.getFullPathName().toRawUTF8(), 1) != 0; } bool kannEinlegen() const { return einf != nullptr; }
 private:
+    int (*einf) (const char*, int) = nullptr; void* (*selItem) (void*, int) = nullptr; void* (*aktTake) (void*) = nullptr; bool (*istMidi) (void*) = nullptr; int (*zahlEv) (void*, int*, int*, int*) = nullptr; bool (*holNote) (void*, int, bool*, bool*, double*, double*, int*, int*, int*) = nullptr; double (*ppqQn) (void*, double) = nullptr; double (*itemWert) (void*, const char*) = nullptr; const char* (*takeName) (void*) = nullptr;
     bool gemerkt = false; double alt[4] {}; int altRep = 0; void (*bereich) (void*, bool, bool, double*, double*, bool) = nullptr; int (*rep) (int) = nullptr; int (*marke) (int, bool*, double*, double*, const char**, int*) = nullptr;
     void (*cmd) (int, int) = nullptr; int (*stand)() = nullptr; void (*setCur) (void*, double, bool, bool) = nullptr; double (*zuZeit) (void*, double) = nullptr; double (*zuQn) (void*, double) = nullptr; double (*holCur)() = nullptr; double (*hoer)() = nullptr;
 };

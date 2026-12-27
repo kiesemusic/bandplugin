@@ -11,19 +11,22 @@ inline bool istSynth (int i) { return i >= iPad && i <= iPulse; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
 /** Aenderung aus dem Noten-Editor, gespeichert als Funktion im Akkord. k >= 0: Akkordton Nr. k, k < 0: Leiterstufe -k-1 ueber dem Grundton; ref: Lage (bei Drums das Teil) */
+/** k ab 100: Halbtoene ueber dem Grundton, fuer Toene ausserhalb der Tonleiter. kLeer: das ganze Muster ist ersetzt, es klingen nur die eigenen Noten */
+constexpr int kLeer = -99;
 struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60; };
 struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
 struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = -1; float uA = .35f, uT = .7f, virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt (absolut), leer = Staerke des Blocks; uA/uT: wie aufwendig die Wege in den naechsten Akkord und in den naechsten Teil sind, ueb >= 0 legt sie fest
 enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
 struct Part { double a = 0, b = 4; int art = aSonst; };
+struct Weg { double a = 0, b = 0; }; // selbst gezeichneter Uebergang: ab Takt a bereiten alle Instrumente den Teil vor, der bei b beginnt; a == b: kein Uebergang
 struct Band4 { float f = 1000, g = 0, q = .8f; }; // EQ-Band im Mischpult
 struct Smp;
 using Eigen = std::vector<Smp>;
 struct Settings
 {
-    int lay = 0; int wahl[2] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; Kick und Snare: 0 wie im Set, 1.. Auswahl, -1 eigene Datei
+    int lay = 0; int wahl[8] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; je Trommelgruppe: 0 wie im Set, 1.. Auswahl (nur Kick und Snare), -1 eigene Datei, 100 Pop, 101 Rock, ab 110 elektronisches Set
     int vokal = -1, kVokal = -1; float cPeg[4] { 1, 1, 1, 1 }, kPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
-    std::vector<Slot> band; std::vector<Part> parts; float bpm = 120;
+    std::vector<Slot> band; std::vector<Part> parts; std::vector<Weg> wege; float bpm = 120;
     int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
@@ -59,7 +62,7 @@ public:
     /** Ton einer Bearbeitung im Akkord eines halben Taktes, und umgekehrt */
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
-    const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
+    const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
     void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); void natur (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
@@ -75,7 +78,7 @@ private:
             const Clip* k = clipBei (sl, b); if (! k) continue; ueAt (b); Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
             if ((size_t) b < sl.kurve.size()) c.lv = (.30f + c.lv) * sl.kurve[(size_t) b]; c.lv = clampf (c.lv, 0, 1); if (c.lv <= .01f) continue;
             for (size_t i = 0; i < PT.size(); ++i) if (b >= PT[i].a && b < PT[i].b) { c.art = PT[i].art; c.ref = c.art == aRefrain || c.art == aSolo; c.first |= b == (int) PT[i].a; if (b == (int) PT[i].b - 1) { c.last = true; for (auto& q : PT) if (std::fabs (q.a - PT[i].b) < .01 && q.art == aRefrain) c.vorRef = true; } }
-            if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) k->seed + 7); f (c);
+            if (imWeg (b)) c.last = true; if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) k->seed + 7); f (c);
         }
     }
     int schieb (int note, int bar, double p, int up, int inst, bool power) const; void umkehren (const Slot&, std::vector<Ev>&);
