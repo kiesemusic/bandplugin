@@ -95,7 +95,8 @@ Im Studio Woerter tippen (Plugin-Fenster vorher anklicken):
 - COME holt ihn an die Scheibe, GO oder LEAVE schickt ihn zurueck. CLONE = einer mehr, KILL = Klone laufen weg.
 - Verhalten bis zum DAW-Neustart (nochmal tippen = aus): GRUMPY PARANOID DRAMA DRUMMER HUNGRY THIEF PIGEONS KNITTING COFFEE
 - Kleidung (nochmal tippen = aus): PUNK GLAM EMO COUNTRY RAVE HIPHOP WEDDING TOURIST BAVARIA MECHANIC CHEF LIFEGUARD GIRL, einzeln PROPELLER MUSCLES
-- NORMAL = Verhalten aus, DEFAULT = Original anziehen, KEEP = Look dauerhaft merken, RESTORE = gemerkten Look holen, RESET = alles auf Anfang
+- NORMAL, DEFAULT und RESET tun dasselbe: alles zurueck auf ganz normal, Kleidung, Verhalten, Klone, Dino, Platz im Raum und gemerkter Look.
+- KEEP = Look dauerhaft merken, RESTORE = gemerkten Look holen
 
 TASTEN
 Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A
