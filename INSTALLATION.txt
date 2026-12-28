@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.3.1 - Testversion fuer Windows
+BAND ARCHITECT 1.3.2 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -32,7 +32,12 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 - Weitergeben: einfach die Datei schicken. Dateien im Ordner erscheinen nach wenigen Sekunden von selbst, oder ueber + importieren.
 - Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
 
-DEV-FENSTER (Knopf DEV oben rechts)
+DEV-MODUS (Knopf DEV oben rechts, bleibt an, bis du ihn ausschaltest)
+Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, oben kommt der Reiter "Edit Mode" dazu.
+In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
+"EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+EDIT MODE
 Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, TESTING, DONE, DELETE.
 Alles bleibt von selbst als Entwurf liegen. Speichern (Strg+S), TESTING oder DONE uebernimmt den Stand fuer alle Projekte. DELETE loescht nichts, es merkt nur vor.
 Oben die Story als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Part auf Part ziehen tauscht die beiden.
@@ -42,7 +47,7 @@ Akkordfelder oben: anklicken und tippen, ziehen sortiert um, Pfeile transponiere
 Einspielen: Spur in Reaper scharf schalten, Monitoring an, Feld anklicken, spielen. Taste R: ein Takt Einzaehler, drei Durchgaenge ueber C G Am F Ab Bb C C.
 Noten: Doppelklick setzt oder loescht, ziehen verschiebt, Oberkante = Anschlag, rechte Kante = Laenge, rechts ziehen = mehrere, Pfeile = Ton und Zeit,
 Zifferntasten = Artikulation, Q = Quantisieren, Leertaste = Play, Strg+Z / Y.
-UEBERGABE: DEV > Liste > "Uebergabe packen" schreibt Dokumente\KieseMusic\Band Architect\Uebergabe.zip. Diese Datei zurueckschicken.
+UEBERGABE: Edit Mode > Liste > "Uebergabe packen" schreibt Dokumente\KieseMusic\Band Architect\Uebergabe.zip. Diese Datei zurueckschicken.
 
 NOTEN-EDITOR
 Strg+Mausrad: Breite, Alt+Mausrad: Hoehe, Mausrad und Umschalt+Mausrad: schieben. Dunkle Zeilen liegen ausserhalb der Tonleiter und sind erlaubt.
@@ -53,7 +58,7 @@ BASIC KEY PATTERNS
 Jedes Instrument hat drei Tabs: Patterns, Basic Key Patterns und Instrument Mixer (Drums und Percussion ohne Basic Key).
 Basic Key Patterns spielen immer dieselbe Figur in der Grundtonart, egal welcher Akkord gerade laeuft.
 Grundtonart: grosser runder Knopf oben rechts im Tab "Song". Ohne Wahl erkennt das Plugin sie aus den Akkorden.
-Im DEV-Fenster: Pattern unter "Basic Key" waehlen, Grundtonart und Laenge des Motivs einstellen, dann aufnehmen (kein Lernpattern noetig).
+Im Edit Mode: Pattern unter "Basic Key" waehlen, Grundtonart und Laenge des Motivs einstellen, dann aufnehmen (kein Lernpattern noetig).
 Aus allen Durchgaengen mit Haken entsteht der Durchschnitt. Dasselbe Motiv in Moll einspielen: dann nimmt das Plugin fuer Moll diese Fassung, sonst rechnet es um.
 Viele Werk-Stories benutzen sie in Refrain und Bridge, einzelne reduziert in der Strophe. Eigene und geaenderte Stories bleiben unberuehrt.
 
