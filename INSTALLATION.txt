@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.4 - Testversion fuer Windows
+BAND ARCHITECT 1.4.1 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -41,6 +41,7 @@ Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
 DEV-MODUS (Knopf DEV oben rechts, bleibt an, bis du ihn ausschaltest)
 Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, oben kommt der Reiter "Edit Mode" dazu.
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
+Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
 
 EDIT MODE
