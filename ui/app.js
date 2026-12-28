@@ -221,13 +221,13 @@ const BST={"Letzter Brief":["violin",{"R":"Leitmotiv"}],
 "Drei Akkorde":["gtr#2",{"R":"Drei gegen vier (Lead)","B":"Leitmotiv (Lead)"}],
 "Graue Stadt":["gtr",{"B":"Glockenruf (Clean)"}],
 "Orgelkeller":["organ",{"B":"Leitmotiv"}],
-"Drachenflug":["gtr#2",{"R":"Tonart-Arpeggio (Lead)","B":"Ruf und Echo (Lead)","L":"Tonart-Arpeggio (Lead)"}],
+"Drachenflug":["gtr#2",{"R":"Pentatonik-Welle (Lead)","B":"Ruf und Echo (Lead)","L":"Pentatonik-Welle (Lead)"}],
 "G\u00f6tterdonner":["gtr#2",{"R":"Pentatonik-Welle (Lead)","B":"Ruf und Echo (Lead)","S":"Leitmotiv reduziert (Lead)"}],
 "Wikingerfeuer":["gtr#2",{"R":"Drei gegen vier (Lead)","B":"Ruf und Echo (Lead)"}],
 "Scherben":["gtr#2",{"R":"Leitmotiv (Lead)","B":"Ruf und Echo (Lead)","S":"Leitmotiv reduziert (Lead)","L":"Leitmotiv (Lead)"}],
 "Neonzorn":["gtr#2",{"R":"Stotter-Hook (Lead)","B":"Ruf und Echo (Lead)"}],
 "Freier Fall":["gtr#2",{"R":"Drei gegen vier (Lead)","B":"Ruf und Echo (Lead)","L":"Drei gegen vier (Lead)"}],
-"Brennende Br\u00fccken":["gtr#2",{"R":"Tonart-Arpeggio (Lead)","L":"Tonart-Arpeggio (Lead)"}],
+"Brennende Br\u00fccken":["gtr#2",{"R":"Drei gegen vier (Lead)","L":"Drei gegen vier (Lead)"}],
 "Glasherz":["gtr#2",{"R":"Pentatonik-Welle (Lead)","B":"Ruf und Echo (Lead)","S":"Leitmotiv reduziert (Lead)","L":"Pentatonik-Welle (Lead)"}],
 "Neongift":["lead",{"R":"Leitmotiv","S":"Leitmotiv reduziert","B":"Tonart-Motor"}],
 "Blitzlicht":["lead",{"R":"Tonart-Motor","B":"Leitmotiv","L":"Tonart-Motor"}],
@@ -248,8 +248,7 @@ const BST={"Letzter Brief":["violin",{"R":"Leitmotiv"}],
 "Nordlicht":["gtr",{"R":"Leitmotiv (Clean)","B":"Glockenruf (Clean)"}],
 "Hausaufgaben":["pluck",{"R":"Tonart auf und ab"}],
 "Stra\u00dfenlaterne":["pluck",{"R":"Tonart-Motor"}],
-"Drei Tage nach Tennessee":["piano",{"B":"Ruf und Echo"}],
-"Sonntagsmesse in Memphis":["organ",{"B":"Leitmotiv"}]};
+"Drei Tage nach Tennessee":["piano",{"B":"Ruf und Echo"}]};
 
 ;// Zustand, Bearbeitung und Verbindung zur Engine
 const BR=window.__JUCE__&&window.__JUCE__.backend;

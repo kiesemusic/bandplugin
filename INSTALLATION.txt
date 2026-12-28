@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.2 - Testversion fuer Windows
+BAND ARCHITECT 1.3 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -49,8 +49,16 @@ Strg+Mausrad: Breite, Alt+Mausrad: Hoehe, Mausrad und Umschalt+Mausrad: schieben
 "MIDI nach Reaper ziehen" auf eine Spur ziehen. Nur klicken legt es auf eine neue Spur am Cursor.
 Zurueck: das MIDI-Item in Reaper mit gedruecktem Strg+Alt ins Fenster ziehen, oder markieren und "Aus Reaper holen". Das alte Riff wird ersetzt, vier Takte zaehlen.
 
+BASIC KEY PATTERNS
+Jedes Instrument hat drei Tabs: Patterns, Basic Key Patterns und Instrument Mixer (Drums und Percussion ohne Basic Key).
+Basic Key Patterns spielen immer dieselbe Figur in der Grundtonart, egal welcher Akkord gerade laeuft.
+Grundtonart: grosser runder Knopf oben rechts im Tab "Song". Ohne Wahl erkennt das Plugin sie aus den Akkorden.
+Im DEV-Fenster: Pattern unter "Basic Key" waehlen, Grundtonart und Laenge des Motivs einstellen, dann aufnehmen (kein Lernpattern noetig).
+Aus allen Durchgaengen mit Haken entsteht der Durchschnitt. Dasselbe Motiv in Moll einspielen: dann nimmt das Plugin fuer Moll diese Fassung, sonst rechnet es um.
+Viele Werk-Stories benutzen sie in Refrain und Bridge, einzelne reduziert in der Strophe. Eigene und geaenderte Stories bleiben unberuehrt.
+
 EIGENE KICKS UND SNARES
-WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Klang > Kick oder Snare anklicken.
+WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Instrument Mixer > Kick oder Snare anklicken.
 Dort laesst sich jede Trommel einzeln aus jedem Set nehmen, auch aus allen elektronischen.
 
 INSTRUMENTE FINDEN
@@ -58,7 +66,7 @@ Im Studio unten: "Alle Instrumente" zeigt alles mit Suche. Der Pfeil neben jedem
 Favoriten: Instrument in die Leiste ziehen, dort umsortieren, herausziehen entfernt es. Aus der Leiste oder der Bibliothek in den Song ziehen legt es dort ab.
 
 PULSES
-Tab Klang: Filter, Bewegung, Breite, Dreck, Laenge und Pumpen. Tonhoehe: gleich, nur Akkordtoene oder auch schraege Halbtoene. Wuerfeln gibt eine neue Bewegung.
+Tab Instrument Mixer: Filter, Bewegung, Breite, Dreck, Laenge und Pumpen. Tonhoehe: gleich, nur Akkordtoene oder auch schraege Halbtoene. Wuerfeln gibt eine neue Bewegung.
 
 AKKORDE (Tab "Song")
 - Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen. Fehler direkt im Raster korrigieren.
