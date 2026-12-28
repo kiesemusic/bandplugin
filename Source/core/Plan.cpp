@@ -23,6 +23,7 @@ std::shared_ptr<Plan> Planner::build (const Settings& s, const std::vector<Chord
     }
     P = pl.get(); C = Call; bars = ball; sek = sall; for (auto& d : pl->dyn) std::stable_sort (d.second.p.begin(), d.second.p.end(), [] (auto& x, auto& y) { return x.first < y.first; });
     for (int i = 0; i < iCount; ++i) if (! istSchlag (i)) for (auto& e : P->ev[i]) { const int ob = i == iGtr ? 100 : 108; while (e.note > ob) e.note = (int16_t) (e.note - 12); while (e.note < 16) e.note = (int16_t) (e.note + 12); }
+    if (s.gAmp > 0) gitarrenSound (P->ev[iGtr], s.gAmp, s.gtrDbl != 0);
     for (int i = 0; i < iCount; ++i) std::stable_sort (P->ev[i].begin(), P->ev[i].end(), [] (const Ev& a, const Ev& b) { return a.t < b.t; }); return pl;
 }
 /** Eine Umkehrung weiter: Akkordtoene ruecken auf den naechsten Akkordton, Durchgangstoene um eine Terz in der Tonleiter */

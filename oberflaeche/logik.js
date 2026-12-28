@@ -5,7 +5,7 @@ let MU={},KL={}; // Muster und Klaenge je Instrument
 const kopie=o=>JSON.parse(JSON.stringify(o)),klemm=(x,a,b)=>Math.max(a,Math.min(b,x)),rund=(x,n=0)=>+x.toFixed(n);
 // Eine Spur heisst u: 'gtr' ist die erste E-Gitarre, 'gtr#2' die zweite. Die Schicht in der Engine folgt daraus
 const inst=u=>u?u.split('#')[0]:u,schicht=u=>{const k=u.split('#')[1];return k?+k-1:0;};
-const S={v:'home',cur:'gtr',tab:'spiel',kat:{},seite:{},low:{mix:1,song:1},parts:[],tracks:[],alle:78,mst:82,sel:[],part:0,spur:null,Z:0,X:0,src:1,ak:[],korr:{},start:1,schleife:true,snd:{},pmix:{},spiel:{},kurven:{},kZiel:'band',kAuf:1,energie:.65,deharsh:.6,kino:.45,sum:[0,0,0,.35,0],wurf:1,vars:{},vakt:{},nid:1,story:null,fG:[],fM:[],fB:[],such:'',eigene:[],gem:[],quelle:null,ton:null,nVersion:3};
+const S={v:'home',cur:'gtr',tab:'spiel',kat:{},seite:{},low:{mix:1,song:1},parts:[],tracks:[],alle:78,mst:82,sel:[],part:0,spur:null,Z:0,X:0,src:1,ak:[],korr:{},start:1,schleife:true,snd:{},pmix:{},spiel:{},kurven:{},kZiel:'band',kAuf:0,uZu:1,energie:.65,deharsh:.6,kino:.45,sum:[0,0,0,.35,0],wurf:1,vars:{},vakt:{},nid:1,story:null,fG:[],fM:[],fB:[],such:'',eigene:[],gem:[],quelle:null,ton:null,nVersion:3};
 const FLUECHTIG=['bib','bibQ','bibG','karte','hvx','pum','pelo','v','band_','schl','songBei','sel','part','spur','probe','drag','ziel','hinw','druckT','hv','tief','cSel','cEin','wahl','band','menue','vorsch','such','clipb','akb','eqOffen','fm','ne','dlg','trWahl','stMenue','eigene','efr','eum','elo','pfr','neDrop','uZieh','teilt','mixTeil','dev','tonAuf'];
 let hist=[],zuk=[];const HF=['parts','tracks','ak','korr','kurven','ton'];
 const bild=()=>{const o={};for(const k of HF)o[k]=S[k];return JSON.stringify(o);};
@@ -26,7 +26,10 @@ const teilName=p=>{if(!p)return'';if(p.n)return p.n;const g=S.parts.filter(q=>q.
 const alleClips=()=>S.tracks.flatMap(t=>t.clips.map(c=>({t,c}))),gewaehlt=()=>alleClips().filter(x=>S.sel.includes(x.c.id));
 /** Name nach Aufgabe: E-Gitarre (Rhythmus), Akustikgitarre (Picking) */
 function hauptKat(u,clips){const z={};for(const c of clips||[]){const k=(muster(u)[c.pat]||{}).k;if(k)z[k]=(z[k]||0)+c.b-c.a;}return Object.keys(z).sort((a,b)=>z[b]-z[a])[0];}
-function spurName(t,kurz){if(!t)return'';if(t.n)return t.n;const i=inst(t.u),n=kurz?KURZ[i]:INST[i].n,g=S.tracks.filter(q=>inst(q.u)===i);let k=hauptKat(t.u,t.clips);if(k==='Metal')k='Rhythmus';const nr=t.u.split('#')[1];if(k&&(i==='gtr'||i==='aco'||g.length>1)){const gl=g.filter(q=>{let w=hauptKat(q.u,q.clips);if(w==='Metal')w='Rhythmus';return w===k;});return n+' ('+k+(gl.length>1?' '+(gl.indexOf(t)+1||nr||1):'')+')';}return n+(nr?' '+nr:'');}
+function spurName(t,kurz){if(!t)return'';if(t.n)return t.n;const i=inst(t.u),n=kurz?KURZ[i]:INST[i].n,g=S.tracks.filter(q=>inst(q.u)===i);const k=klangKat(t.u,t.clips);const nr=t.u.split('#')[1];if(k&&(i==='gtr'||i==='aco'||g.length>1)){const gl=g.filter(q=>{return klangKat(q.u,q.clips)===k;});return n+' ('+k+(gl.length>1?' '+(gl.indexOf(t)+1||nr||1):'')+')';}return n+(nr?' '+nr:'');}
+/** Klanggruppe einer Spur fuer den Namen: ein fest gewaehlter Gitarrensound geht vor, Basic Key Patterns zaehlen nach ihrem Klang */
+const GSOUND=['Wie das Pattern','Clean','Crunch','Rhythm','Lead'];
+function klangKat(u,clips){let k=hauptKat(u,clips);if(inst(u)==='gtr'){const a=((S.snd||{})[u]||{}).gAmp;if(a)return['','Clean','Crunch','Rhythmus','Lead'][a];if(k===BASIS){const c=clips.find(c=>istBasis(u,c.pat)),q=/\((Lead|Clean|Palm Mute)\)/.exec((muster(u)[c.pat]||{}).n||'');k=q?q[1]:'';}if(k==='Metal'||k==='Palm Mute')k='Rhythmus';}return k===BASIS?'':k;}
 const nameVon=u=>spur(u)?spurName(spur(u)):INST[inst(u)].n+(u.includes('#')?' '+u.split('#')[1]:'');
 function neuesU(i){if(!spur(i))return i;for(let k=2;k<=8;k++)if(!spur(i+'#'+k))return i+'#'+k;return null;}
 function laenge(){let e=8;for(const p of S.parts)e=Math.max(e,p.b);for(const t of S.tracks)for(const c of t.clips)e=Math.max(e,c.b);if(S.src===0&&S.ak.length&&!S.schleife)e=Math.max(e,Math.ceil(S.ak.length/2));if(S.src>0&&!BA.demo)e=Math.max(e,Math.ceil(BA.z.length/2));return Math.min(900,e);}
