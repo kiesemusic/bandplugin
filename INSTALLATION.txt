@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.3.2 - Testversion fuer Windows
+BAND ARCHITECT 1.4 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -25,6 +25,12 @@ VORHOEREN
 Ein Klick auf ein Pattern spielt sofort in Schleife, Doppelklick legt es in den Song oder ersetzt die gewaehlten Bloecke.
 Karten, Instrumente und Stories lassen sich in den Song ziehen. Unter die letzte Spur gezogen entsteht eine eigene zweite Spur.
 Klick auf einen Songteil spielt ihn in Schleife (in Reaper mit Zeitauswahl), noch ein Klick beendet sie. Die Schleife bleibt an, auch wenn du Patterns oder Stories durchhoerst.
+
+SONGTEILE (Tab "Song")
+Erkennt der Chord Detector Songteile, liegen sie grau auf der Timeline. Klick uebernimmt einen, "Alle uebernehmen" alle, "Nur Luecken fuellen" laesst deine Teile stehen.
+Dasselbe gilt fuer "Teile vorschlagen" und "Aus Reaper-Regionen".
+Griffe links und rechts am Teil aendern die Laenge, auch ueber den Zeilenumbruch hinweg. Ziehen in der Mitte verschiebt den Teil mit allem darunter.
+Alt+Klick auf einen Teil schneidet ihn dort. Unten fuer den gewaehlten Teil: Art, Laenge (-4, -1, +1, +4), Teilen, Loeschen.
 
 STORIES ALS DATEIEN
 Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
@@ -75,7 +81,7 @@ PULSES
 Tab Instrument Mixer: Filter, Bewegung, Breite, Dreck, Laenge und Pumpen. Tonhoehe: gleich, nur Akkordtoene oder auch schraege Halbtoene. Wuerfeln gibt eine neue Bewegung.
 
 AKKORDE (Tab "Song")
-- Chord Detector: "Vocal Push Chord Detector" per ARA auf die Akkordspur legen. Fehler direkt im Raster korrigieren.
+- Chord Detector: "Chord Detector (KieseMusic)" per ARA auf die Akkordspur legen. Fehler direkt im Raster korrigieren.
 - Tempo geaendert? Die Akkorde bleiben auf ihren Takten. "Neu einlesen" uebernimmt die Zeiten des Chord Detectors beim jetzigen Tempo.
 - MIDI-Spur: Spur mit Akkorden per Send auf diese Spur, Song einmal abspielen, danach kennt die Band die Wechsel vorher.
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.

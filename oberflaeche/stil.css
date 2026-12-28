@@ -73,3 +73,6 @@ input[type=text],input[type=number]{height:36px;border-radius:10px;border:1px so
 
 .b.dv{background:#3fdc6a;border-color:#a6ffbf;color:#04210c;font-weight:800;box-shadow:0 0 12px rgba(63,220,106,.35)}.b.dv:hover{background:#6cf08f;color:#04210c}
 .dvt{color:#3fdc6a;font-weight:800}
+.ka{position:absolute;top:0;bottom:0;width:20px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:6px;background:rgba(0,0,0,.28)}.ka i{width:3px;height:13px;border-radius:2px;background:#fff;box-shadow:5px 0 0 -0.5px rgba(255,255,255,.55);margin-right:4px}.ka:hover{background:rgba(255,255,255,.4)}
+.pk{overflow:hidden;touch-action:none}.vt{background:repeating-linear-gradient(135deg,rgba(190,195,210,.20) 0 8px,rgba(190,195,210,.11) 8px 16px);border:1.5px dashed rgba(215,220,235,.65);color:#d9dbe6;z-index:2;cursor:pointer}.vt:hover{background:rgba(215,220,235,.38);color:#fff}
+.lt{z-index:9;padding:3px 10px;border-radius:8px;background:#fff;color:#17131d;font-weight:750;font-size:12.5px;pointer-events:none;white-space:nowrap}
