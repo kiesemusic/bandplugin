@@ -1,9 +1,10 @@
-SESSION DIRECTOR 1.5.2 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.6.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
 2. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen.
-3. Sample-Dateien: nichts zu tun. Sie heissen weiter BandArchitect....bapack und duerfen in Dokumente\KieseMusic\Band Architect liegen bleiben.
+3. NEU ab 1.6: BandArchitect_6.bapack zu den anderen Sample-Dateien legen (Beats, Sound FX, Kino Drums, Harfe). Ohne diese Datei bleiben nur die vier neuen Instrumente stumm.
+   Die bisherigen Sample-Dateien bleiben, wie sie sind, auch die grosse Komplettdatei. Sie heissen weiter BandArchitect....bapack und duerfen in Dokumente\KieseMusic\Band Architect liegen bleiben.
    Wer sie umziehen will, legt sie nach Dokumente\KieseMusic\Session Director. Das Plugin sucht in beiden Ordnern.
 4. Stories heissen jetzt Sessions. Beim ersten Start werden Stories, DEV-Daten und eigene Drums nach Dokumente\KieseMusic\Session Director kopiert,
    die alten Dateien bleiben liegen. Session-Dateien enden auf .session, alte .bastory-Dateien lassen sich weiter importieren.
@@ -60,6 +61,12 @@ Oben neben DEV: Liste mit allem, was offen ist, und allem, was wann wohin gespei
 Gespeichertes gilt in jedem Projekt und kommt mit in Uebergabe.zip.
 
 EDIT MODE
+Oeffnet immer die Session, die du zuletzt im Plugin angeklickt hast. IN PROGRESS setzt sich von selbst, sobald du wirklich etwas aenderst.
+Unten zum angeklickten Feld: Patterns, Basic Key Patterns, Instrument Mixer oder MIDI (Reiter).
+  Einfachklick auf ein Pattern: Laeuft nichts, spielt nur dieses Pattern. Laeuft die Session, spielt es sofort an dieser Stelle mit der Band mit, gespeichert ist noch nichts.
+  Doppelklick (oder Uebernehmen, oder auf ein Feld ziehen) setzt es ein. Strg+Z holt das alte zurueck. Derselbe Klick nochmal: wieder das alte hoeren.
+Groesse: Schieber A - A oben rechts, nur fuer den Edit Mode, wird auf jedem Rechner einzeln gemerkt. Doppelklick = normal.
+Gruener Stift: umbenennen, an jeder Session und jedem Pattern. Notensymbol: Noten bearbeiten.
 Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, TESTING, DONE, DELETE.
 Alles bleibt von selbst als Entwurf liegen. Speichern (Strg+S), TESTING oder DONE uebernimmt den Stand fuer alle Projekte. DELETE loescht nichts, es merkt nur vor.
 Oben die Session als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Part auf Part ziehen tauscht die beiden.
@@ -93,6 +100,11 @@ INSTRUMENTE UND SPUREN
 E-Gitarre und Akustikgitarre: "Doubling" direkt unter dem Instrument. Aus = eine Gitarre in der Mitte, An = zwei Gitarren links und rechts. Bei der E-Gitarre gilt das fuer jeden Sound.
 Eine vorhandene Spur weiterbearbeiten: Doppelklick auf ihren Namen oder den Pfeil daneben.
 E-Gitarre: im Instrument Mixer oben den Sound waehlen (Clean, Crunch, Rhythm, Lead), unabhaengig vom Pattern. "Wie das Pattern" ist die Vorgabe.
+
+BEATS, SOUND FX, KINO DRUMS, HARFE
+Beats: 20 Rhythmus-Loops ohne Tonhoehe, laufen im Songtempo mit. Zum Layern mit den Drums, nicht als MIDI bearbeitbar.
+Sound FX: Riser enden genau am Ende des Blocks, Impacts und Sub Drops sitzen am Anfang. Sub Drops und Braams treffen den Grundton des Akkords.
+Kino Drums: Pauken folgen den Akkorden. Noten lassen sich bearbeiten.
 
 PULSES
 Tab Instrument Mixer: Filter, Bewegung, Breite, Dreck, Laenge und Pumpen. Tonhoehe: gleich, nur Akkordtoene oder auch schraege Halbtoene. Wuerfeln gibt eine neue Bewegung.

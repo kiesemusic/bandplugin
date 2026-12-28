@@ -59,5 +59,3 @@ const NEU_AB=KATALOG.length;KATALOG.push(
 );
 // Basic Key Patterns: der Refrain bekommt ein festes Motiv in der Grundtonart
 Object.assign(BST,{'Zweiter Frühling':['pluck',{R:'Leitmotiv'}],'Herz auf Flugmodus':['lead',{R:'Leitmotiv',B:'Leitmotiv reduziert'}],'Letzter Sommer vor allem':['gtr',{B:'Leitmotiv (Clean)'}],'Tausend kleine Lichter':['mallets',{R:'Leitmotiv',L:'Leitmotiv'}],'Heimkehr':['orchbrass',{R:'Hymnen-Linie'}],'Kassettenliebe':['pluck',{R:'Tonart-Motor'}],'Palmen im Rückspiegel':['lead',{R:'Leitmotiv',L:'Tonart-Motor'}],'Vier Uhr morgens':['lead',{R:'Leitmotiv',B:'Leitmotiv reduziert'}],'Schwerkraft aus':['lead',{R:'Hymnen-Linie',B:'Leitmotiv'}],'Pfützen springen':['mallets',{R:'Pendel'}],'Hochzeit am See':['violin',{R:'Leitmotiv'}],'Der Uhrmacher und die Zeit':['mallets',{S:'Leitmotiv reduziert',R:'Leitmotiv'}],'Störsignal':['lead',{R:'Stotter-Hook'}]});
-/** die neuen bekommen in der Liste ein kleines Zeichen */
-const NEUE=new Set(KATALOG.slice(NEU_AB).map(k=>k[0]));

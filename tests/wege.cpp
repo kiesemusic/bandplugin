@@ -10,7 +10,7 @@ int main()
     int schlecht = 0; for (int i = 0; i < iCount; ++i)
     {
         printf ("%-14s", instId (i)); for (double len : { .25, .5, 1., 2., 4. }) { int wirkt = 0, frueh = 0, n = patCount (i); double sum = 0; for (int p = 0; p < n; ++p) { auto A = plan (i, p, 0, false), B = plan (i, p, len, false); double t = 1e9; for (auto& x : A) if (! B.count (x)) t = std::min (t, x.first / 48.); for (auto& x : B) if (! A.count (x)) t = std::min (t, x.first / 48.); if (t < 1e8) { ++wirkt; sum += (32 - t) / 4; if (t < 32 - std::ceil (len) * 4 - .01) ++frueh; } } printf ("  %4.2f: %2d/%2d ab %.2f%s", len, wirkt, n, wirkt ? sum / wirkt : 0, frueh ? " ZU FRUEH" : ""); schlecht += frueh; }
-        int fremd = 0, fehlt = 0; for (int p = 0; p < patCount (i); ++p) { auto B = plan (i, p, 0, true); int gut = 0; for (auto& x : B) if (x.first < 32 * 48) { if ((x.first / 48.) - 4 * std::floor (x.first / 192.) == 1.) ++gut; else ++fremd; } if (gut < 8) ++fehlt; } printf ("  | ersetzt: fremd %d, fehlt %d\n", fremd, fehlt); schlecht += fremd + fehlt;
+        int fremd = 0, fehlt = 0; /* Sound FX und Beats haben keine Noten zum Ersetzen */ for (int p = 0; p < (istEffekt (i) ? 0 : patCount (i)); ++p) { auto B = plan (i, p, 0, true); int gut = 0; for (auto& x : B) if (x.first < 32 * 48) { if ((x.first / 48.) - 4 * std::floor (x.first / 192.) == 1.) ++gut; else ++fremd; } if (gut < 8) ++fehlt; } printf ("  | ersetzt: fremd %d, fehlt %d\n", fremd, fehlt); schlecht += fremd + fehlt;
     }
     printf ("Fehler %d\n", schlecht); return schlecht != 0;
 }

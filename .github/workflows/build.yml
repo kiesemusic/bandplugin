@@ -50,6 +50,13 @@ jobs:
           path: paket
           run-id: 52092383649
           github-token: ${{ github.token }}
+      - name: Sechstes Paket holen
+        uses: actions/download-artifact@v4
+        with:
+          name: Band-Architect-Samples-6
+          path: paket
+          run-id: 52339606656
+          github-token: ${{ github.token }}
       - name: Bauen und pruefen
         shell: pwsh
         run: ./tools/windows.ps1

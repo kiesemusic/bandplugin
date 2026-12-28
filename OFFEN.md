@@ -13,3 +13,5 @@
 12. Genauer zu 11: Laeuft nichts, spielt der Einfachklick NUR das Pattern allein. Laeuft die Session schon, tauscht der Einfachklick es in die laufende Session ein. Doppelklick uebernimmt immer fest.
 13. Bestehende Werks-Sessions durchgehen: neue Instrumente ergaenzen, wo es Sinn hat (WERK erhoehen, geaenderte bleiben).
 14. DEV/Edit Mode: Schieber fuer Schrift- und Knopfgroesse (in der Ecke), nur fuer DEV, je Rechner gespeichert (4K im Studio kleiner, Laptop normal).
+
+Stand Build 38 (1.6.0): Punkte 1 bis 14 umgesetzt. Neu: Source/core/Extra.cpp (Kino Drums, Sound FX, Beats), Paket 6 (tools/pakete/paket6.py, Zweig samples), stories3.js (fuenf Sessions, Zusatz fuer bestehende, WERK 9), DevUnten/devHoerPat/devNimm (Patternauswahl im Edit Mode), Stift/sesName (Umbenennen), DevGroesse (Groesse je Rechner). Vorschaubilder: tools/vorschau.sh.
