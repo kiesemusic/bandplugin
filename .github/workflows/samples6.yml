@@ -1,0 +1,25 @@
+name: Sample-Paket 6
+on:
+  push:
+    branches: [samples]
+    paths: ['samples6/sha256']
+permissions:
+  contents: read
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y flac
+          mkdir out && cp CREDITS.md out/
+          for f in samples6/u_*.flac; do flac -s -d -c --force-raw-format --endian=little --sign=signed $f; done > out/BandArchitect_6.bapack
+          ls -la out
+          test "$(sha256sum out/BandArchitect_6.bapack | cut -c1-64)" = "$(cat samples6/sha256)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Band-Architect-Samples-6
+          path: out
+          compression-level: 1
+          retention-days: 90

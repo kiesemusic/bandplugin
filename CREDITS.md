@@ -1,6 +1,6 @@
 # Samples und Bausteine
 
-Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `BandArchitect_3.bapack` und `BandArchitect_5.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
+Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `BandArchitect_3.bapack`, `BandArchitect_5.bapack` und `BandArchitect_6.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
 
 | Instrument | Quelle | Lizenz |
 |---|---|---|
@@ -34,7 +34,11 @@ Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `B
 | Ukulele | FreePats, aufgenommen von Mateusz Dąbrowski | CC0 1.0 |
 | Akkordeon | FreePats, Button accordion HN, aufgenommen von Jeff Stauffer | CC0 1.0 |
 | Rassel, Spielzeug-Tamburin, Spielzeug-Shaker | Signature Sounds, Childrens Toys | CC0 1.0 |
+| Harfe | Versilian Studios, VCSL (Concert Harp) | CC0 1.0 |
+| Kino Drums | Versilian Studios, VCSL (Bass Drums, Toms, Frame Drums, Timpani, Gong, Anvil, Brake Drums, Suspended Cymbal, Slapstick), geschichtet und mit berechneten Räumen versehen | CC0 1.0 |
+| Beats | eigens gebaut aus Geräuschsynthese und stark bearbeiteten Schlaggeräuschen aus Versilian Studios, VCSL | CC0 1.0 |
+| Sound FX | eigens synthetisiert, einzelne Schichten aus Versilian Studios, VCSL (Gong, Anvil, Brake Drum, Bass Drum, Suspended Cymbal) | CC0 1.0 |
 | Drums elektronisch | eigens synthetisiert | - |
 | Pads, Leads, Plucks, Arpeggios, Synth-Bass, Pulses, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
 
-Schrift: Manrope (SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
+Schriften: Manrope und Montserrat (beide SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
