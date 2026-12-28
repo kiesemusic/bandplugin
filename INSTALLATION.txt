@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.0 - Testversion fuer Windows
+BAND ARCHITECT 1.1 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -67,8 +67,14 @@ AKKORDE (Tab "Song")
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
 
 KIESE
-Klick oeffnet sofort sein Instrument. Ziehen dreht den Stuhl.
-Im Studio Woerter tippen: MOSH, DISCO, BYE, GHOST, PIZZA, MINI, BALD, COMEHERE und danach GOAWAY. Dafuer muss das Plugin-Fenster angeklickt sein.
+Klick oeffnet sein Instrument. Klick zwischen die Shorts: jedes Mal wird er wuetender, nach dem dritten Mal beginnt es von vorn. Ziehen dreht den Stuhl.
+Im Studio Woerter tippen (Plugin-Fenster vorher anklicken):
+- Auftritte: HIGHFIVE FISTBUMP SELFIE BOOP CATCH POPCORN COOKIE MAGIC DUCK FISH YOGA PAINT ALIEN FUTURE ROBOT TELEPORT DATE PROPOSAL MODEL SNEEZE SCREEN
+  ERROR BANANA EGG BUDGET TATTOO GLASSES BACKSTAGE GAIN CLICK LASER DELAY MOSH DISCO BYE GHOST PIZZA MINI BALD
+- COME holt ihn an die Scheibe, GO oder LEAVE schickt ihn zurueck. CLONE = einer mehr, KILL = Klone laufen weg.
+- Verhalten bis zum DAW-Neustart (nochmal tippen = aus): GRUMPY PARANOID DRAMA DRUMMER HUNGRY THIEF PIGEONS KNITTING COFFEE
+- Kleidung (nochmal tippen = aus): PUNK GLAM EMO COUNTRY RAVE HIPHOP WEDDING TOURIST BAVARIA MECHANIC CHEF LIFEGUARD, einzeln CAPREVERSE PROPELLER MUSCLES
+- NORMAL = Verhalten aus, DEFAULT = Original anziehen, KEEP = Look dauerhaft merken, RESTORE = gemerkten Look holen, RESET = alles auf Anfang
 
 TASTEN
 Leertaste: Reaper starten und stoppen (oder das Vorhoeren beenden) - Entf: loeschen - Strg+Z / Strg+Y - Strg+C / V / D / A
