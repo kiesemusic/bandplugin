@@ -56,6 +56,7 @@ NEU IN 1.6.3
 Edit Mode, Tabelle: neue Spalten Strophe 2, Zwischenspiel und Solo. Gestrichelt = spielt von selbst mit, Strophe 2 als leichte Variation der Strophe. Unten Schieber nach links und rechts.
 Am linken oder rechten Rand eines Felds ziehen: sein Pattern gilt auch in den Parts daneben.
 Fehlt ein Part im geladenen Song, spielt er ersatzweise auf dem Refrain und dessen Akkorden. Der Song selbst bleibt unveraendert.
+Noten: am linken oder rechten Rand ziehen aendert die Laenge, eingerastet im Raster. Umschalt: frei.
 DEV ausschalten: sind Aenderungen offen, fragt das Plugin nach.
 
 NEU IN 1.6.2
