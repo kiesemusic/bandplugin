@@ -58,6 +58,8 @@ Am linken oder rechten Rand eines Felds ziehen: sein Pattern gilt auch in den Pa
 Fehlt ein Part im geladenen Song, spielt er ersatzweise auf dem Refrain und dessen Akkorden. Der Song selbst bleibt unveraendert.
 Noten: am linken oder rechten Rand ziehen aendert die Laenge, eingerastet im Raster. Umschalt: frei.
 DEV ausschalten: sind Aenderungen offen, fragt das Plugin nach.
+Noten auf derselben Zeile ueberlappen nie: jede endet spaetestens, wo die naechste beginnt.
+Arranger: Stift im Block = eigene Noten. Tuerkis: fest in der Session gespeichert. Orange: noch nicht gespeichert. V2, V3 = Variation des Patterns.
 
 NEU IN 1.6.2
 Vollbild: Symbol oben rechts oder F11. Zurueck mit "Vollbild aus", F11 oder Esc.
