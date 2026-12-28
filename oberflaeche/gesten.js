@@ -20,7 +20,7 @@ function setz(i,qg,k){const p=J.joints[i][1],o=p<0?[0,0,0,1]:glob(p).q;sq(i,sl(l
 const DIG=['Index','Middle','Ring','Little','Thumb'];
 /** P: das Werkzeug fuer eine Haltung. Orte im Mass der Figur: Boden -18.8, Sitz etwa -13.5, Gesicht im Sitzen etwa (0,-5.2,1.2), +z zum Betrachter, +x rechts im Bild (seine linke Seite) */
 const P={};
-P.neu=()=>{P.zu=0;P.gross=0;P.auge=null;P.req=[];P.x=0;P.z=0;P.y=0;P.gier=0;P.kopf=1;P.klein=1;P.kleinUm=P.kleinAb=null;P.dunkel=0;P.licht=null;P.alpha=1;P.breit=false;P.nah=false;P.blase='';P.wackel=0;P.schatten=1;P.katze=null;P.ohneCap=false;P.kipp=0;P.weg=false;P.ton=null;P.fg=[];P.bg=[];P.figuren=[];P.arme=1;P.kleid=null;P.unscharf=0;P.kamera=null;P.wende=0;P.ohneStuhl=false;};
+P.neu=()=>{P.zu=0;P.gross=0;P.auge=null;P.req=[];P.x=0;P.z=0;P.y=0;P.gier=0;P.kopf=1;P.klein=1;P.kleinUm=P.kleinAb=null;P.dunkel=0;P.licht=null;P.alpha=1;P.breit=false;P.nah=false;P.blase='';P.wackel=0;P.schatten=1;P.katze=null;P.ohneCap=false;P.kipp=0;P.weg=false;P.ton=null;P.fg=[];P.bg=[];P.figuren=[];P.arme=1;P.kleid=null;P.unscharf=0;P.kamera=null;P.wende=0;P.ohneStuhl=false;P.look=null;P.foto=0;P.heim=0;P.hinten=null;P.truemmer=null;};
 /** Gelenk auf Winkel (Grad um die Raumachsen, wie in den Clips) */
 P.rel=(n,w,k=1)=>{const i=I[n],p=J.joints[i][1];setz(i,qm(qm(delta(p),qe(w)),GQ[i]),k);};
 /** zusaetzlich drehen */
@@ -83,7 +83,7 @@ const BAU={
  klotz:()=>quader(netz(),'#ffffff',[1,1,1])};
 const fertig={};const teil_=n=>fertig[n]||(fertig[n]=AV.netz(new Float32Array(n==='cap'?AV.J.cap:BAU[n]().v)));
 /** Requisit in dieser Haltung zeigen. an: Gelenk, an dem es haengt (Ort im Ruhemass), sonst frei im Raum der Figur */
-P.zeig=(n,o)=>{const q=qe(o.r||[0,0,0]),s=typeof o.s==='number'?[o.s,o.s,o.s]:o.s||[1,1,1],m=new Float32Array(16),X=qv(q,[s[0],0,0]),Y=qv(q,[0,s[1],0]),Z=qv(q,[0,0,s[2]]);m.set([...X,0,...Y,0,...Z,0,...o.p,1]);P.req.push({n:teil_(n),m,an:o.an?I[o.an]:-1,alfa:o.alfa==null?1:o.alfa,ton:o.ton||null,frei:!!o.frei,bild:o.bild||null});};
+P.zeig=(n,o)=>{const q=o.q||qe(o.r||[0,0,0]),s=typeof o.s==='number'?[o.s,o.s,o.s]:o.s||[1,1,1],m=new Float32Array(16),X=qv(q,[s[0],0,0]),Y=qv(q,[0,s[1],0]),Z=qv(q,[0,0,s[2]]);m.set([...X,0,...Y,0,...Z,0,...o.p,1]);P.req.push({n:typeof n==='string'?teil_(n):n,m,an:o.an?I[o.an]:-1,alfa:o.alfa==null?1:o.alfa,ton:o.ton||null,frei:!!o.frei,bild:o.bild||null});};
 /** Mitte der Faust in Ruhelage, dort haengt, was er haelt. Laengsachse eines gehaltenen Dings: vom kleinen Finger zum Daumen */
 P.griffOrt=(s,vor=.33,ab=.98)=>{auf();const[F,H]=HA[s];return plus(plus(GP[I['Hand.'+s]],F,ab),H,vor);};
 P.halte=(n,s,o={})=>{const[F,H]=HA[s],K=kreuz(F,H).map(x=>x*(s==='L'?1:-1));const up=K,fr=o.vorn==='finger'?F:H.map(x=>-x),z=norm(minus(fr,up.map(x=>x*dot(fr,up)))),x=kreuz(up,z),q=qm(qmat(x,up,z),qe(o.r||[0,0,0])),k=o.s||1,m=new Float32Array(16),p=plus(P.griffOrt(s,o.vor,o.ab),up,o.hoch||0);m.set([...qv(q,[k,0,0]),0,...qv(q,[0,k,0]),0,...qv(q,[0,0,k]),0,...p,1]);P.req.push({n:teil_(n),m,an:I['Hand.'+s],alfa:o.alfa==null?1:o.alfa,ton:null,bild:o.bild||null});};
@@ -99,4 +99,4 @@ P.miez=o=>{katzeBau();const g=qa([0,1,0],o.gier*RAD),S=o.gr||1,sz=o.sitz||0,O=[o
  const h=1.62-.02*sz+.05*(o.gang||0)*sin(o.ph*2),nk=-34*sz,rq=qe([nk,0,0]);W([0,h-.18*sz,-.25*sz],rq,KZ.r);const hals=plus([0,h-.18*sz,-.25*sz],qv(rq,[0,.95,2.2]));W(plus(hals,[0,.15,.1]),qe([-(o.kopf||[0,0])[0],(o.kopf||[0,0])[1],0]),KZ.k);
  for(const[vx,vz,a]of[[-.33,1,0],[.33,1,PI],[-.36,-.95,PI*1.5],[.36,-.95,PI*.5]]){const hint=vz<0,ph=(o.ph||0)+a,A=(o.gang||0)*30*sin(ph),kn=(o.gang||0)*34*max(0,cos(ph)),an=plus([0,h-.18*sz,-.25*sz],qv(rq,[vx,-.12,vz]));let q1=qe([A+(hint?-78*sz:0),0,0]);if(hint&&sz>.5)an[1]=max(an[1],.72);W(an,q1,KZ.b);const kp=plus(an,qv(q1,[0,-.72,0]));const vorn=!hint;W(kp,qe([A+(vorn?0:kn*.2)+kn+(hint?0:0)+(hint?-88*sz*0+(sz?90*sz-90*sz:0):0),0,0]),KZ.u);}
  const w=o.zeit||0;let p=plus([0,h-.18*sz,-.25*sz],qv(rq,[0,.18,-1.62]));for(let i=0;i<24;i++){const u=i/23;W(p,[0,0,0,1],KZ.s);const a=mx(mx(.5,1.5,u)+.25*sin(w*1.7+u*2.4),-.15+.2*u,sz),b=.35*sin(w*1.3+u*3)+sz*1.6*u;p=plus(p,[sin(b)*.107,sin(a)*.107,-cos(a)*cos(b)*.107]);if(sz)p[1]=max(p[1],.2);}};
-return{P,auf,rise,puls,hupf,mx,cl,BAU,teil_,N0,zuf,W:{netz,drehk,kugel,quader,rohr,bogen,tri,T,hex,qe,qv,qm,qa,plus,minus,norm},I,glob,setz,delta};})();
+return{qzu,qmat,kreuz,dot,P,auf,rise,puls,hupf,mx,cl,BAU,teil_,N0,zuf,W:{netz,drehk,kugel,quader,rohr,bogen,tri,T,hex,qe,qv,qm,qa,plus,minus,norm},I,glob,setz,delta};})();

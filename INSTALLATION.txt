@@ -67,13 +67,13 @@ AKKORDE (Tab "Song")
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
 
 KIESE
-Klick oeffnet sein Instrument. Klick zwischen die Shorts: jedes Mal wird er wuetender, nach dem dritten Mal beginnt es von vorn. Ziehen dreht den Stuhl.
+Klick oeffnet sein Instrument. Klick zwischen die Shorts: jedes Mal wird er wuetender, nach dem dritten Mal beginnt es von vorn. Ziehen dreht den Stuhl. Strg und Ziehen schiebt ihn samt Stuhl durchs Studio.
 Im Studio Woerter tippen (Plugin-Fenster vorher anklicken):
 - Auftritte: HIGHFIVE FISTBUMP SELFIE BOOP CATCH POPCORN COOKIE MAGIC DUCK FISH YOGA PAINT ALIEN FUTURE ROBOT TELEPORT DATE PROPOSAL MODEL SNEEZE SCREEN
-  ERROR BANANA EGG BUDGET TATTOO GLASSES BACKSTAGE GAIN CLICK LASER DELAY MOSH DISCO BYE GHOST PIZZA MINI BALD
+  ERROR BANANA EGG BUDGET TATTOO GLASSES BACKSTAGE GAIN CLICK DELAY MOSH DISCO BYE GHOST PIZZA MINI BALD
 - COME holt ihn an die Scheibe, GO oder LEAVE schickt ihn zurueck. CLONE = einer mehr, KILL = Klone laufen weg.
 - Verhalten bis zum DAW-Neustart (nochmal tippen = aus): GRUMPY PARANOID DRAMA DRUMMER HUNGRY THIEF PIGEONS KNITTING COFFEE
-- Kleidung (nochmal tippen = aus): PUNK GLAM EMO COUNTRY RAVE HIPHOP WEDDING TOURIST BAVARIA MECHANIC CHEF LIFEGUARD, einzeln CAPREVERSE PROPELLER MUSCLES
+- Kleidung (nochmal tippen = aus): PUNK GLAM EMO COUNTRY RAVE HIPHOP WEDDING TOURIST BAVARIA MECHANIC CHEF LIFEGUARD GIRL, einzeln PROPELLER MUSCLES
 - NORMAL = Verhalten aus, DEFAULT = Original anziehen, KEEP = Look dauerhaft merken, RESTORE = gemerkten Look holen, RESET = alles auf Anfang
 
 TASTEN
