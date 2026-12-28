@@ -6,9 +6,9 @@ if(BA_STATISCH)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 if(WIN32)
-    project(BandArchitect VERSION 1.4.4 LANGUAGES C CXX RC)
+    project(BandArchitect VERSION 1.5.0 LANGUAGES C CXX RC)
 else()
-    project(BandArchitect VERSION 1.4.4 LANGUAGES C CXX ASM)
+    project(BandArchitect VERSION 1.5.0 LANGUAGES C CXX ASM)
 endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,7 +33,7 @@ else()
     set(BA_FORMATE VST3 Standalone)
 endif()
 juce_add_plugin(BandArchitect
-    COMPANY_NAME "KieseMusic" COMPANY_WEBSITE "https://www.kiesemusic.de" BUNDLE_ID "de.kiesemusic.bandarchitect" PRODUCT_NAME "Band Architect"
+    COMPANY_NAME "KieseMusic" COMPANY_WEBSITE "https://www.kiesemusic.de" BUNDLE_ID "de.kiesemusic.bandarchitect" PRODUCT_NAME "Session Director"
     PLUGIN_MANUFACTURER_CODE Kmus PLUGIN_CODE Kba1 FORMATS ${BA_FORMATE} IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE NEEDS_MIDI_OUTPUT FALSE VST3_CATEGORIES Instrument
     NEEDS_WEBVIEW2 TRUE NEEDS_WEB_BROWSER TRUE COPY_PLUGIN_AFTER_BUILD FALSE)
 juce_generate_juce_header(BandArchitect)

@@ -1,4 +1,4 @@
-// Stories ab 0.7: neue Genres und neue Instrumente. Gleiches Format wie KATALOG in daten.js
+// Sessions ab 0.7: neue Genres und neue Instrumente. Gleiches Format wie KATALOG in daten.js
 const PO={bassAmp:1,kit:0},SO={bassAmp:1,kit:0,kick:4,snare:4},JZ={bassAmp:0,kit:0,snare:10},CO={bassAmp:1,kit:0,kick:4,snare:9},OPER={kiese:{hall:.8,hallL:.9,hell:.4}};
 KATALOG.push(
 // ---- Ballade
@@ -78,7 +78,7 @@ KATALOG.push(
 ['Die Mondkönigin','Märchen und Fantasy','Episch Sehnsüchtig',.74,'Am F C G','62-86',{kino:90,snd:OPER},'choir@74^ Einsame Stimme|Sopran über Akkorden|Leises Uh|P:Vorhalte|L:Getragene Hymne;mallets(Glockenspiel)@56 Sterne|Oktav-Glanz|Tropfen;ensemble@76 Fließende Linien|Hymne mit Melodie|Tremolo|P:Anschwellend|L:Treibende Hymne;woodwinds(Oboe)@64 -|Gegenlinie|Singende Linie;orchbrass(Weicher Choral)@62 -|Gänsehaut-Fläche|Leise Gegenlinie|L:Hymne;kontrabass -|Lange Grundtöne|Lange Grundtöne;kiese@48 -|Ferne Oper|Oper im Nebel'],
 ['Zuckerwerkstatt','Märchen und Fantasy','Fröhlich Verträumt',.60,'C Am Dm G','104-132',{kino:50},'mallets(Glockenspiel)@66^ Achtel-Muster|Hook|Glissando;woodwinds@70 Staccato-Achtel|Hüpfende Akkorde|Märchenlauf;ensemble@70 Pizzicato|Achtel mit Akzenten|Pizzicato-Arpeggio;accordion@56 -|Polka|Balgatmen;kontrabass Pizzicato|Halbe mit Quinte|Pizzicato;percussion@60 Kinderzimmer|Schellen|Triangel;kiese@56 -|Dou-Kette|Bom läuft|L:Quatsch-Walzer'],
 );
-// neue Instrumente in den bisherigen Stories: [Name, Ergaenzung, ersetzt] 
+// neue Instrumente in den bisherigen Sessions: [Name, Ergaenzung, ersetzt] 
 const ZUSATZ=[
 ['Herzschlag','mallets(Vibraphon)@54 -|Weite Akkorde|Tropfen'],['Zwischen den Jahren','orchbrass(Hörner)@60 -|Gänsehaut-Fläche|Ferner Hornruf;mallets(Glockenspiel)@50 -|Sterne|-|L:Hook'],['Walzer allein','accordion@58 -|Chanson-Walzer|Balgatmen'],['Powerballade','orchbrass@64 -|-|-|L:Hymne'],['Heimweh nach morgen','orchbrass(Hörner)@60 -|Leise Gegenlinie|Ferner Hornruf|L:Hymne;percussion@48 -|Shaker-Achtel'],
 ['Sommerfenster','percussion@58 Shaker-Sechzehntel|Tamburin auf Zwei und Vier;ukulele@56 -|Fröhliche Achtel|Kleines Picking'],['Tanzfläche','brass(Heller Satz)@62 -|Unisono-Hook|Weiche Backings;percussion@56 Latin komplett|Shaker-Sechzehntel'],['Tagtraum','epiano(Rhodes)@60 -|Weiche Akkorde|Verträumte Fragen'],['Nachtbus','epiano(Rhodes)@58 -|Synkopen|Verträumte Fragen'],['Funkelschuh','brass@72 Antwort auf der Vier|Funk-Sechzehntel|Weiche Backings|L:Unisono-Hook;percussion@56 -|Conga-Tumbao|Tamburin auf Zwei und Vier'],['Strandkorb','brass@62 -|Offbeat-Stiche|Weiche Backings;percussion@58 Bongo-Martillo|Tropen|Shaker-Achtel'],['Alle zusammen','brass(Heller Satz)@64 -|Knackige Stöße|-|P:Anschwellen und Stich|L:Unisono-Hook;percussion@58 Stampfen und Klatschen|Claps auf Zwei und Vier'],['Größer als wir','mallets(Glockenspiel)@54 -|Hook|Sterne;orchbrass@58 -|-|-|L:Hymne'],['Indie-Sommer','percussion@54 -|Tamburin auf Zwei und Vier;mallets(Glockenspiel)@50 -|Kleine Melodie'],
@@ -89,9 +89,9 @@ const ZUSATZ=[
 ['Ewig Achtziger','brass(Sax-Satz)@54 -|-|Melodie im Satz|L:Unisono-Hook'],['VHS-Sonnenuntergang','epiano(Rhodes)@56 -|Weiche Akkorde|Verträumte Fragen'],['Inselabend','percussion@58 Bongo-Martillo|Tropen|Shaker-Achtel;ukulele@54 -|-|Kleines Picking'],['Kathedrale aus Licht','mallets(Röhrenglocken)@46 -|-|-|L:Glockenschläge','organ(Kirchenorgel)>churchorgan','@58 -|Anschwellend|Gehaltene Akkorde>@54 -|Volle Akkorde|Hohe Stimmen'],['Atemzug','woodwinds(Klarinette)@54 -|Singende Linie|Gegenlinie'],
 ['Milchkaffee','brass(Gestopfte Trompete)@54 -|-|Trompete singt','piano^ Synkopen|Synkopen|Glocken-Motiv>epiano(Rhodes)^ Müder Swing|Neo-Soul|Verträumte Fragen'],['Hausaufgaben','mallets(Vibraphon)@54 -|Kleine Melodie|Tropfen'],['Dachgarten','epiano(Wurlitzer)@58 -|Müder Swing|Weiche Akkorde'],
 ];
-for(const[n,dazu,...er]of ZUSATZ){const k=KATALOG.find(k=>k[0]===n);if(!k){(window.STORYFEHLER=window.STORYFEHLER||[]).push('Zusatz '+n);continue;}for(const e of er){const[a,b]=e.split('>');if(!k[7].includes(a))(window.STORYFEHLER=window.STORYFEHLER||[]).push('Ersatz '+n+' '+a);k[7]=k[7].replace(a,b);}k[7]+=';'+dazu;}
+for(const[n,dazu,...er]of ZUSATZ){const k=KATALOG.find(k=>k[0]===n);if(!k){(window.WERKFEHLER=window.WERKFEHLER||[]).push('Zusatz '+n);continue;}for(const e of er){const[a,b]=e.split('>');if(!k[7].includes(a))(window.WERKFEHLER=window.WERKFEHLER||[]).push('Ersatz '+n+' '+a);k[7]=k[7].replace(a,b);}k[7]+=';'+dazu;}
 
-// ---- Basic Key Patterns in Stories: voll in Refrain und Bridge, in der Strophe nur die reduzierte Form
+// ---- Basic Key Patterns in Sessions: voll in Refrain und Bridge, in der Strophe nur die reduzierte Form
 const BST={"Letzter Brief":["violin",{"R":"Leitmotiv"}],
 "Wenn du gehst":["gtr",{"B":"Glockenruf (Clean)"}],
 "Powerballade":["gtr",{"B":"Glockenruf (Clean)"}],

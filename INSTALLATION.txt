@@ -1,12 +1,15 @@
-BAND ARCHITECT 1.4.4 - Testversion fuer Windows
+SESSION DIRECTOR 1.5.0 (frueher Band Architect) - Testversion fuer Windows
 
-1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
-2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
-   Alle bisherigen Sample-Dateien und BandArchitect_Kiese.km bleiben, wo sie sind (unveraendert).
-   Wer die grosse Datei BandArchitect_Komplett.bapack benutzt, legt BandArchitect_5.bapack einfach daneben und packt auf Wunsch neu.
-   Alles in einer Datei: im Tab "Song" unter "Drucken" "Alles in eine grosse Datei packen". Das schreibt BandArchitect_Komplett.bapack
-   in denselben Ordner (braucht 2,8 GB Platz), danach koennen die einzelnen Dateien geloescht werden.
-3. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen. Projekte aus 0.2 werden uebernommen.
+1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
+   Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
+2. In Reaper: Optionen > Einstellungen > Plug-ins > VST > Neu scannen.
+3. Sample-Dateien: nichts zu tun. Sie heissen weiter BandArchitect....bapack und duerfen in Dokumente\KieseMusic\Band Architect liegen bleiben.
+   Wer sie umziehen will, legt sie nach Dokumente\KieseMusic\Session Director. Das Plugin sucht in beiden Ordnern.
+4. Stories heissen jetzt Sessions. Beim ersten Start werden Stories, DEV-Daten und eigene Drums nach Dokumente\KieseMusic\Session Director kopiert,
+   die alten Dateien bleiben liegen. Session-Dateien enden auf .session, alte .bastory-Dateien lassen sich weiter importieren.
+
+START
+Die Start-Animation laeuft einmal je Start von Reaper. Klick oder Taste ueberspringt sie. Danach kommt Kiese herein und setzt sich.
 
 FENSTER
 Frei in Breite und Hoehe ziehbar. Die Linie zwischen oben und Song und die Linie zwischen Spurnamen und Takten lassen sich verschieben, Doppelklick stellt sie zurueck.
@@ -18,26 +21,26 @@ Uebergaenge: in der Spur vor einem Teilwechsel nach links ziehen. Ab dort bereit
   Ganz nach rechts = kein Uebergang. Doppelklick oder Rechtsklick = die Engine entscheidet wieder selbst (gestrichelt).
 
 MIX JE SONGTEIL
-Im Mixer rechts bei "Mix fuer" einen Songteil waehlen. Regler zeigen dann nur Plus und Minus zum Mix des ganzen Songs und gehen in der Story mit.
+Im Mixer rechts bei "Mix fuer" einen Songteil waehlen. Regler zeigen dann nur Plus und Minus zum Mix des ganzen Songs und gehen in der Session mit.
 Songteile im Song anfassen und ziehen verschiebt sie, die Raender verlaengern und kuerzen. Bloecke, Intensitaet und Uebergaenge folgen.
 
 VORHOEREN
 Ein Klick auf ein Pattern spielt sofort in Schleife, Doppelklick legt es in den Song oder ersetzt die gewaehlten Bloecke.
-Karten, Instrumente und Stories lassen sich in den Song ziehen. Unter die letzte Spur gezogen entsteht eine eigene zweite Spur.
-Klick auf einen Songteil spielt ihn in Schleife (in Reaper mit Zeitauswahl), noch ein Klick beendet sie. Die Schleife bleibt an, auch wenn du Patterns oder Stories durchhoerst.
+Karten, Instrumente und Sessions lassen sich in den Song ziehen. Unter die letzte Spur gezogen entsteht eine eigene zweite Spur.
+Klick auf einen Songteil spielt ihn in Schleife (in Reaper mit Zeitauswahl), noch ein Klick beendet sie. Die Schleife bleibt an, auch wenn du Patterns oder Sessions durchhoerst.
 
 SONGTEILE (Tab "Song")
 Erkennt der Chord Detector Songteile, liegen sie grau auf der Timeline. Klick uebernimmt einen, "Alle uebernehmen" alle, "Nur Luecken fuellen" laesst deine Teile stehen.
-Story ziehen: Unten erscheinen zwei grosse Bereiche, oben "Ganzer Song", darunter jeder Songteil. "Clear All" neben "Setlist" leert den Song, Akkorde und Songteile bleiben. Strg+Z holt alles zurueck.
+Session ziehen: Unten erscheinen zwei grosse Bereiche, oben "Ganzer Song", darunter jeder Songteil. "Clear All" neben "Setlist" leert den Song, Akkorde und Songteile bleiben. Strg+Z holt alles zurueck.
 Dasselbe gilt fuer "Teile vorschlagen" und "Aus Reaper-Regionen".
 Griffe links und rechts am Teil aendern die Laenge, auch ueber den Zeilenumbruch hinweg. Ziehen in der Mitte verschiebt den Teil mit allem darunter.
 Alt+Klick auf einen Teil schneidet ihn dort. Unten fuer den gewaehlten Teil: Art, Laenge (-4, -1, +1, +4), Teilen, Loeschen.
 
-STORIES ALS DATEIEN
-Dokumente\KieseMusic\Band Architect\Stories\<Genre>\<Name>.bastory
-- Speichern: Diskettensymbol oben (ganzer Song mit Mix) oder auf der Story-Seite. "Ueberschreiben" behaelt den Platz, der Name ist frei.
+SESSIONS ALS DATEIEN
+Dokumente\KieseMusic\Session Director\Sessions\<Genre>\<Name>.session
+- Speichern: Diskettensymbol oben (ganzer Song mit Mix) oder auf der Session-Seite. "Ueberschreiben" behaelt den Platz, der Name ist frei.
 - Weitergeben: einfach die Datei schicken. Dateien im Ordner erscheinen nach wenigen Sekunden von selbst, oder ueber + importieren.
-- Geaenderte Stories werden von spaeteren Fassungen nicht ueberschrieben.
+- Geaenderte Sessions werden von spaeteren Fassungen nicht ueberschrieben.
 
 DEV-MODUS (Knopf DEV oben rechts, bleibt an, bis du ihn ausschaltest)
 Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, oben kommt der Reiter "Edit Mode" dazu.
@@ -48,14 +51,14 @@ Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die 
 EDIT MODE
 Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, TESTING, DONE, DELETE.
 Alles bleibt von selbst als Entwurf liegen. Speichern (Strg+S), TESTING oder DONE uebernimmt den Stand fuer alle Projekte. DELETE loescht nichts, es merkt nur vor.
-Oben die Story als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Part auf Part ziehen tauscht die beiden.
-Oben rechts der Mixer der ganzen Story. Klick auf einen Part (Ueberschrift): unten sein eigener Mix als Plus und Minus. Alles wird sofort gesichert.
+Oben die Session als Tabelle: Parts und Felder ziehen, mit Strg kopieren, Strg+C / X / V, Entf = Pause. Part auf Part ziehen tauscht die beiden.
+Oben rechts der Mixer der ganzen Session. Klick auf einen Part (Ueberschrift): unten sein eigener Mix als Plus und Minus. Alles wird sofort gesichert.
 Linien zwischen den Bereichen sind verschiebbar, Doppelklick stellt zurueck. Pfeil neben dem Plus klappt die Liste ein.
-Akkordfelder oben: anklicken und tippen, ziehen sortiert um, Pfeile transponieren. "Im Song hoeren": Reaper laeuft durch, jede angeklickte Story spielt sofort mit.
+Akkordfelder oben: anklicken und tippen, ziehen sortiert um, Pfeile transponieren. "Im Song hoeren": Reaper laeuft durch, jede angeklickte Session spielt sofort mit.
 Einspielen: Spur in Reaper scharf schalten, Monitoring an, Feld anklicken, spielen. Taste R: ein Takt Einzaehler, drei Durchgaenge ueber C G Am F Ab Bb C C.
 Noten: Doppelklick setzt oder loescht, ziehen verschiebt, Oberkante = Anschlag, rechte Kante = Laenge, rechts ziehen = mehrere, Pfeile = Ton und Zeit,
 Zifferntasten = Artikulation, Q = Quantisieren, Leertaste = Play, Strg+Z / Y.
-UEBERGABE: Edit Mode > Liste > "Uebergabe packen" schreibt Dokumente\KieseMusic\Band Architect\Uebergabe.zip. Diese Datei zurueckschicken.
+UEBERGABE: Edit Mode > Liste > "Uebergabe packen" schreibt Dokumente\KieseMusic\Session Director\Uebergabe.zip. Diese Datei zurueckschicken.
 
 NOTEN-EDITOR
 Strg+Mausrad: Breite, Alt+Mausrad: Hoehe, Mausrad und Umschalt+Mausrad: schieben. Dunkle Zeilen liegen ausserhalb der Tonleiter und sind erlaubt.
@@ -68,10 +71,10 @@ Basic Key Patterns spielen immer dieselbe Figur in der Grundtonart, egal welcher
 Grundtonart: grosser runder Knopf oben rechts im Tab "Song". Ohne Wahl erkennt das Plugin sie aus den Akkorden.
 Im Edit Mode: Pattern unter "Basic Key" waehlen, Grundtonart und Laenge des Motivs einstellen, dann aufnehmen (kein Lernpattern noetig).
 Aus allen Durchgaengen mit Haken entsteht der Durchschnitt. Dasselbe Motiv in Moll einspielen: dann nimmt das Plugin fuer Moll diese Fassung, sonst rechnet es um.
-Viele Werk-Stories benutzen sie in Refrain und Bridge, einzelne reduziert in der Strophe. Eigene und geaenderte Stories bleiben unberuehrt.
+Viele Werk-Sessions benutzen sie in Refrain und Bridge, einzelne reduziert in der Strophe. Eigene und geaenderte Sessions bleiben unberuehrt.
 
 EIGENE KICKS UND SNARES
-WAV-Dateien nach Dokumente\KieseMusic\Band Architect\Eigene Drums\Kicks oder \Snares legen, dann Drums > Instrument Mixer > Kick oder Snare anklicken.
+WAV-Dateien nach Dokumente\KieseMusic\Session Director\Eigene Drums\Kicks oder \Snares legen, dann Drums > Instrument Mixer > Kick oder Snare anklicken.
 Dort laesst sich jede Trommel einzeln aus jedem Set nehmen, auch aus allen elektronischen.
 
 INSTRUMENTE UND SPUREN
@@ -88,6 +91,7 @@ AKKORDE (Tab "Song")
 - Tempo geaendert? Die Akkorde bleiben auf ihren Takten. "Neu einlesen" uebernimmt die Zeiten des Chord Detectors beim jetzigen Tempo.
 - MIDI-Spur: Spur mit Akkorden per Send auf diese Spur, Song einmal abspielen, danach kennt die Band die Wechsel vorher.
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
+- Akkord in einem Refrain (oder einem anderen Teil, der sich wiederholt) geaendert? Unten erscheint "Fuer alle Refrains" oder "Nur hier".
 
 KIESE
 Klick oeffnet sein Instrument. Klick zwischen die Shorts: jedes Mal wird er wuetender, nach dem dritten Mal beginnt es von vorn. Ziehen dreht den Stuhl. Strg und Ziehen schiebt ihn samt Stuhl durchs Studio.
@@ -107,4 +111,4 @@ Strg+Mausrad: Zoom - rechte Maustaste ziehen: mehrere Bloecke waehlen - Strg+Kli
 Die Oberflaeche braucht Microsoft WebView2 (in Windows 11 enthalten).
 
 STARTET LANGSAM?
-%APPDATA%\KieseMusic\BandArchitect_Start.txt zeigt, welcher Schritt beim Oeffnen wie lange gedauert hat. Diese Datei bitte schicken.
+%APPDATA%\KieseMusic\SessionDirector_Start.txt zeigt, welcher Schritt beim Oeffnen wie lange gedauert hat. Diese Datei bitte schicken.

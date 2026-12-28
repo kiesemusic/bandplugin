@@ -1,4 +1,4 @@
-// Band Architect - DSP-Bausteine ohne Fremdabhaengigkeiten
+// Session Director - DSP-Bausteine ohne Fremdabhaengigkeiten
 #pragma once
 #include <cmath>
 #include <cstdint>

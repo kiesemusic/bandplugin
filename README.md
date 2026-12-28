@@ -1,4 +1,4 @@
-# Band Architect
+# Session Director
 
 Akkordgesteuerte Band als VST3-Plugin von KieseMusic: E-Gitarre, Piano, Akustikgitarre, Bass, Drums, Streicher, Bläser, Mallets, Percussion, Synthies, Orgel und mehr spielen zu den Akkorden des Songs, mit vorausschauenden Überleitungen.
 

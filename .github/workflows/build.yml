@@ -1,4 +1,4 @@
-# Baut Band Architect fuer Windows (VST3) und prueft es dort mit dem echten Sample-Paket. Startet nur, wenn sich BUILDNUMMER aendert oder von Hand.
+# Baut Session Director fuer Windows (VST3) und prueft es dort mit dem echten Sample-Paket. Startet nur, wenn sich BUILDNUMMER aendert oder von Hand.
 name: Windows-Build
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
         run: ./tools/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: Band-Architect-Windows-VST3
+          name: Session-Director-Windows-VST3
           path: out
       - uses: actions/upload-artifact@v4
         if: always()

@@ -8,7 +8,7 @@ class BandProcessor : public juce::AudioProcessor, private juce::Timer
 {
 public:
     BandProcessor(); ~BandProcessor() override;
-    const juce::String getName() const override { return "Band Architect"; }
+    const juce::String getName() const override { return "Session Director"; }
     bool acceptsMidi() const override { return true; } bool producesMidi() const override { return false; } double getTailLengthSeconds() const override { return 3.0; }
     int getNumPrograms() override { return 1; } int getCurrentProgram() override { return 0; } void setCurrentProgram (int) override {} const juce::String getProgramName (int) override { return {}; } void changeProgramName (int, const juce::String&) override {}
     bool isBusesLayoutSupported (const BusesLayout& l) const override { return l.getMainOutputChannelSet() == juce::AudioChannelSet::stereo(); }
@@ -16,7 +16,7 @@ public:
     void getStateInformation (juce::MemoryBlock&) override; void setStateInformation (const void*, int) override; juce::AudioProcessorEditor* createEditor() override; bool hasEditor() const override { return true; } juce::VST3ClientExtensions* getVST3ClientExtensions() override { return &reaper; }
     // ---- Oberflaeche
     bool einlegen (const juce::File& f) const { return reaper.legeEin (f); }
-    void vonUI (const juce::String& t, const juce::var& d); std::function<void (const juce::String&, const juce::var&)> anUI; std::function<void (const juce::Array<juce::File>&)> gedruckt; juce::var startDaten(); static juce::File ordner(); void storyImport (const juce::Array<juce::File>&); juce::var liveDaten(); juce::var akkordDaten(); juce::Array<juce::File> letzterDruck;
+    void vonUI (const juce::String& t, const juce::var& d); std::function<void (const juce::String&, const juce::var&)> anUI; std::function<void (const juce::Array<juce::File>&)> gedruckt; juce::var startDaten(); static juce::File ordner(); void umzug(); void umzug (const juce::File& alt, const juce::File& neu); void storyImport (const juce::Array<juce::File>&); juce::var liveDaten(); juce::var akkordDaten(); juce::Array<juce::File> letzterDruck;
     /** oeffnet die Sample-Pakete im Hintergrund */ void ladePaket (const juce::Array<juce::File>&, bool vomNutzer = false); bool laedtPaket() const { return laedt; } /** nur fuer Tests: wartet, bis alles offen ist */ void warteAufPaket(); void notiere (const juce::String&); /** Dateiarbeit laeuft immer hier, nie im Fenster-Faden */ template <class F> void imHintergrund (F f) { dateiFaden.addJob (std::move (f)); } bool paketDa() const { return pack.ok(); } bool paket2Da() const { return pack2.ok(); } bool paket3Da() const { return pack3.ok(); } bool paket4Da() const { return pack4.ok(); } bool paket5Da() const { return pack5.ok(); } ReaperBruecke reaper;
 private:
     void timerCallback() override; void lesen (const juce::var& k); void planen(); void sucheAkkorde(); void warm(); void drucken (double a, double b); juce::String paketText() const; std::vector<ba::Chord> zellen(); void sichereMidi(); void klangLesen (ba::Settings&, int, const juce::var&, const juce::var&); void noten (const juce::var&); bool scanne (bool immer); void uebernimmPaket(); void packeKomplett(); std::atomic<bool> packt { false }; void eigenerListenlauf(); void dateiSchreiben (const juce::var&); juce::var spektrum(); std::shared_ptr<const ba::Eigen> eigenerSchlag (const juce::String& ord, const juce::String& name); static juce::var eigeneListe(); void spiel (int an);

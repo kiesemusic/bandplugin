@@ -37,4 +37,4 @@ Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `B
 | Drums elektronisch | eigens synthetisiert | - |
 | Pads, Leads, Plucks, Arpeggios, Synth-Bass, Pulses, Orgel | eigene Klangerzeugung im Plugin, keine Samples | - |
 
-Schrift: Manrope (SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
+Schriften: Manrope und Montserrat (beide SIL Open Font License). Oberfläche: Preact (MIT) und htm (Apache 2.0). Framework: JUCE 8 (AGPLv3 oder kommerzielle Lizenz).
