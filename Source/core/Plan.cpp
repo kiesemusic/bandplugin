@@ -18,7 +18,7 @@ std::shared_ptr<Plan> Planner::build (const Settings& s, const std::vector<Chord
             bars = (int) C.size() / 2; sek = sall * f; Plan T; P = &T; riff.clear(); if (b.inst != iGtr) for (auto q : alle) { if (q.t < ra * 4 - 1e-6 || q.t >= rz * 4 - 1e-6) continue; q.t = (q.t - ra * 4) / f; q.d /= f; for (auto& x : q.l) x.first = (x.first - ra * 4) / f; riff.push_back (q); } base = mix (mix (wurf, 991 + (uint64_t) s.lay * 57), (uint64_t) nr * 31);
             const auto riff0 = riff; auto los = [&] { wege (sl); spiele (sl); basis (sl, T.ev[b.inst]); umkehren (sl, T.ev[b.inst]); variiere (sl, T.ev[b.inst]); bearbeite (sl, T.ev[b.inst]); }; Plan ohne; if (! VL.empty()) { ohneVL = true; los(); std::swap (ohne, T); T = Plan(); riff = riff0; ohneVL = false; } los(); for (auto& v : AN) kuendige (sl, ohne, T.ev[b.inst], v.first, v.second);
             const double off = ra * 4., gr = rz * 4.; if (b.inst == iGtr) for (auto q : riff) { q.t = q.t * f + off; q.d *= f; for (auto& x : q.l) x.first = x.first * f + off; if (q.t < gr - 1e-6) neuR.push_back (q); }
-            for (int i = 0; i < iCount; ++i) for (auto e : T.ev[i]) { e.t = e.t * f + off; e.d *= f; if (j.k) { if (e.t >= gr - 1e-6) continue; if (e.t + e.d > gr) e.d = gr - e.t; } pl->ev[i].push_back (e); } for (auto& d : T.dyn) for (auto x : d.second.p) pl->dyn[d.first].p.push_back ({ x.first * f + off, x.second });
+            for (int i = 0; i < iCount; ++i) for (auto e : T.ev[i]) { e.t = e.t * f + off; e.d *= f; if (i >= iKino) e.len *= (float) f; if (j.k) { if (e.t >= gr - 1e-6) continue; if (e.t + e.d > gr) e.d = gr - e.t; } pl->ev[i].push_back (e); } for (auto& d : T.dyn) for (auto x : d.second.p) pl->dyn[d.first].p.push_back ({ x.first * f + off, x.second });
         }
         if (b.inst == iGtr) { std::stable_sort (neuR.begin(), neuR.end(), [] (const Riff& x, const Riff& y) { return x.t < y.t; }); pl->riff = neuR; if (! fremd) alle = neuR; }
     }
@@ -31,7 +31,7 @@ std::shared_ptr<Plan> Planner::build (const Settings& s, const std::vector<Chord
 /** Eine Umkehrung weiter: Akkordtoene ruecken auf den naechsten Akkordton, Durchgangstoene um eine Terz in der Tonleiter */
 int Planner::schieb (int n, int bar, double p, int up, int inst, bool power) const
 {
-    if (! up || istSchlag (inst)) return n; static const int LO[iCount] = { 28, 21, 36, 23, 0, 28, 55, 48, 36, 24, 36, 48, 48, 40, 22, 36, 21, 40, 38, 38, 29, 48, 28, 40, 55, 40, 48, 48, 47, 36, 0, 29, 24 }, HI[iCount] = { 92, 106, 88, 55, 0, 96, 98, 88, 79, 52, 98, 100, 100, 102, 55, 96, 76, 84, 74, 84, 79, 105, 100, 84, 84, 79, 88, 96, 84, 93, 0, 86, 96 };
+    if (! up || istSchlag (inst)) return n; static const int LO[iCount] = { 28, 21, 36, 23, 0, 28, 55, 48, 36, 24, 36, 48, 48, 40, 22, 36, 21, 40, 38, 38, 29, 48, 28, 40, 55, 40, 48, 48, 47, 36, 0, 29, 24, 28, 0, 0, 0 }, HI[iCount] = { 92, 106, 88, 55, 0, 96, 98, 88, 79, 52, 98, 100, 100, 102, 55, 96, 76, 84, 74, 84, 79, 105, 100, 84, 84, 79, 88, 96, 84, 93, 0, 86, 96, 101, 0, 0, 0 };
     if (inst == iBass || inst == iKb || inst == iSBass) { for (int k = 0; k < std::abs (up); ++k) { const int m = n + (up > 0 ? 12 : -12); if (m >= LO[inst] && m <= HI[inst]) n = m; } return n; }
     const Chord& c = ch (bar, p); const auto LL = L (bar, p); const int d = up > 0 ? 1 : -1; for (int k = 0; k < std::abs (up); ++k) { int m = n; auto drin = [&] (int x) { const int q = ((x % 12) + 12) % 12; return power ? q == c.root || q == c.quint() : c.hat (x); }; if (drin (n)) { do m += d; while (! drin (m)); } else if (power) m += 6 * d; else { m = step (n, d, LL); m = step (m, d, LL); } if (m < LO[inst] || m > HI[inst]) break; n = m; } return n;
 }
@@ -42,7 +42,7 @@ void Planner::umkehren (const Slot& sl, std::vector<Ev>& E)
 }
 void Planner::spiele (const Slot& b)
 {
-    switch (b.inst) { case iGtr: gitarreRiff (b); gitarre (b); break; case iPiano: piano (b); break; case iAco: akustik (b); break; case iBass: bass (b); break; case iDrums: drums (b); break; case iEns: ensemble (b); break; case iViolin: case iViola: case iCello: solo (b); break; case iKb: kontra (b); break; case iOrg: orgel (b); break; case iChor: chor (b); break; case iKiese: kiese (b); break; default: if (istSynth (b.inst)) synth (b); else if (istNatur (b.inst)) natur (b); }
+    switch (b.inst) { case iGtr: gitarreRiff (b); gitarre (b); break; case iPiano: piano (b); break; case iAco: akustik (b); break; case iBass: bass (b); break; case iDrums: drums (b); break; case iEns: ensemble (b); break; case iViolin: case iViola: case iCello: solo (b); break; case iKb: kontra (b); break; case iOrg: orgel (b); break; case iChor: chor (b); break; case iKiese: kiese (b); break; default: if (istSynth (b.inst)) synth (b); else if (b.inst >= iKino) extra (b); else if (istNatur (b.inst)) natur (b); }
 }
 /** Timing und Anschlag schwanken zusammenhaengend, nicht zufaellig je Ton */
 void Planner::menschlich (int inst, float ms, float vs, int gr)

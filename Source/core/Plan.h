@@ -4,10 +4,11 @@
 #include "Harmony.h"
 #include <memory>
 namespace ba {
-enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iPulse, iChor, iKiese, iBrass, iOBrass, iMallet, iEP, iNylon, iUke, iBanjo, iSteel, iHarm, iAkk, iWood, iPerc, iCemb, iKirche, iCount };
-inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "pulse", "choir", "kiese", "brass", "orchbrass", "mallets", "epiano", "nylon", "ukulele", "banjo", "steel", "harmonica", "accordion", "woodwinds", "percussion", "harpsichord", "churchorgan" }; return N[i]; }
+enum Inst { iGtr, iPiano, iAco, iBass, iDrums, iEns, iViolin, iViola, iCello, iKb, iPad, iLead, iPluck, iArp, iSBass, iOrg, iPulse, iChor, iKiese, iBrass, iOBrass, iMallet, iEP, iNylon, iUke, iBanjo, iSteel, iHarm, iAkk, iWood, iPerc, iCemb, iKirche, iHarfe, iKino, iFx, iBeat, iCount };
+inline const char* instId (int i) { static const char* N[] = { "gtr", "piano", "aco", "bass", "drums", "ensemble", "violin", "viola", "cello", "kontrabass", "pad", "lead", "pluck", "arp", "synbass", "organ", "pulse", "choir", "kiese", "brass", "orchbrass", "mallets", "epiano", "nylon", "ukulele", "banjo", "steel", "harmonica", "accordion", "woodwinds", "percussion", "harpsichord", "churchorgan", "harp", "cinedrums", "soundfx", "beats" }; return N[i]; }
 inline bool istNatur (int i) { return i >= iBrass && i < iCount; }
-inline bool istSchlag (int i) { return i == iDrums || i == iPerc; }
+inline bool istSchlag (int i) { return i == iDrums || i == iPerc || i >= iKino; }
+/** Teile der Kino Drums: 13 und 14 sind Pauken auf Grundton und Quinte. Ohne Tonhoehe und ohne Noten: Sound FX und Beats */ constexpr int kKinoTeile = 15; inline bool istEffekt (int i) { return i == iFx || i == iBeat; }
 inline bool istSynth (int i) { return i >= iPad && i <= iPulse; }
 inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
@@ -94,7 +95,7 @@ public:
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
     const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; std::vector<std::pair<int, float>> VL; bool ohneVL = false; /* Vorlaeufer: Takt vor dem Einstieg und Schlaege */ void kuendige (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1); void siebe (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1, double dichteAb); /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
-    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); void natur (const Slot&); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
+    void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); void natur (const Slot&); void extra (const Slot&); Ev& kino (int bar, double p, int teil, float vel); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }
     bool halb (int bar) const { return ! (C[(size_t) bar * 2] == C[(size_t) bar * 2 + 1]); }

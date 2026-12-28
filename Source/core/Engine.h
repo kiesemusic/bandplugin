@@ -30,7 +30,7 @@ struct Ring { static constexpr int N = 4096; std::vector<float> d; std::atomic<i
 class Engine
 {
 public:
-    const Pack* pk = nullptr; const Pack* pk2 = nullptr; const Pack* pk3 = nullptr; const Pack* pk4 = nullptr; const Pack* pk5 = nullptr; const std::vector<Smp>& hol (const std::string& n) const { auto& a = pk->get (n); if (! a.empty()) return a; if (pk2) { auto& b = pk2->get (n); if (! b.empty()) return b; } if (pk3) { auto& c = pk3->get (n); if (! c.empty()) return c; } if (pk4) { auto& d = pk4->get (n); if (! d.empty()) return d; } return pk5 ? pk5->get (n) : a; } Settings S; // S nur ueber setSettings aendern
+    const Pack* pk = nullptr; const Pack* pk2 = nullptr; const Pack* pk3 = nullptr; const Pack* pk4 = nullptr; const Pack* pk5 = nullptr; const Pack* pk6 = nullptr; const std::vector<Smp>& hol (const std::string& n) const { auto& a = pk->get (n); if (! a.empty()) return a; if (pk2) { auto& b = pk2->get (n); if (! b.empty()) return b; } if (pk3) { auto& c = pk3->get (n); if (! c.empty()) return c; } if (pk4) { auto& d = pk4->get (n); if (! d.empty()) return d; } if (pk5) { auto& f = pk5->get (n); if (! f.empty()) return f; } return pk6 ? pk6->get (n) : a; } Settings S; // S nur ueber setSettings aendern
     void prepare (double sampleRate, int maxBlock);
     void setPlan (std::shared_ptr<Plan> p) { std::shared_ptr<Plan> weg; while (lock.test_and_set (std::memory_order_acquire)) {} weg = std::move (alt); p.swap (neu); neuDa = true; lock.clear (std::memory_order_release); } // Altes wird hier freigegeben, nie im Audio-Thread
     void setSettings (const Settings& s) { while (lock.test_and_set (std::memory_order_acquire)) {} S2 = s; sDa = true; lock.clear (std::memory_order_release); }
@@ -59,7 +59,7 @@ private:
 class Buehne
 {
 public:
-    static constexpr int MAX = 8; const Pack *pk = nullptr, *pk2 = nullptr, *pk3 = nullptr, *pk4 = nullptr, *pk5 = nullptr; std::array<std::unique_ptr<Engine>, MAX> e; std::atomic<float> meter[2] {}, gr { 1 }; Ring ring; std::atomic<float> spitze { 0 }; /** Pegel vor der weichen Begrenzung */ uint64_t mund() const { uint64_t b = 0; bool d = false; for (int i = 0; i < anzahl(); ++i) { const uint64_t x = e[(size_t) i]->mund.load (std::memory_order_relaxed); d |= (x & 2) != 0; if (x & 1 && (x >> 32) >= (b >> 32)) b = x; } return b && d ? b | 2 : b; }
+    static constexpr int MAX = 8; const Pack *pk = nullptr, *pk2 = nullptr, *pk3 = nullptr, *pk4 = nullptr, *pk5 = nullptr, *pk6 = nullptr; std::array<std::unique_ptr<Engine>, MAX> e; std::atomic<float> meter[2] {}, gr { 1 }; Ring ring; std::atomic<float> spitze { 0 }; /** Pegel vor der weichen Begrenzung */ uint64_t mund() const { uint64_t b = 0; bool d = false; for (int i = 0; i < anzahl(); ++i) { const uint64_t x = e[(size_t) i]->mund.load (std::memory_order_relaxed); d |= (x & 2) != 0; if (x & 1 && (x >> 32) >= (b >> 32)) b = x; } return b && d ? b | 2 : b; }
     void prepare (double fs, int mx); /** nur aus dem Nachrichten-Thread */ void setSettings (const std::vector<Settings>& s); void setPlan (const std::vector<std::shared_ptr<Plan>>& p); void stopp() { for (int i = 0; i < anzahl(); ++i) e[(size_t) i]->stopp(); }
     int anzahl() const { return n_.load (std::memory_order_acquire); } int aktiveStimmen() const { int n = 0; for (int i = 0; i < anzahl(); ++i) n += e[(size_t) i]->aktiveStimmen(); return n; }
     /** einzeln[Schicht] = Zeiger auf iCount Stereopaare */ void process (float* L, float* R, int n, double ppq, double bpm, bool play, double la = 0, double lb = 0, float*** einzeln = nullptr);
