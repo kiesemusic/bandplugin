@@ -11,3 +11,4 @@
 10. DEV-Modus: jede Session und jedes Pattern in jedem Fenster umbenennen, Stiftsymbol an jedem Titel und jeder Ueberschrift, auch im normalen Patternfenster. (Stift auf der Patternkarte oeffnet heute den Noten-Editor: dort braucht es ein anderes Symbol, damit es keine zwei gleichen gibt.)
 11. Zu 6: Einfachklick in der unteren Pattern-/Klangauswahl spielt das Pattern sofort im gewaehlten Feld MIT der laufenden Session (Rest der Band laeuft weiter), Doppelklick ersetzt das alte Pattern im Feld, samt angepasstem Sound. FREIGABE fuer den Build erteilt (28.12. 16:56).
 12. Genauer zu 11: Laeuft nichts, spielt der Einfachklick NUR das Pattern allein. Laeuft die Session schon, tauscht der Einfachklick es in die laufende Session ein. Doppelklick uebernimmt immer fest.
+13. Bestehende Werks-Sessions durchgehen: neue Instrumente ergaenzen, wo es Sinn hat (WERK erhoehen, geaenderte bleiben).
