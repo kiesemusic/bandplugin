@@ -1,4 +1,4 @@
-BAND ARCHITECT 1.4.1 - Testversion fuer Windows
+BAND ARCHITECT 1.4.2 - Testversion fuer Windows
 
 1. Reaper schliessen. Den Ordner "Band Architect.vst3" nach C:\Program Files\Common Files\VST3 kopieren (alte Fassung ersetzen).
 2. Neue Sample-Dateien gibt es diesmal nicht. Wer BandArchitect_5.bapack noch nicht hat, legt sie zu den anderen, normalerweise Dokumente\KieseMusic\Band Architect.
@@ -75,6 +75,7 @@ Dort laesst sich jede Trommel einzeln aus jedem Set nehmen, auch aus allen elekt
 
 INSTRUMENTE UND SPUREN
 "Alle Instrumente" im Studio und "Neues Instrument" unter den Spuren oeffnen die Bibliothek. Ein Klick dort beginnt immer eine neue Spur.
+E-Gitarre und Akustikgitarre: "Doubling" direkt unter dem Instrument. Aus = eine Gitarre in der Mitte, An = zwei Gitarren links und rechts. Bei der E-Gitarre gilt das fuer jeden Sound.
 Eine vorhandene Spur weiterbearbeiten: Doppelklick auf ihren Namen oder den Pfeil daneben.
 E-Gitarre: im Instrument Mixer oben den Sound waehlen (Clean, Crunch, Rhythm, Lead), unabhaengig vom Pattern. "Wie das Pattern" ist die Vorgabe.
 

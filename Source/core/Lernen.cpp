@@ -10,16 +10,20 @@ const std::vector<std::pair<int, const char*>>& spielarten (int i)
     return i == iGtr ? gtr : i == iBass ? bass : i == iAco ? aco : i == iEns ? ens : i == iKb ? kb : i == iViolin || i == iViola || i == iCello ? solo : i == iChor ? chor : i == iBrass ? pop : istSatz (i) ? blas : leer;
 }
 int artVon (const Ev& e) { if (istStreicher (e.inst)) return e.kind == kBow ? (e.art == 1 ? 2 : e.leg ? 1 : 0) : e.art == 3 ? 4 : 3; if (istSatz (e.inst)) return e.art == 0 && e.leg ? 3 : e.art; if (e.inst == iBass) return e.art == 1 ? 1 : e.gest ? 2 : 0; return e.art; }
-void gitarrenSound (std::vector<Ev>& E, int amp, bool doppelt)
+void gitarrenSound (std::vector<Ev>& E, int amp, bool doppelt, bool doppeltS)
 {
-    if (amp <= 0) return; const bool breit = amp == 2 || amp == 3; std::vector<Ev> N; N.reserve (E.size() * 2);
+    if (amp <= 0 && ! doppeltS) return; std::vector<Ev> N; N.reserve (E.size() * 2);
+    /* dieselbe Stelle ein zweites Mal gespielt, mit eigener kleiner Ungenauigkeit */
+    auto zweite = [] (Ev z) { Rng r (mix (77 + (uint64_t) z.note, (uint64_t) std::llround (z.t * 960))); z.rnd = (uint32_t) mix (z.rnd, 4711); z.dt += r.n (.007f); z.vel = clampf (z.vel + r.n (.03f), .05f, 1.f); z.line = (uint8_t) (z.line + 1); return z; };
     for (auto e : E)
     {
-        const bool einzeln = e.art >= 5; e.amp = (uint8_t) amp;
-        if (! breit) { if (! einzeln && e.line == 1) continue; e.pan = 0; N.push_back (e); continue; } // Clean und Lead: eine Gitarre in der Mitte
-        if (! einzeln) { N.push_back (e); continue; }
-        /* einzelne Gitarre auf Crunch oder Metal: zweimal gespielt, links und rechts, mit eigener kleiner Ungenauigkeit */
-        Ev z = e; e.line = 0; e.pan = doppelt ? -.92f : 0; N.push_back (e); z.line = 1; z.pan = doppelt ? .92f : 0; if (doppelt) { Rng r (mix (77 + (uint64_t) z.note, (uint64_t) std::llround (z.t * 960))); z.rnd = (uint32_t) mix (z.rnd, 4711); z.dt += r.n (.007f); z.vel = clampf (z.vel + r.n (.03f), .05f, 1.f); } N.push_back (z);
+        const bool einzeln = e.art >= 5; const int klang = amp > 0 ? amp : e.art <= 2 ? 3 : e.art <= 4 ? 2 : e.art == 5 ? 1 : 4; if (amp > 0) e.amp = (uint8_t) amp;
+        if (klang == 2 || klang == 3) // Crunch und Rhythm: links und rechts, sonst mittig
+        {
+            if (! einzeln) { N.push_back (e); continue; } e.line = 0; e.pan = doppelt ? -.92f : 0; N.push_back (e); if (doppelt) { Ev z = zweite (e); z.pan = .92f; N.push_back (z); } continue;
+        }
+        if (! einzeln && e.line == 1) continue; e.pan = 0; if (! doppeltS) { N.push_back (e); continue; } // Clean und Lead: eine Gitarre, auf Wunsch zwei
+        e.seite = -1; N.push_back (e); Ev z = zweite (e); z.seite = 1; N.push_back (z);
     }
     E.swap (N);
 }
@@ -35,7 +39,7 @@ std::vector<Ev> stimmen (int I, int n, float vel, double len, int art, const Set
     else if (I == iChor || I == iKiese) { const int st = I == iKiese ? (n >= 62 ? 0 : n >= 57 ? 1 : n >= 50 ? 2 : 3) : n >= 67 ? 0 : n >= 60 ? 1 : n >= 52 ? 2 : 3; const bool lang = I == iKiese ? art >= 2 && len >= .7 : len >= .7; Ev& e = neu (lang ? 6 : 20 + st, 0); e.kind = lang ? kBow : kPluck; e.str = (uint8_t) st; e.rel = .3f; }
     else if (istNatur (I)) { Ev& e = neu (22, 0); e.rel = .1f; if (istSatz (I) && art == 3) { e.leg = 1; e.art = 0; e.line = 30; } }
     else { Ev& e = neu (0, 0); if (I == iBass) { e.rel = .05f; e.art = art == 1 ? 1 : 0; e.gest = art == 2 ? 1 : 0; } else if (I == iPiano) e.rel = .13f; else e.rel = .08f; }
-    if (I == iGtr) gitarrenSound (R, S.gAmp, S.gtrDbl != 0); (void) sek; return R;
+    if (I == iGtr) gitarrenSound (R, S.gAmp, S.gtrDbl != 0, S.gtrDblS != 0); (void) sek; return R;
 }
 // ------------------------------------------------------------------ Lernen
 namespace {

@@ -32,7 +32,7 @@ struct Settings
     int lay = 0; int wahl[8] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; je Trommelgruppe: 0 wie im Set, 1.. Auswahl (nur Kick und Snare), -1 eigene Datei, 100 Pop, 101 Rock, ab 110 elektronisches Set
     int vokal = -1, kVokal = -1; float cPeg[4] { 1, 1, 1, 1 }, kPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
     std::vector<Slot> band; std::vector<Part> parts; std::vector<Weg> wege; std::vector<TeilMix> tm[iCount]; float bpm = 120; int tonR = -1; bool tonM = false; /* Grundtonart, -1: aus den Akkorden */
-    int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, gAmp = 0, klang[iCount] {}; bool endlos = true;
+    int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, gtrDblS = 0 /* Doubling fuer Clean und Lead */, gAmp = 0, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
     float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
@@ -45,7 +45,7 @@ enum Kind : uint8_t { kPluck, kBow, kChoke };
 struct Bend { float t, d, w; }; // s nach Beginn, Halbtoene, Dauer
 struct Ev
 {
-    double t = 0, d = 0; float dt = 0, vel = .7f; int16_t note = 0; uint8_t kind = kPluck, inst = 0, line = 0, art = 0, str = 0, dyn = 0; int8_t up = 0; uint8_t nb = 0, leg = 0, gest = 0; float rel = .05f, tone = 0, pan = 0, sp = 0, len = 0; Bend b[4] {}; uint32_t rnd = 0; bool frei = false; uint8_t amp = 0;
+    double t = 0, d = 0; float dt = 0, vel = .7f; int16_t note = 0; uint8_t kind = kPluck, inst = 0, line = 0, art = 0, str = 0, dyn = 0; int8_t up = 0; uint8_t nb = 0, leg = 0, gest = 0; float rel = .05f, tone = 0, pan = 0, sp = 0, len = 0; Bend b[4] {}; uint32_t rnd = 0; bool frei = false; uint8_t amp = 0; int8_t seite = 0; /* E-Gitarre Clean und Lead gedoppelt: -1 links, 1 rechts */
 };
 struct Dyn { std::vector<std::pair<double, float>> p; float at (double t) const { if (p.empty()) return .6f; auto i = std::upper_bound (p.begin(), p.end(), t, [] (double x, const std::pair<double, float>& q) { return x < q.first; }); if (i == p.begin()) return p.front().second; if (i == p.end()) return p.back().second; auto j = i - 1; const float u = (float) ((t - j->first) / ba::mx (1e-6, i->first - j->first)); return j->second + (i->second - j->second) * smooth (u); } };
 struct Riff { double t, d; int k, n; float ac; bool up; std::vector<std::pair<double, int>> l; }; // k: 0 Mute, 1 Powerchord, 2 Oktave, 3 Lauf, 4 Reibung
@@ -60,7 +60,7 @@ inline int patCount (int inst) { int k = 0; for (auto& p : patterns()) k += p.in
 
 /** eine einzelne Note von Hand oder vom Keyboard: alle Stimmen, die dafuer klingen. art wie spielarten() */
 std::vector<Ev> stimmen (int inst, int note, float vel, double len, int art, const Settings& S, double sek);
-/** E-Gitarre: Sound unabhaengig vom Pattern. 0 wie das Pattern, 1 Clean, 2 Crunch, 3 Metal, 4 Lead */ void gitarrenSound (std::vector<Ev>& E, int amp, bool doppelt);
+/** E-Gitarre: Sound unabhaengig vom Pattern. 0 wie das Pattern, 1 Clean, 2 Crunch, 3 Metal, 4 Lead */ void gitarrenSound (std::vector<Ev>& E, int amp, bool doppelt, bool doppeltS);
 /** Nummer der Spielart, mit der ein Ereignis klingt, wie in spielarten() */ int artVon (const Ev& e);
 /** waehlbare Spielarten je Instrument: Nummer und Name */
 const std::vector<std::pair<int, const char*>>& spielarten (int inst);
