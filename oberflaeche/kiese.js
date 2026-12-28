@@ -213,7 +213,7 @@ function kamera(dt){const el=document.querySelector('[data-kamera]');if(!el)retu
 let tat=performance.now();const RUHIG=['Balken','Kabel','Lupe','MausWeg',...Object.keys(AKT).filter(n=>AKT[n].breit),'Boden','Weg','Roll','Pushup','Scheibe','Storm','COME','GO',...WEITWEG,'MINI','BALD','Floor','Bypass','Return'];
 addEventListener('pointerdown',e=>{const lang=performance.now()-tat>(BA.ruheTest||120000);tat=performance.now();if(lang&&S.v==='home'&&AV.ok&&!RUHIG.includes(K.clip)&&e.target.closest&&e.target.closest('.stage')&&!e.target.closest('button,input,select,.hs,.karte,.leiste,.bib,[role=button]')){K.still=K.stufe=0;K.wart=45;spiel('Zuck',.05);}},true);for(const n of['keydown','wheel'])addEventListener(n,()=>{tat=performance.now();},true);
 /** haengt an der Bildschleife der Oberflaeche. Ruhend 30 Bilder, mit Musik volle Rate, unsichtbar gar nichts */
-ANI.add(dt=>{if(S.v!=='home')K.raus=1;kamera(dt);if(!AV.ok||!K.host||!K.host.isConnected||document.hidden){mess=mn=0;return;}
+ANI.add(dt=>{if(S.v!=='home')K.raus=1;kamera(dt);if(!AV.ok||!AV.gesund()||!K.host||!K.host.isConnected||document.hidden){mess=mn=0;return;}
  // Bildrate der ganzen Oberflaeche beobachten. Wird es eng, zuerst groebere Figur, dann seltener zeichnen: Bedienung geht vor
  mess+=dt;mn++;if(mess>1.5){const f=mn/mess;K.fps=f;if(f<27){if(K.qual>.55)K.qual=Math.max(.5,K.qual*.72);else pause=Math.min(.5,Math.max(.05,pause*1.7));}else if(f>50&&pause)pause=pause<.06?0:pause*.7;mess=mn=0;}
  zl+=dt;const voll=laeuft()||K.zieh||EV[K.clip]||A[K.clip];if(zl<Math.max(voll?0:.031,pause))return;const d=Math.min(.5,zl);zl=0;const a=performance.now();denke(d);bild(d);K.ms+=(performance.now()-a-K.ms)*.05;});
