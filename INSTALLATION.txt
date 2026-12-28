@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.6.1 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.6.2 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,12 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.6.2
+Vollbild: Symbol oben rechts oder F11. Zurueck mit "Vollbild aus", F11 oder Esc.
+Edit Mode: Klick auf einen Part springt im Projekt dorthin. Nochmal Klick: naechste Stelle mit diesem Part. Play spielt ihn, bei "Part" in Schleife, bei "Session" laeuft es weiter.
+Noten: markieren, Strg+C, an die Stelle klicken, Strg+V. Beim Schlagzeug klingt genau, was im Fenster steht.
+Linie zwischen oben und unten ziehen: Noten und Fader fuellen den Platz. Doppelklick auf die Linie: Vorgabe.
 
 EIN STAND JE SESSION (neu in 1.6.1)
 Im DEV-Modus landet jede Aenderung an der geladenen Session sofort in ihrem Entwurf, egal wo sie gemacht wird: Mixer, Instrument, Song, Arranger, Sessions, Edit Mode.

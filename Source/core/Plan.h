@@ -1,5 +1,6 @@
 // Der Plan: aus Akkorden, Songteilen und Einstellungen werden Noten-Ereignisse. Rein musikalisch, kein Audio.
 #pragma once
+#include <map>
 #include <functional>
 #include "Harmony.h"
 #include <memory>
@@ -14,7 +15,7 @@ inline bool istStreicher (int i) { return i >= iEns && i <= iKb; }
 inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (s == instId (i)) return i; return -1; }
 /** Aenderung aus dem Noten-Editor, gespeichert als Funktion im Akkord. k >= 0: Akkordton Nr. k, k < 0: Leiterstufe -k-1 ueber dem Grundton; ref: Lage (bei Drums das Teil) */
 /** k ab 100: Halbtoene ueber dem Grundton, fuer Toene ausserhalb der Tonleiter. kLeer: das ganze Muster ist ersetzt, es klingen nur die eigenen Noten */
-constexpr int kLeer = -99;
+constexpr int kLeer = -99, kLoch = 98; // kLoch: ab p fuer die Dauer d ist im Notenfenster nichts, also klingt dort auch nichts
 /** Aufnahme ueber das Lernpattern C G Am F Ab Bb C C: kNote steht fuer eine gespielte Note (ref Tonhoehe, b = Durchgang * 8 + Takt), kRad fuer das Modulationsrad (v), kBeuge fuer Pitchbend (ref - 60 Halbtoene, v Feinwert) */
 constexpr int kNote = 200, kRad = 201, kBeuge = 202, kTon = 203, kLernTakte = 8; // kTon: Tonart einer Aufnahme fuer Basic Key Patterns (ref = Grundton, +12 bei Moll; d = Laenge des Motivs in Takten)
 struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60, art = -1; }; // art: Spielart, -1 waehlt die Engine
@@ -94,7 +95,7 @@ public:
     void lerneBasis (const Slot&, const Clip&, int a, int z, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz); void basis (const Slot&, std::vector<Ev>&); Tonart ton;
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
-    const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; std::vector<std::pair<int, float>> VL; bool ohneVL = false; /* Vorlaeufer: Takt vor dem Einstieg und Schlaege */ void kuendige (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1); void siebe (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1, double dichteAb); /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
+    const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; std::vector<std::pair<int, float>> VL; bool ohneVL = false; uint64_t wurf_ = 1; std::map<int, double> fillAb; /* Takt: Schlag, ab dem ein Wirbel in den naechsten Teil fuehrt */ std::vector<Edit> sichtbar (const Slot&, const Clip&); /* Vorlaeufer: Takt vor dem Einstieg und Schlaege */ void kuendige (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1); void siebe (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1, double dichteAb); /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
     void variiere (const Slot&, std::vector<Ev>&); void variiereRiff (const Slot&); void bearbeite (const Slot&, std::vector<Ev>&); void chor (const Slot&); void kiese (const Slot&); void natur (const Slot&); void extra (const Slot&); Ev& kino (int bar, double p, int teil, float vel); std::vector<int> anlauf (int z, int n, int form, const std::array<bool, 12>& S, int lo) const;
     const Settings* S = nullptr; std::vector<Chord> C; Plan* P = nullptr; std::array<bool, 12> sc {}; int bars = 0; double sek = .5; std::vector<Riff> riff; std::vector<Part> PT; void spiele (const Slot&); 
     const Chord& ch (int bar, double p = 0) const { return C[(size_t) ba::mn ((int) C.size() - 1, ba::mx (0, bar * 2 + (p >= 2 - 1e-6 ? 1 : 0)))]; }

@@ -43,6 +43,12 @@ struct Leiste : juce::Component
     void mouseDown (const juce::MouseEvent& e) override { if (e.x > getWidth() - 44 && zu) zu(); }
     void mouseDrag (const juce::MouseEvent& e) override { if (e.getDistanceFromDragStart() < 6) return; for (int i = 0; i <= f.size(); ++i) if (feld (i).contains (e.getMouseDownPosition())) { juce::StringArray s; if (i) s.add (f[i - 1].getFullPathName()); else for (auto& x : f) s.add (x.getFullPathName()); juce::DragAndDropContainer::performExternalDragDropOfFiles (s, false, this); return; } }
 };
+/** Vollbild: ein eigenes Fenster ohne Rahmen ueber dem ganzen Bildschirm, in das die Oberflaeche umzieht. Schliessen (Alt+F4), Esc und F11 fuehren zurueck */
+struct Vollbild : juce::Component
+{
+    std::function<void()> zu, lege; void resized() override { if (lege) lege(); } void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff111318)); } void userTriedToCloseWindow() override { if (zu) zu(); }
+    bool keyPressed (const juce::KeyPress& k) override { if (k == juce::KeyPress::escapeKey || k == juce::KeyPress::F11Key) { if (zu) zu(); return true; } return false; }
+};
 class BandEditor : public juce::AudioProcessorEditor
 {
 public:
@@ -53,12 +59,12 @@ public:
        #if JUCE_WINDOWS
         o = o.withBackend (juce::WebBrowserComponent::Options::Backend::webview2).withWinWebView2Options (juce::WebBrowserComponent::Options::WinWebView2().withBackgroundColour (juce::Colour (0xff111318)).withStatusBarDisabled().withBuiltInErrorPageDisabled().withUserDataFolder (juce::File::getSpecialLocation (juce::File::windowsLocalAppData).getChildFile ("KieseMusic").getChildFile ("SessionDirectorWeb")));
        #endif
-        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var dl = juce::JSON::parse (m["d"].toString()); const var d = dl.isArray() && dl.size() > 0 ? dl[0] : var(); if (t != "merk" && t != "konfig") protokoll ("Seite: " + t + " " + d.toString().substring (0, 300)); if (t == "hallo" && ! seiteDa) { seiteDa = true; resized(); } if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else if (t == "import") importieren(); else if (t == "midizug" || t == "midiein") midi (d, t == "midizug"); else p.vonUI (t, d); });
+        o = o.withNativeIntegrationEnabled().withResourceProvider ([this] (const String& u) { return hole (u); }).withEventListener ("ui", [this] (var m) { const String t = m["t"].toString(); const var dl = juce::JSON::parse (m["d"].toString()); const var d = dl.isArray() && dl.size() > 0 ? dl[0] : var(); if (t != "merk" && t != "konfig") protokoll ("Seite: " + t + " " + d.toString().substring (0, 300)); if (t == "hallo" && ! seiteDa) { seiteDa = true; resized(); } if (t == "fehler") DBG (d.toString()); else if (t == "pack") waehlen(); else if (t == "import") importieren(); else if (t == "vollbild") { const bool an = (bool) d; juce::Component::SafePointer<BandEditor> sp (this); juce::MessageManager::callAsync ([sp, an] { if (sp != nullptr) sp->vollbild (an); }); } else if (t == "midizug" || t == "midiein") midi (d, t == "midizug"); else p.vonUI (t, d); });
         geht = juce::WebBrowserComponent::areOptionsSupported (o); if (geht) { web = std::make_unique<juce::WebBrowserComponent> (o); addAndMakeVisible (*web); web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot()); }
         // grosse Nachrichten holt sich die Seite selbst: der direkte Weg kopiert den Text je Sonderzeichen einmal ganz und brauchte bei allen Sessions 8 Sekunden
-        p.anUI = [this] (const String& t, const var& d) { if (! web || ! seiteDa) return; auto* x = new juce::DynamicObject(); x->setProperty ("t", t); x->setProperty ("d", d); const var xv (x); { const juce::ScopedLock sl (zl); const String j = juce::JSON::toString (xv, true); if (t == "live") live = j; else if (t == "mund") mundJ = j; else { post.push_back ({ ++folge, j }); if (post.size() > 200) post.erase (post.begin()); } } if (abholen) return; if (t == "live" || t == "mund") web->emitEventIfBrowserIsVisible ("ba", xv); else web->emitEventIfBrowserIsVisible ("ba", hinweisPost); }; p.gedruckt = [this] (const juce::Array<juce::File>& f) { zeige (f); }; addChildComponent (leiste); leiste.zu = [this] { leiste.setVisible (false); resized(); }; setResizable (true, true); setResizeLimits (800, 500, 2880, 1846); setSize (1280, 800); p.notiere ("Fenster steht, wartet auf die Oberflaeche");
+        p.anUI = [this] (const String& t, const var& d) { if (! web || ! seiteDa) return; auto* x = new juce::DynamicObject(); x->setProperty ("t", t); x->setProperty ("d", d); const var xv (x); { const juce::ScopedLock sl (zl); const String j = juce::JSON::toString (xv, true); if (t == "live") live = j; else if (t == "mund") mundJ = j; else { post.push_back ({ ++folge, j }); if (post.size() > 200) post.erase (post.begin()); } } if (abholen) return; if (t == "live" || t == "mund") web->emitEventIfBrowserIsVisible ("ba", xv); else web->emitEventIfBrowserIsVisible ("ba", hinweisPost); }; p.gedruckt = [this] (const juce::Array<juce::File>& f) { zeige (f); }; addChildComponent (leiste); leiste.zu = [this] { leiste.f.clear(); leiste.setVisible (false); lege(); }; setResizable (true, true); setResizeLimits (800, 500, 2880, 1846); setSize (1280, 800); p.notiere ("Fenster steht, wartet auf die Oberflaeche");
     }
-    ~BandEditor() override { p.anUI = nullptr; p.gedruckt = nullptr; web.reset(); }
+    ~BandEditor() override { p.anUI = nullptr; p.gedruckt = nullptr; if (voll) voll->lege = nullptr; web.reset(); voll.reset(); }
     /** MIDI des Patterns nach draussen: ziehen oder in Reaper auf eine neue Spur legen */
     void midi (const var& d, bool ziehen)
     {
@@ -66,9 +72,25 @@ public:
         if (! ziehen) { sag (p.einlegen (f) ? "Liegt auf einer neuen Spur am Cursor." : "Das geht nur in Reaper. Zieh das Riff stattdessen auf eine Spur."); return; }
         juce::Component::SafePointer<BandEditor> sp (this); juce::MessageManager::callAsync ([sp, f] { if (sp == nullptr) return; protokoll ("Ziehen beginnt"); zieheDatei (f, sp.getComponent()); protokoll ("Ziehen fertig"); });
     }
-    void zeige (const juce::Array<juce::File>& f) { leiste.f = f; leiste.setVisible (! f.isEmpty()); resized(); leiste.repaint(); }
-    void resized() override { auto r = getLocalBounds(); if (leiste.isVisible()) leiste.setBounds (r.removeFromBottom (46)); if (web) web->setBounds (seiteDa ? r : r.removeFromTop (4).removeFromLeft (4)); }
-    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff111318)); if (geht && ! seiteDa) { g.setColour (juce::Colour (0xff8b909a)); g.setFont (juce::FontOptions (20.f, juce::Font::bold)); g.drawText ("Session Director", getLocalBounds().withTrimmedBottom (40), juce::Justification::centred); g.setColour (juce::Colour (0xff6d727c)); g.setFont (juce::FontOptions (15.f)); g.drawText (String (juce::CharPointer_UTF8 ("Die Oberfl\xc3\xa4" "che startet \xe2\x80\xa6")), getLocalBounds().withTrimmedTop (40), juce::Justification::centred); } if (! geht) { g.setColour (juce::Colours::white); g.setFont (juce::FontOptions (17.f)); g.drawFittedText (String (juce::CharPointer_UTF8 ("Session Director braucht die Microsoft WebView2-Laufzeit f\xc3\xbcr die Oberfl\xc3\xa4" "che. Sie ist in Windows 11 enthalten, f\xc3\xbcr Windows 10 gibt es sie kostenlos bei Microsoft (\"WebView2 Evergreen\"). Der Klang funktioniert auch ohne.")), getLocalBounds().reduced (80), juce::Justification::centred, 6); } }
+    void vollbild (bool an)
+    {
+        if (! web || an == (voll != nullptr)) return;
+        if (an)
+        {
+            const auto* s = juce::Desktop::getInstance().getDisplays().getDisplayForRect (getScreenBounds()); if (! s) return; auto n = std::make_unique<Vollbild>(); n->setName ("Session Director"); n->setOpaque (true); n->setWantsKeyboardFocus (true); n->setBounds (s->totalArea); n->addToDesktop (juce::ComponentPeer::windowAppearsOnTaskbar);
+           #if JUCE_WINDOWS
+            /* gehoert zum Fenster von Reaper: liegt immer darueber und verschwindet mit ihm */ if (auto* a = getPeer()) if (auto* b = n->getPeer()) SetWindowLongPtrW ((HWND) b->getNativeHandle(), GWLP_HWNDPARENT, (LONG_PTR) GetAncestor ((HWND) a->getNativeHandle(), GA_ROOT));
+           #endif
+            voll = std::move (n); voll->addAndMakeVisible (*web); voll->addChildComponent (leiste); voll->zu = [this] { juce::Component::SafePointer<BandEditor> sp (this); juce::MessageManager::callAsync ([sp] { if (sp != nullptr) sp->vollbild (false); }); }; voll->lege = [this] { lege(); }; voll->setVisible (true); voll->setBounds (s->totalArea); voll->toFront (true);
+        }
+        else { voll->lege = nullptr; addAndMakeVisible (*web); addChildComponent (leiste); voll.reset(); if (auto* t = getTopLevelComponent()) t->toFront (true); }
+        leiste.setVisible (! leiste.f.isEmpty()); lege(); repaint(); web->grabKeyboardFocus(); protokoll (String ("Vollbild ") + (voll ? "an " : "aus ") + web->getBounds().toString()); if (p.anUI) p.anUI ("voll", voll != nullptr);
+    }
+    void mouseDown (const juce::MouseEvent&) override { if (voll) vollbild (false); }
+    void zeige (const juce::Array<juce::File>& f) { leiste.f = f; leiste.setVisible (! f.isEmpty()); lege(); leiste.repaint(); }
+    void resized() override { lege(); }
+    void lege() { auto r = voll ? voll->getLocalBounds() : getLocalBounds(); if (leiste.isVisible()) leiste.setBounds (r.removeFromBottom (46)); if (web) web->setBounds (seiteDa ? r : r.removeFromTop (4).removeFromLeft (4)); }
+    void paint (juce::Graphics& g) override { g.fillAll (juce::Colour (0xff111318)); if (voll) { g.setColour (juce::Colour (0xffc9c2ba)); g.setFont (juce::FontOptions (18.f, juce::Font::bold)); g.drawText (String (juce::CharPointer_UTF8 ("L\xc3\xa4uft im Vollbild. Klick holt es hierher zur\xc3\xbc" "ck.")), getLocalBounds(), juce::Justification::centred); return; } if (geht && ! seiteDa) { g.setColour (juce::Colour (0xff8b909a)); g.setFont (juce::FontOptions (20.f, juce::Font::bold)); g.drawText ("Session Director", getLocalBounds().withTrimmedBottom (40), juce::Justification::centred); g.setColour (juce::Colour (0xff6d727c)); g.setFont (juce::FontOptions (15.f)); g.drawText (String (juce::CharPointer_UTF8 ("Die Oberfl\xc3\xa4" "che startet \xe2\x80\xa6")), getLocalBounds().withTrimmedTop (40), juce::Justification::centred); } if (! geht) { g.setColour (juce::Colours::white); g.setFont (juce::FontOptions (17.f)); g.drawFittedText (String (juce::CharPointer_UTF8 ("Session Director braucht die Microsoft WebView2-Laufzeit f\xc3\xbcr die Oberfl\xc3\xa4" "che. Sie ist in Windows 11 enthalten, f\xc3\xbcr Windows 10 gibt es sie kostenlos bei Microsoft (\"WebView2 Evergreen\"). Der Klang funktioniert auch ohne.")), getLocalBounds().reduced (80), juce::Justification::centred, 6); } }
 private:
     std::optional<juce::WebBrowserComponent::Resource> hole (const String& u)
     {
@@ -80,6 +102,6 @@ private:
     }
     void waehlen() { fc = std::make_unique<juce::FileChooser> (String (juce::CharPointer_UTF8 ("Sample-Paket w\xc3\xa4hlen")), juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads"), "*.bapack"); fc->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this] (const juce::FileChooser& c) { const auto f = c.getResult(); if (f.existsAsFile()) p.ladePaket ({ f }, true); }); }
     void importieren() { fc = std::make_unique<juce::FileChooser> ("Sessions importieren", juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile ("Downloads"), "*.session;*.bastory;*.json"); fc->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems, [this] (const juce::FileChooser& c) { if (! c.getResults().isEmpty()) p.storyImport (c.getResults()); }); }
-    BandProcessor& p; juce::ZipFile zip; juce::CriticalSection zl; std::unique_ptr<juce::WebBrowserComponent> web; bool geht = false; std::atomic<bool> seiteDa { false }, abholen { false }; std::vector<std::pair<juce::int64, String>> post; juce::int64 folge = 0; const var hinweisPost = juce::JSON::parse ("{\"t\":\"post\"}"); String live, mundJ; Leiste leiste; std::unique_ptr<juce::FileChooser> fc;
+    BandProcessor& p; juce::ZipFile zip; juce::CriticalSection zl; std::unique_ptr<juce::WebBrowserComponent> web; bool geht = false; std::atomic<bool> seiteDa { false }, abholen { false }; std::vector<std::pair<juce::int64, String>> post; juce::int64 folge = 0; const var hinweisPost = juce::JSON::parse ("{\"t\":\"post\"}"); String live, mundJ; Leiste leiste; std::unique_ptr<juce::FileChooser> fc; std::unique_ptr<Vollbild> voll;
 };
 juce::AudioProcessorEditor* BandProcessor::createEditor() { return new BandEditor (*this); }
