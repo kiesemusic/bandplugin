@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.5.1 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.5.2 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -50,6 +50,14 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+SPEICHERN FUER (gruene Felder, nur bei DEV an)
+Neben EQ, Kanalzug, Sound, Doubling, Reglern des Instruments und Spielweise steht ein gruenes Feld: links das Ziel, rechts das Speichersymbol.
+Ziele: Nur dieses Pattern - dieser Sound ueberall (z. B. Lead) - dieses Instrument ueberall - die geladene Session. Das Genauere gewinnt: Pattern vor Sound vor Instrument.
+Die Aenderung klingt sofort dort, wohin das Feld zeigt. Leuchtet das Symbol, ist etwas offen. Erst aendern, dann Ziel waehlen geht auch. Haken = gespeichert.
+Pfeil im Feld: wieder wie ausgeliefert. Ausrufezeichen: hier nicht zu hoeren, weil ein genaueres Ziel einen eigenen Wert hat.
+Oben neben DEV: Liste mit allem, was offen ist, und allem, was wann wohin gespeichert wurde. Jeder Schritt laesst sich einzeln zuruecknehmen.
+Gespeichertes gilt in jedem Projekt und kommt mit in Uebergabe.zip.
 
 EDIT MODE
 Links: Suche, Filter nach Status, Plus = neu. Klick spielt sofort, Doppelklick benennt um. Status: OFFEN, IN PROGRESS, TESTING, DONE, DELETE.

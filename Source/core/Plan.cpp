@@ -24,7 +24,8 @@ std::shared_ptr<Plan> Planner::build (const Settings& s, const std::vector<Chord
     }
     P = pl.get(); C = Call; bars = ball; sek = sall; for (auto& d : pl->dyn) std::stable_sort (d.second.p.begin(), d.second.p.end(), [] (auto& x, auto& y) { return x.first < y.first; });
     for (int i = 0; i < iCount; ++i) if (! istSchlag (i)) for (auto& e : P->ev[i]) { const int ob = i == iGtr ? 100 : 108; while (e.note > ob) e.note = (int16_t) (e.note - 12); while (e.note < 16) e.note = (int16_t) (e.note + 12); }
-    if (s.gAmp > 0 || s.gtrDblS) gitarrenSound (P->ev[iGtr], s.gAmp, s.gtrDbl != 0, s.gtrDblS != 0);
+    if (s.kt[iGtr].empty()) { if (s.gAmp > 0 || s.gtrDblS) gitarrenSound (P->ev[iGtr], s.gAmp, s.gtrDbl != 0, s.gtrDblS != 0); }
+    else { /* jedes Stueck mit seinem eigenen Sound */ std::vector<Ev> N; auto rest = P->ev[iGtr]; for (auto& t : s.kt[iGtr]) { std::vector<Ev> A, B; for (auto& e : rest) (e.t >= t.a * 4 - .13 && e.t < t.b * 4 - .13 ? A : B).push_back (e); rest.swap (B); if (t.k) gitarrenSound (A, t.k->gAmp, t.k->gtrDbl != 0, t.k->gtrDblS != 0); N.insert (N.end(), A.begin(), A.end()); } gitarrenSound (rest, s.gAmp, s.gtrDbl != 0, s.gtrDblS != 0); N.insert (N.end(), rest.begin(), rest.end()); P->ev[iGtr].swap (N); }
     for (int i = 0; i < iCount; ++i) std::stable_sort (P->ev[i].begin(), P->ev[i].end(), [] (const Ev& a, const Ev& b) { return a.t < b.t; }); return pl;
 }
 /** Eine Umkehrung weiter: Akkordtoene ruecken auf den naechsten Akkordton, Durchgangstoene um eine Terz in der Tonleiter */

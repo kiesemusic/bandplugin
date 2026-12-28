@@ -31,8 +31,12 @@ double vorlaufVon (const std::vector<Clip>&, const Clip&);
 struct Band4 { float f = 1000, g = 0, q = .8f; }; // EQ-Band im Mischpult
 struct Smp;
 using Eigen = std::vector<Smp>;
+struct Settings;
+/** Klang fuer ein Stueck einer Spur, etwa weil ein Pattern seinen eigenen EQ hat */
+struct KlangTeil { double a = 0, b = 0; std::shared_ptr<const Settings> k; };
 struct Settings
 {
+    std::vector<KlangTeil> kt[iCount];
     int lay = 0; int wahl[8] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; je Trommelgruppe: 0 wie im Set, 1.. Auswahl (nur Kick und Snare), -1 eigene Datei, 100 Pop, 101 Rock, ab 110 elektronisches Set
     int vokal = -1, kVokal = -1; float cPeg[4] { 1, 1, 1, 1 }, kPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
     std::vector<Slot> band; std::vector<Part> parts; std::vector<Weg> wege; std::vector<TeilMix> tm[iCount]; std::vector<Anlauf> an[iCount]; float bpm = 120; int tonR = -1; bool tonM = false; /* Grundtonart, -1: aus den Akkorden */
@@ -45,6 +49,15 @@ struct Settings
     float sumTief = 0, sumMitte = 0, sumAir = 0, sumGlue = .35f, sumDruck = 0;
     Settings() { for (int i = 0; i < iCount; ++i) { hallL[i] = .5f; hall[i] = .35f; delay[i] = 0; attack[i] = 0; komp[i] = .3f; hell[i] = .5f; drive[i] = .5f; tief[i] = .5f; druck[i] = 0; human[i] = .7f; for (float& x : syn[i]) x = .5f; syn[i][5] = 0; eq[i] = { Band4 { 100, 0, .7f }, Band4 { 400, 0, .9f }, Band4 { 2500, 0, .9f }, Band4 { 8000, 0, .7f } }; } for (float& x : dPeg) x = 1; for (float& x : sPeg) x = 1; hall[iBass] = .04f; hall[iEns] = .55f; hall[iViolin] = hall[iViola] = hall[iCello] = .55f; hall[iKb] = .35f; hall[iAco] = .22f; hall[iPiano] = .35f; hall[iDrums] = .22f; hall[iGtr] = .12f; hall[iSBass] = .02f; hall[iPad] = .5f; hall[iOrg] = .3f; hall[iChor] = .6f; hall[iPerc] = .18f; hall[iNylon] = hall[iUke] = hall[iBanjo] = .22f; hall[iOBrass] = .5f; hall[iKirche] = .6f; }
 };
+/** Klang eines Instruments aus Q uebernehmen, ohne Speicher anzufassen */
+inline void klangVon (Settings& Z, const Settings& Q, int i)
+{
+    for (auto f : { &Settings::hall, &Settings::delay, &Settings::attack, &Settings::komp, &Settings::hell, &Settings::drive, &Settings::tief, &Settings::druck }) (Z.*f)[i] = (Q.*f)[i];
+    Z.hallL[i] = Q.hallL[i]; Z.klang[i] = Q.klang[i]; Z.eqAn[i] = Q.eqAn[i]; Z.eq[i] = Q.eq[i]; std::copy (Q.syn[i], Q.syn[i] + 6, Z.syn[i]);
+    if (i == iGtr) { Z.cab = Q.cab; Z.mic = Q.mic; Z.gtrDbl = Q.gtrDbl; Z.gtrDblS = Q.gtrDblS; } if (i == iBass) { Z.bassAmp = Q.bassAmp; Z.bassArt = Q.bassArt; Z.cabB = Q.cabB; Z.micB = Q.micB; }
+    if (i == iDrums) { Z.kit = Q.kit; Z.ekit = Q.ekit; Z.metal = Q.metal; for (int k = 0; k < 8; ++k) { Z.dPeg[k] = Q.dPeg[k]; Z.dAtt[k] = Q.dAtt[k]; Z.dSus[k] = Q.dSus[k]; Z.dTon[k] = Q.dTon[k]; if (Q.wahl[k] >= 0) Z.wahl[k] = Q.wahl[k]; } }
+    if (i == iEns) for (int k = 0; k < 5; ++k) { Z.sPeg[k] = Q.sPeg[k]; Z.sPan[k] = Q.sPan[k]; } if (i == iChor) { std::copy (Q.cPeg, Q.cPeg + 4, Z.cPeg); Z.vokal = Q.vokal; } if (i == iKiese) { std::copy (Q.kPeg, Q.kPeg + 4, Z.kPeg); Z.kVokal = Q.kVokal; } if (i == iPulse) { Z.pTon = Q.pTon; Z.pWurf = Q.pWurf; }
+}
 enum Kind : uint8_t { kPluck, kBow, kChoke };
 struct Bend { float t, d, w; }; // s nach Beginn, Halbtoene, Dauer
 struct Ev

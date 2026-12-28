@@ -36,6 +36,8 @@ void Engine::klang()
 /** Werte dieses Augenblicks: Mix des Songs plus Versatz des Songteils, weich uebergeblendet */
 void Engine::teilMix (double takt, int n)
 {
+    /* eigener Klang je Pattern: beim Eintritt in ein Stueck umschalten, in Luecken bleibt der letzte */
+    bool um = false; for (int i = 0; i < iCount; ++i) if (! S.kt[i].empty()) { int z = -1; const auto& L = S.kt[i]; for (size_t k = 0; k < L.size(); ++k) if (takt >= L[k].a && takt < L[k].b) { z = (int) k; break; } if (z < 0 && ktAkt[i] < 0) z = 0; if (z >= 0 && z != ktAkt[i]) { ktAkt[i] = z; if (L[(size_t) z].k) { klangVon (S, *L[(size_t) z].k, i); um = true; } } } if (um) klang();
     const float w = eNeu ? 1.f : 1 - std::exp (-(float) n / (float) (sr * .025)); for (int i = 0; i < iCount; ++i)
     {
         const float g[5] = { S.komp[i], S.druck[i], S.hall[i], S.hallL[i], S.delay[i] }; const TeilMix* m = nullptr; for (auto& x : S.tm[i]) if (takt >= x.a && takt < x.b) { m = &x; break; }
@@ -226,7 +228,7 @@ void Engine::liveSpiel (double ppq, double spb)
 }
 void Engine::process (Schiene& M, int n, double ppq, double bpm, bool play, double la, double lb, bool soloDa, float** einzeln)
 {
-    if (! lock.test_and_set (std::memory_order_acquire)) { if (sDa) { std::swap (S, S2); sDa = false; klang(); eNeu |= ! play; } if (neuDa) { alt = std::move (plan); plan = std::move (neu); neuDa = false; wechsel (bpm); } lock.clear (std::memory_order_release); }
+    if (! lock.test_and_set (std::memory_order_acquire)) { if (sDa) { std::swap (S, S2); sDa = false; for (int& x : ktAkt) x = -1; teilMix (ppq / 4 + .02 * bpm / 240., 0); klang(); eNeu |= ! play; } if (neuDa) { alt = std::move (plan); plan = std::move (neu); neuDa = false; wechsel (bpm); } lock.clear (std::memory_order_release); }
     { bool l = S.band.empty() && zahl == 0 && ! pDa && ! lqN; for (float x : rest) l &= x <= 0; leer_ = l; if (l) { for (auto& m : meter) m = 0; spielt = play; ppq0 = play ? ppq + n * bpm / 60. / sr : ppq; uhr += n; if (einzeln) for (int i = 0; i < iCount * 2; ++i) std::fill (einzeln[i], einzeln[i] + n, 0.f); return; } }
     for (int b = 0; b < bCount; ++b) for (int c = 0; c < 2; ++c) std::fill (buf[b][c].begin(), buf[b][c].begin() + n, 0.f); const double spb = sr * 60. / ba::mx (20., bpm); const double e = ppq + n / spb, LA = .30 * bpm / 60.; auto vor = [] (const Ev& x, double t) { return x.t < t; };
     if (plan)
