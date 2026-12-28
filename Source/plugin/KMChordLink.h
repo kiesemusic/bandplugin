@@ -38,6 +38,14 @@ namespace kmchord
         }
     };
 
+    /** Art eines Songteils aus dem Text des Chord Detectors, -1 = unbekannt */
+    inline int typAus (const juce::String& a)
+    {
+        static const std::pair<const char*, int> T[] = { { "Verse", 0 }, { "Chorus", 1 }, { "Post-Chorus", 1 }, { "Interlude", 2 }, { "Intro", 3 }, { "Pre-Chorus", 4 }, { "Bridge", 5 }, { "Solo", 6 }, { "Breakdown", 7 }, { "Outro", 8 } };
+        for (auto& x : T) if (a.equalsIgnoreCase (x.first)) return x.second;
+        return -1;
+    }
+
     inline juce::File linkFile()
     {
         return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
@@ -82,10 +90,17 @@ namespace kmchord
         for (auto& s : t.segs) { s.start = in.readDouble(); s.end = in.readDouble(); s.chord = in.readShort(); }
         if (in.getNumBytesRemaining() >= 4 + n && in.readInt() == 0x4B4D5131)
             for (auto& s : t.segs) s.quality = (uint8_t) in.readByte();
-        if (in.getNumBytesRemaining() >= 12 && in.readInt() == 0x4B4D5054 && in.readInt() == 1)
+        const int block = in.getNumBytesRemaining() >= 8 ? in.readInt() : 0;
+        auto dazu = [&] (const Part& p) { if (std::isfinite (p.start) && std::isfinite (p.end) && p.end > p.start) t.parts.push_back (p); };
+        if (block == 0x4B4D5031)            // "KMP1": so schreibt der Chord Detector ab v20.12 (Name, Art und Familie als Text)
         {
             const int m = in.readInt();
-            if (m >= 0 && m <= 500) for (int i = 0; i < m && in.getNumBytesRemaining() >= 22; ++i) { Part p; p.start = in.readDouble(); p.end = in.readDouble(); p.typ = in.readShort(); p.sicher = in.readFloat(); p.name = in.readString(); if (std::isfinite (p.start) && std::isfinite (p.end) && p.end > p.start) t.parts.push_back (p); }
+            if (m >= 0 && m <= 10000) for (int i = 0; i < m && in.getNumBytesRemaining() >= 23; ++i) { Part p; p.start = in.readDouble(); p.end = in.readDouble(); const auto name = in.readString(), art = in.readString(), fam = in.readString(); p.sicher = in.readFloat(); p.typ = typAus (art); if (name.isEmpty()) p.sicher = juce::jmin (p.sicher, .4f); if (art == "Post-Chorus") p.name = art; else if (p.typ < 0) p.name = fam.isNotEmpty() ? "Teil " + fam : name; dazu (p); }
+        }
+        else if (block == 0x4B4D5054 && in.readInt() == 1)
+        {
+            const int m = in.readInt();
+            if (m >= 0 && m <= 500) for (int i = 0; i < m && in.getNumBytesRemaining() >= 22; ++i) { Part p; p.start = in.readDouble(); p.end = in.readDouble(); p.typ = in.readShort(); p.sicher = in.readFloat(); p.name = in.readString(); dazu (p); }
         }
         tl = std::move (t);
         return true;
