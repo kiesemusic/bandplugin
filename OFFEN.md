@@ -12,3 +12,4 @@
 11. Zu 6: Einfachklick in der unteren Pattern-/Klangauswahl spielt das Pattern sofort im gewaehlten Feld MIT der laufenden Session (Rest der Band laeuft weiter), Doppelklick ersetzt das alte Pattern im Feld, samt angepasstem Sound. FREIGABE fuer den Build erteilt (28.12. 16:56).
 12. Genauer zu 11: Laeuft nichts, spielt der Einfachklick NUR das Pattern allein. Laeuft die Session schon, tauscht der Einfachklick es in die laufende Session ein. Doppelklick uebernimmt immer fest.
 13. Bestehende Werks-Sessions durchgehen: neue Instrumente ergaenzen, wo es Sinn hat (WERK erhoehen, geaenderte bleiben).
+14. DEV/Edit Mode: Schieber fuer Schrift- und Knopfgroesse (in der Ecke), nur fuer DEV, je Rechner gespeichert (4K im Studio kleiner, Laptop normal).
