@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.5.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.5.1 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -17,8 +17,11 @@ Frei in Breite und Hoehe ziehbar. Die Linie zwischen oben und Song und die Linie
 INTENSITAET UND UEBERGAENGE (im Song, beide einklappbar)
 Intensitaet: Stift = frei zeichnen, Linear = einen Teil gerade hoch oder runter ziehen, Steigerung = steigt bis zum Startwert des naechsten Teils, Abbauen = das Gegenteil.
   Umschalt+Klick holt die Vorgabe zurueck.
-Uebergaenge: in der Spur vor einem Teilwechsel nach links ziehen. Ab dort bereiten alle Instrumente den naechsten Teil vor. Rechts haengt der Block immer am Teilende.
-  Ganz nach rechts = kein Uebergang. Doppelklick oder Rechtsklick = die Engine entscheidet wieder selbst (gestrichelt).
+Ankuendigungen: ein schraffiertes Stueck links an einem Block heisst, das Instrument spielt dort schon leise mit und wird lauter, bis sein Teil beginnt.
+  Linken Rand ziehen = laenger, kuerzer oder ganz weg. Auch bis mitten in die Strophe. Hat ein Instrument keine, den linken Rand seines Blocks in den Teil davor ziehen.
+  Umschalt beim Ziehen = der Block selbst wird laenger und spielt dort voll. Jede Session bringt passende Ankuendigungen mit.
+Uebergaenge (Zeile ueber den Spuren): immer mindestens 1/2 Takt. Ziehen verlaengert, Instrumente mit gleich langer Ankuendigung gehen mit. Doppelklick = Vorgabe der Session.
+Playcursor setzen: in die tuerkise Taktleiste klicken oder dort ziehen. Die blasse Linie zeigt vorher, wohin er springt.
 
 MIX JE SONGTEIL
 Im Mixer rechts bei "Mix fuer" einen Songteil waehlen. Regler zeigen dann nur Plus und Minus zum Mix des ganzen Songs und gehen in der Session mit.
@@ -31,7 +34,7 @@ Klick auf einen Songteil spielt ihn in Schleife (in Reaper mit Zeitauswahl), noc
 
 SONGTEILE (Tab "Song")
 Erkennt der Chord Detector Songteile, liegen sie grau auf der Timeline. Klick uebernimmt einen, "Alle uebernehmen" alle, "Nur Luecken fuellen" laesst deine Teile stehen.
-Session ziehen: Unten erscheinen zwei grosse Bereiche, oben "Ganzer Song", darunter jeder Songteil. "Clear All" neben "Setlist" leert den Song, Akkorde und Songteile bleiben. Strg+Z holt alles zurueck.
+Session ziehen: Unten erscheinen zwei grosse Bereiche, oben "Ganzer Song", darunter jeder Songteil. "Clear All" neben "Arranger" leert den Song, Akkorde und Songteile bleiben. Strg+Z holt alles zurueck.
 Dasselbe gilt fuer "Teile vorschlagen" und "Aus Reaper-Regionen".
 Griffe links und rechts am Teil aendern die Laenge, auch ueber den Zeilenumbruch hinweg. Ziehen in der Mitte verschiebt den Teil mit allem darunter.
 Alt+Klick auf einen Teil schneidet ihn dort. Unten fuer den gewaehlten Teil: Art, Laenge (-4, -1, +1, +4), Teilen, Loeschen.
@@ -91,7 +94,7 @@ AKKORDE (Tab "Song")
 - Tempo geaendert? Die Akkorde bleiben auf ihren Takten. "Neu einlesen" uebernimmt die Zeiten des Chord Detectors beim jetzigen Tempo.
 - MIDI-Spur: Spur mit Akkorden per Send auf diese Spur, Song einmal abspielen, danach kennt die Band die Wechsel vorher.
 - Selbst eingeben: Takt antippen und tippen, Leertaste springt weiter, C|G sind zwei Akkorde im Takt.
-- Akkord in einem Refrain (oder einem anderen Teil, der sich wiederholt) geaendert? Unten erscheint "Fuer alle Refrains" oder "Nur hier".
+- Akkord in einem Refrain (oder einem anderen Teil, der sich wiederholt) geaendert? Unten erscheint "Fuer alle Refrains" (oder Enter) und "Nur hier".
 
 KIESE
 Klick oeffnet sein Instrument. Klick zwischen die Shorts: jedes Mal wird er wuetender, nach dem dritten Mal beginnt es von vorn. Ziehen dreht den Stuhl. Strg und Ziehen schiebt ihn samt Stuhl durchs Studio.

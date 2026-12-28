@@ -146,6 +146,7 @@ void Planner::wege (const Slot& sl)
     for (auto& w : WG)
     {
         const int e = (int) std::ceil (w.b - 1e-6); const double len = (w.b - w.a) * 4; if (e < 1 || e > bars) continue; if (len < .5) { UB[(size_t) e - 1] = 0; UE[(size_t) e - 1] = 0; continue; }
+        if (w.vorgabe) { const size_t b = (size_t) e - 1; if (clipBei (sl, (int) b) && UE[b] > 0) { UB[b] = (float) ba::mn (4., len); UE[b] = ba::mn (UE[b], len < 3 ? 2 : 3); } continue; }
         const int n = ba::mx (1, (int) std::ceil (len / 4 - 1e-6)); for (int k = 0; k < n && e - 1 - k >= 0; ++k)
         {
             const size_t b = (size_t) (e - 1 - k); if (! clipBei (sl, (int) b)) continue; const float s = k == 0 ? (float) ba::mn (4., len) : k == 1 ? 2.f : k == 2 || k == n - 1 || k % 2 == 0 ? 1.f : 0.f; if (s <= 0) continue;
@@ -154,18 +155,27 @@ void Planner::wege (const Slot& sl)
     }
     for (auto& v : VL) { const size_t b = (size_t) v.first; UB[b] = ohneVL ? 0.f : v.second; UE[b] = ohneVL ? 0 : sl.inst == iEns || sl.inst == iBass || sl.inst == iDrums ? (v.second >= 2 ? 2 : 1) : 2; }
 }
-/** Wer setzt im naechsten Teil neu ein und darf sich vorher kurz ankuendigen? Nur Instrumente, zu denen das passt, hoechstens drei gleichzeitig, und nur, wenn vorher schon jemand spielt */
-std::vector<std::pair<int, float>> Planner::vorlauf (const Slot& sl, const std::vector<Slot>& alle) const
+double vorlaufVon (const std::vector<Clip>& L, const Clip& c)
 {
-    std::vector<std::pair<int, float>> R; static const int RANG[] = { iDrums, iEns, iGtr, iLead, iViolin, iCello, iBass, iBrass, iOBrass, iPiano, iPluck, iMallet, iWood, iEP, iViola, iCemb, iNylon, iBanjo }; auto rang = [&] (int i) { int k = 0; for (int x : RANG) { if (x == i) return k; ++k; } return 99; };
-    if (sl.uT < .02f || rang (sl.inst) > 90) return R; auto setztEin = [&] (const Slot& q, int b) -> const Clip* { if (q.mute || q.uT < .02f || clipBei (q, b - 1)) return nullptr; const Clip* k = clipBei (q, b); return k && ! k->tempo && (int) k->a == b && basisNr (q.inst, k->pat) < 0 ? k : nullptr; };
-    auto kraft = [&] (const Slot& q, const Clip& k, int b) { return clampf ((.30f + k.lv) * ((size_t) b < q.kurve.size() ? q.kurve[(size_t) b] : .6f), 0, 1); }; auto will = [&] (const Slot& q, int b) { const Clip* k = setztEin (q, b); if (! k) return 0.f; const float t = kraft (q, *k, b); if (q.inst == iDrums) return t < .24f ? 0.f : t > .62f && k->pat > 1 ? 2.f : 1.f; if (q.inst == iGtr) return t > .55f ? 1.f : 0.f; if (q.inst == iBass) return t > .36f ? 1.f : 0.f; if (q.inst == iEns) return t > .66f ? 2.f : t > .34f ? 1.f : 0.f; return t > .34f ? 1.f : 0.f; };
-    for (auto& p : PT)
+    if (c.vor < .24) return 0; double lo = ba::mx (0., c.a - c.vor); for (auto& q : L) if (q.a < c.a - 1e-6) lo = ba::mx (lo, q.b); const double v = c.a - lo; return v < .24 ? 0 : v;
+}
+/** Ankuendigung: von t0 bis t1 spielt das Instrument schon mit, danach kommt sein eigentlicher Einsatz. Kurz vor dem Einsatz bleibt bei Drums, Bass und E-Gitarre nur der Weg hinein (Fill, Auftakt), alle anderen spielen ihr Pattern leise vorweg */
+void Planner::kuendige (const Slot& sl, const Plan& ohne, std::vector<Ev>& E, double t0, double t1)
+{
+    const int I = sl.inst; const double tb = std::floor (t0 / 4 + 1e-6) * 4; const bool kurz = t1 - t0 <= 4 + 1e-6;
+    if (kurz && (I == iDrums || I == iBass || I == iGtr)) { auto F = E; const auto r0 = riff; siebe (sl, ohne, F, t0, t1, I == iDrums ? 0 : 4); int n = 0; for (auto& e : F) n += e.t >= t0 - 1e-6 && e.t < t1 - 1e-6; riff = r0; if (n >= 2) E = F; }
+    { /* nichts da, was hineinreicht: der letzte Anschlag davor rueckt an den Anfang */ bool was = false; double l = -1; for (auto& e : E) { if (e.t >= t1 - 1e-6 || e.t < tb - 1e-6) continue; was |= e.t >= t0 - 1e-6 || (e.t + e.d >= t0 + .4 && ! istSchlag (I)); if (e.t < t0) l = ba::mx (l, e.t); } if (! was && l >= 0) for (auto& e : E) if (e.t > l - .13 && e.t < t0 - 1e-6 && e.t >= tb - 1e-6) { e.t = t0; e.d = ba::mn (ba::mx (e.d, .5), t1 - t0); } }
+    std::set<std::pair<int, int>> da; for (auto& e : E) if (e.t >= t0 - 1e-6 && e.t < t0 + .2) da.insert ({ e.line, e.note });
+    E.erase (std::remove_if (E.begin(), E.end(), [&] (Ev& e)
     {
-        const int b = (int) std::lround (p.a); if (b < 1 || b >= bars) continue; float w = will (sl, b); if (w <= 0 || C[(size_t) b * 2 - 1].leer) continue; bool da = false; int vor = 0; for (auto& q : alle) { da |= ! q.mute && clipBei (q, b - 1) != nullptr; if (&q != &sl && rang (q.inst) < rang (sl.inst) && will (q, b) > 0) ++vor; } if (! da || vor >= 3) continue;
-        for (auto& g : WG) if (std::fabs (g.b - b) < .01) w = ba::mn (w, (float) ((g.b - g.a) * 4)); if (w >= .5f) R.push_back ({ b - 1, w });
-    }
-    return R;
+        if (e.t < tb - 1e-6 || e.t >= t1 - 1e-6) return false;
+        if (e.t < t0 - 1e-6) { /* liegende Toene aus der ersten Takthaelfte setzen erst am Anfang der Ankuendigung ein */ if (istSchlag (I) || e.t + e.d < t0 + .4 || ! da.insert ({ e.line, e.note }).second) return true; e.d -= t0 - e.t; e.t = t0; e.nb = 0; }
+        if (I == iDrums && ! kurz && e.t < t1 - 4 - 1e-6) { /* lange Ankuendigung: erst nur Hi-Hat und Ride, in der zweiten Haelfte kommt die Kick dazu */ const bool hut = (e.note >= 3 && e.note <= 6) || e.note == 12 || e.note == 13; if (! hut && ! (e.note == 0 && e.t >= .5 * (t0 + t1))) return true; }
+        if (I == iDrums && e.note >= 10 && e.note != 12 && e.note != 13) return true; // das Becken gehoert der Eins des neuen Teils
+        return false;
+    }), E.end());
+    std::map<int, double> erst; for (auto& e : E) if (e.t >= t0 - 1e-6 && e.t < t1 + 4) { auto f = erst.find (e.line); if (f == erst.end() || e.t < f->second) erst[e.line] = e.t; } for (auto& e : E) if (e.t >= t0 - 1e-6 && e.t < t1 + 4 && std::fabs (erst[e.line] - e.t) < 1e-6) { e.leg = 0; e.gest = 0; }
+    if (I == iGtr) riff.erase (std::remove_if (riff.begin(), riff.end(), [&] (const Riff& q) { return q.t >= tb - 1e-6 && q.t < t1 - 1e-6; }), riff.end());
 }
 /** Vom Takt vor dem Einstieg bleibt nur der Weg hinein. ohne: dieselbe Stelle ohne Uebergang gespielt, was dort auch klingt, ist kein Vorlaeufer */
 void Planner::siebe (const Slot& sl, const Plan& ohne, std::vector<Ev>& E, double t0, double t1, double dichteAb)

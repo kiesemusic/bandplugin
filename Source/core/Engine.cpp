@@ -39,7 +39,7 @@ void Engine::teilMix (double takt, int n)
     const float w = eNeu ? 1.f : 1 - std::exp (-(float) n / (float) (sr * .025)); for (int i = 0; i < iCount; ++i)
     {
         const float g[5] = { S.komp[i], S.druck[i], S.hall[i], S.hallL[i], S.delay[i] }; const TeilMix* m = nullptr; for (auto& x : S.tm[i]) if (takt >= x.a && takt < x.b) { m = &x; break; }
-        for (int k = 0; k < 5; ++k) { const float z = m ? clampf (g[k] + m->d[k], 0, ba::mx (1.f, g[k])) : g[k]; if (eM[i][k] == z && ! eNeu) continue; eM[i][k] += w * (z - eM[i][k]); if (std::fabs (z - eM[i][k]) < 1e-4f) eM[i][k] = z; if (k == 0) { const float q = eM[i][0]; co[i].set (sr, .16f * std::pow (.25f, q), 1.f + 4.f * q, i == iDrums ? .012f : .008f, i == iBass ? .10f : .14f, std::pow (2.2f, q * .9f)); } } eVol[i] = m ? m->vol : 1.f;
+        for (int k = 0; k < 5; ++k) { const float z = m ? clampf (g[k] + m->d[k], 0, ba::mx (1.f, g[k])) : g[k]; if (eM[i][k] == z && ! eNeu) continue; eM[i][k] += w * (z - eM[i][k]); if (std::fabs (z - eM[i][k]) < 1e-4f) eM[i][k] = z; if (k == 0) { const float q = eM[i][0]; co[i].set (sr, .16f * std::pow (.25f, q), 1.f + 4.f * q, i == iDrums ? .012f : .008f, i == iBass ? .10f : .14f, std::pow (2.2f, q * .9f)); } } eVol[i] = m ? m->vol : 1.f; for (auto& x : S.an[i]) if (takt >= x.a && takt < x.b) { const float u = (float) ((takt - x.a) / (x.b - x.a)); eVol[i] *= x.v + (1 - x.v) * u; break; }
     }
     eNeu = false;
 }
