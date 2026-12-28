@@ -15,7 +15,7 @@ inline int instOf (const std::string& s) { for (int i = 0; i < iCount; ++i) if (
 /** k ab 100: Halbtoene ueber dem Grundton, fuer Toene ausserhalb der Tonleiter. kLeer: das ganze Muster ist ersetzt, es klingen nur die eigenen Noten */
 constexpr int kLeer = -99;
 /** Aufnahme ueber das Lernpattern C G Am F Ab Bb C C: kNote steht fuer eine gespielte Note (ref Tonhoehe, b = Durchgang * 8 + Takt), kRad fuer das Modulationsrad (v), kBeuge fuer Pitchbend (ref - 60 Halbtoene, v Feinwert) */
-constexpr int kNote = 200, kRad = 201, kBeuge = 202, kLernTakte = 8;
+constexpr int kNote = 200, kRad = 201, kBeuge = 202, kTon = 203, kLernTakte = 8; // kTon: Tonart einer Aufnahme fuer Basic Key Patterns (ref = Grundton, +12 bei Moll; d = Laenge des Motivs in Takten)
 struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60, art = -1; }; // art: Spielart, -1 waehlt die Engine
 struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; }; // Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
 struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = -1; float uA = .35f, uT = .7f, virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt (absolut), leer = Staerke des Blocks; uA/uT: wie aufwendig die Wege in den naechsten Akkord und in den naechsten Teil sind, ueb >= 0 legt sie fest
@@ -31,7 +31,7 @@ struct Settings
 {
     int lay = 0; int wahl[8] {}; std::shared_ptr<const Eigen> eig[2]; // Schicht; je Trommelgruppe: 0 wie im Set, 1.. Auswahl (nur Kick und Snare), -1 eigene Datei, 100 Pop, 101 Rock, ab 110 elektronisches Set
     int vokal = -1, kVokal = -1; float cPeg[4] { 1, 1, 1, 1 }, kPeg[4] { 1, 1, 1, 1 }, hallL[iCount];
-    std::vector<Slot> band; std::vector<Part> parts; std::vector<Weg> wege; std::vector<TeilMix> tm[iCount]; float bpm = 120;
+    std::vector<Slot> band; std::vector<Part> parts; std::vector<Weg> wege; std::vector<TeilMix> tm[iCount]; float bpm = 120; int tonR = -1; bool tonM = false; /* Grundtonart, -1: aus den Akkorden */
     int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
@@ -54,6 +54,7 @@ struct Plan { std::vector<Ev> ev[iCount]; std::map<int, Dyn> dyn; double laenge 
 // Pattern-Namen: Reihenfolge ist zugleich die Nummer, die GUI liest dieselbe Liste (Muster.cpp)
 struct PatInfo { int inst; const char* cat; const char* name; };
 const std::vector<PatInfo>& patterns();
+/** Basic Key Patterns: Nummer innerhalb dieser Gruppe oder -1 */ int basisNr (int inst, int pat); void basisPatterns (std::vector<PatInfo>&); std::vector<Edit> basisNoten (int inst, int nr, int root, bool moll, int seed); int versatzVon (int root);
 inline std::string patName (int inst, int nr) { int k = 0; for (auto& p : patterns()) if (p.inst == inst && k++ == nr) return p.name; return {}; }
 inline int patCount (int inst) { int k = 0; for (auto& p : patterns()) k += p.inst == inst; return k; }
 
@@ -71,6 +72,7 @@ public:
     std::vector<std::shared_ptr<Plan>> alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf);
     /** Ton einer Bearbeitung im Akkord eines halben Taktes, und umgekehrt */
     void lerne (const Slot&, const Clip&, int a, int z, const std::function<double (int)>& von, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz);
+    void lerneBasis (const Slot&, const Clip&, int a, int z, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz); void basis (const Slot&, std::vector<Ev>&); Tonart ton;
     static int editTon (const Edit& e, const Chord& c, const std::array<bool, 12>& leiter); static int editFunktion (int note, const Chord& c, const std::array<bool, 12>& leiter);
 private:
     const std::vector<Riff>* fremd = nullptr; std::vector<int> UE; std::vector<float> UB; std::vector<Weg> WG; std::vector<std::pair<int, float>> VL; bool ohneVL = false; /* Vorlaeufer: Takt vor dem Einstieg und Schlaege */ std::vector<std::pair<int, float>> vorlauf (const Slot&, const std::vector<Slot>& alle) const; void siebe (const Slot&, const Plan& ohne, std::vector<Ev>&, double t0, double t1, double dichteAb); /* UB: Schlaege am Taktende, die ein gezeichneter Uebergang belegt, 0 keiner, -1 die Engine entscheidet */ bool imWeg (int b) const { return b >= 0 && (size_t) b < UB.size() && UB[(size_t) b] > 0; } void wege (const Slot&); int ueAt (int b) { uE = UE.empty() ? 1 : UE[(size_t) ba::mn ((int) UE.size() - 1, ba::mx (0, b))]; return uE; }
@@ -82,11 +84,11 @@ private:
     struct Ctx { int inst, bar, pat; float lv; bool ref, first, last; uint64_t seed; bool vorRef; int art, up; };
     int uE = 2; float vI = .5f, hU = .7f; // Ueberleitung, Virtuositaet, Menschlichkeit des Instruments, das gerade spielt
     static const Clip* clipBei (const Slot& sl, int b) { for (auto& c : sl.clips) if (b >= c.a - 1e-9 && b < c.b - 1e-9) return &c; return nullptr; }
-    template <class F> void jeTakt (const Slot& sl, F f)
+    template <class F> void jeTakt (const Slot& sl, F f, bool nurBasis = false)
     {
         for (int b = 0; b < bars; ++b)
         {
-            const Clip* k = clipBei (sl, b); if (! k) continue; ueAt (b); Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
+            const Clip* k = clipBei (sl, b); if (! k || (basisNr (sl.inst, k->pat) >= 0) != nurBasis) continue; ueAt (b); Ctx c { sl.inst, b, k->pat, k->lv, false, b == (int) k->a, b == (int) std::ceil (k->b) - 1, 0, false, aSonst, k->up };
             if ((size_t) b < sl.kurve.size()) c.lv = (.30f + c.lv) * sl.kurve[(size_t) b]; c.lv = clampf (c.lv, 0, 1); if (c.lv <= .01f) continue;
             for (size_t i = 0; i < PT.size(); ++i) if (b >= PT[i].a && b < PT[i].b) { c.art = PT[i].art; c.ref = c.art == aRefrain || c.art == aSolo; c.first |= b == (int) PT[i].a; if (b == (int) PT[i].b - 1) { c.last = true; for (auto& q : PT) if (std::fabs (q.a - PT[i].b) < .01 && q.art == aRefrain) c.vorRef = true; } }
             if (imWeg (b)) c.last = true; if (C[(size_t) b * 2].leer && C[(size_t) b * 2 + 1].leer) continue; c.seed = mix (mix (base, (uint64_t) (sl.inst * 131 + c.pat)), (uint64_t) k->seed + 7); f (c);

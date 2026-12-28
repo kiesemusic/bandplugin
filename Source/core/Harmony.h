@@ -25,6 +25,15 @@ inline std::array<bool, 12> scaleOf (const std::vector<Chord>& C)
     float w[12] {}; for (auto& c : C) if (! c.leer) for (size_t k = 0; k < c.iv.size(); ++k) w[(c.root + c.iv[k]) % 12] += k < 3 ? 1.f : .5f; if (! C.empty()) { w[C[0].root] += .8f; w[C.back().root] += .4f; }
     static const int M[7] = { 0, 2, 4, 5, 7, 9, 11 }; float best = -1; int bk = 0; for (int k = 0; k < 12; ++k) { float s = 0; for (int m : M) s += w[(k + m) % 12]; int tn = k, mo = (k + 9) % 12; if (! C.empty()) s += (C[0].root == tn ? .3f : C[0].root == mo ? .35f : 0); if (s > best) { best = s; bk = k; } } std::array<bool, 12> S {}; for (int m : M) S[(size_t) ((bk + m) % 12)] = true; return S;
 }
+/** Grundtonart: aus den Akkorden geschaetzt oder von Hand gesetzt */
+struct Tonart { int root = 0; bool moll = false; };
+inline Tonart tonartVon (const std::vector<Chord>& C)
+{
+    Tonart T; if (C.empty()) return T; const auto S = scaleOf (C); int k = 0; for (int i = 0; i < 12; ++i) { bool ok = true; for (int m : { 0, 2, 4, 5, 7, 9, 11 }) ok &= S[(size_t) ((i + m) % 12)]; if (ok) k = i; }
+    float du = 0, mo = 0; for (size_t i = 0; i < C.size(); ++i) { const float w = i == 0 ? 3.f : i + 1 == C.size() ? 1.5f : 1.f; if (C[i].root == k && ! C[i].moll) du += w; if (C[i].root == (k + 9) % 12 && C[i].moll) mo += w; } T.moll = mo > du; T.root = T.moll ? (k + 9) % 12 : k; return T;
+}
+inline std::array<bool, 12> leiterVon (const Tonart& T) { std::array<bool, 12> S {}; for (int m : { 0, 2, 4, 5, 7, 9, 11 }) S[(size_t) ((T.root + (T.moll ? 3 : 0) + m) % 12)] = true; return S; }
+inline Chord akkordVon (const Tonart& T) { Chord c; c.root = c.bass = T.root; c.moll = T.moll; c.iv = { 0, T.moll ? 3 : 4, 7 }; return c; }
 inline std::array<bool, 12> localScale (std::array<bool, 12> S, const Chord& c) { for (int i : c.iv) { const int p = (c.root + i) % 12; if (! S[(size_t) p]) { const int a = (p + 1) % 12, b = (p + 11) % 12; if (! c.hat (a)) S[(size_t) a] = false; if (! c.hat (b) && ! S[(size_t) a]) {} if (! c.hat (b) && i == (c.moll ? 3 : 4)) S[(size_t) b] = false; S[(size_t) p] = true; } } return S; }
 inline int step (int n, int d, const std::array<bool, 12>& S) { do n += d; while (! S[(size_t) (((n % 12) + 12) % 12)]); return n; }
 /** n Toene, die schrittweise auf z zulaufen (z selbst nicht enthalten) */
