@@ -5,7 +5,7 @@ def f(g,E):
     ev("()=>{window.SENT=[];const a=BA.send;BA.send=(t,d)=>{SENT.push([t,JSON.parse(JSON.stringify(d??null))]);a(t,d);};BA.pc={...BA.pc,start:1,dev:1};BAtest.dev({l:[]});window.EH=KAT.find(s=>s.n==='Eisenherz').key;waehleSession(sesK(EH),false);uebernimm();gehe('dev');D_().ort='song';dMassSetz('z',.8,1);passe();dMassSetz('u','noten',1);devFeld('drums','R')}"); W(700)
     lz=lambda t:ev("t=>{const x=SENT.filter(s=>s[0]===t);return x.length?x[x.length-1][1]:null}",t); P=ev("()=>S.parts.map(p=>[p.t,p.a,p.b])"); print(P)
     H=lambda k:g.locator(f'[data-ziel="part:{k}"] > div').click()
-    ev("()=>{SENT.length=0;BA.live.takt=0}"); H('S'); W(100); s0=[p for p in P if p[0]==0]; r0=[p for p in P if p[0]==1]; ok('springt zur Strophe',lz('sprung')==s0[0][1],lz('sprung')); H('S'); W(100); ok('nochmal: zweite Strophe',lz('sprung')==s0[1][1],lz('sprung')); H('R'); W(100); ok('Refrain nach dem Cursor',lz('sprung')==r0[1][1],[lz('sprung'),r0])
+    ev("()=>{SENT.length=0;BA.live.takt=0}"); H('S'); W(100); s0=[p for p in P if p[0]==0]; r0=[p for p in P if p[0]==1]; ok('springt zur Strophe',lz('sprung')==s0[0][1],lz('sprung')); H('S2'); W(100); ok('Strophe 2: zweite Strophe',lz('sprung')==s0[1][1],lz('sprung')); H('R'); W(100); ok('Refrain nach dem Cursor',lz('sprung')==r0[1][1],[lz('sprung'),r0])
     ev("()=>devPlay()"); W(100); ok('Play: dieser Part in Schleife',lz('teil')==r0[1][1:],lz('teil')); g.screenshot(path='/tmp/b1.png')
     ev("()=>devHoer('alles')"); W(100); ok('Session: Schleife weg',lz('teil') is None and ev("()=>!S.schl")); H('B'); W(100); ok('springt auch so',lz('sprung')==[p for p in P if p[0]==5][0][1],lz('sprung'))
     # Solo im Part-Mixer
