@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.6.5 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.6.6 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,11 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.6.6
+MIDI-Fenster im Edit Mode: "Ansicht" schaltet um, wie die Noten gezeigt werden. Aktuelle Chords = so, wie es gerade klingt, ueber den Akkorden vom Song oder den eigenen, und laeuft beim Abspielen mit.
+  C-Dur und C-Moll = alles auf C umgerechnet, nur zum Ansehen und Bearbeiten. Zu hoeren und gespeichert bleibt das Echte.
+Umbenannt: Im Song hoeren = Aktueller Song, Diese Akkorde = Eigene Akkorde.
 
 NEU IN 1.6.5
 Song-Seite: Name, Taktzahlen und Akkorde liegen je Songteil in einem Kasten. Klick irgendwohin setzt den Playcursor, Doppelklick auf den Namen eines Teils spielt ihn in Schleife.
