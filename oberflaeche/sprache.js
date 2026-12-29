@@ -16,10 +16,13 @@ function sagE(s,l,tief){const W=WORTE[l];if(Object.prototype.hasOwnProperty.call
 function sagT(s,l,tief){const m=/^(\s*)([^]*?)(\s*)$/.exec(s);if(!m[2])return s;let r=sagE(m[2],l,tief);
  if(r==null&&/[A-Za-zÄÖÜäöü]{2}/.test(m[2])&&tief<4&&/^· | · |, |: | \(|\) |\. /.test(m[2])){let da=false;const q=m[2].split(/(^· | · |, |: | \(|\) |\)$|\. )/).map((x,i)=>{if(i%2||!x)return x;const y=sagE(x,l,tief+1);if(y!=null)da=true;return y??x;});if(da)r=q.join('');}
  if(r==null)r=l==='en'?m[2].replace(/„([^“]*)“/g,'“$1”').replace(/^„$/,'“').replace(/(\d),(\d)/g,/^[^A-Za-z]*\d+,\d+( ?(dB|k?Hz|s|ms|x|%|BPM))?$/.test(m[2])?'$1.$2':'$1,$2'):m[2];
+ if(l==='de')r=r.replace(/„([^“]+)“/g,(a,x)=>{const y=sagE(x,l,4);return y==null?a:'„'+y+'“';});
  return m[1]+r+m[3];}
 function sag(s,l=SPRACHE()){if(typeof s!=='string'||!s)return s;const M=SPRM[l];let r=M.get(s);if(r===undefined){r=sagT(s,l,0);if(M.size>6000)M.clear();M.set(s,r);if(typeof SPRLOG!=='undefined')SPRLOG(s,r,l);}return r;}
+/* Namen der mitgelieferten Sessions erscheinen in beiden Sprachen englisch, gespeichert bleibt der alte Name. SESDOPPEL: heissen genauso wie ein Pattern oder Klang, deshalb nur dort, wo sicher eine Session gemeint ist */
+const SESDOPPEL={'Herzschlag':'Heartbeat','Alle zusammen':'All Together','Nordlicht':'Northern Lights','Tiefsee':'Deep Sea','Kinderzimmer':"Children's Room"},sesT=n=>SESDOPPEL[n]||n,/** im Eingabefeld */sesFN=n=>SESDOPPEL[n]||WORTE.de[n]||n,/** zurueck vom Eingabefeld zum gespeicherten Namen */sesNR=n=>{const q=(n||'').trim();if(typeof KAT==='undefined')return q;const s=KAT.find(s=>s.n!==q&&sesFN(s.n)===q);return s?s.n:q;};
 /** Suchtext: gespeicherter und angezeigter Name */
-const suchT=(...x)=>x.filter(Boolean).map(y=>y+' '+sag(y)).join(' ').toLowerCase();
+const suchT=(...x)=>x.filter(Boolean).map(y=>y+' '+sag(y,'de')+' '+sag(y,'en')).join(' ').toLowerCase();
 /* der gleiche Text ohne Eintrag: dann lassen sich nebeneinander liegende Stuecke einzeln uebersetzen */
 const sagGanz=(s,l)=>{const m=/^(\s*)([^]*?)(\s*)$/.exec(s),r=m[2]?sagE(m[2],l,0):null;return r==null?null:m[1]+r+m[3];};
 const sprKind=(c,l)=>{if(typeof c==='string')return sag(c,l);if(!Array.isArray(c))return c;const o=[];for(let i=0;i<c.length;i++){const t=x=>typeof x==='string'||typeof x==='number';if(!t(c[i])){o.push(sprKind(c[i],l));continue;}let j=i;while(j+1<c.length&&t(c[j+1]))j++;if(j>i){const g=sagGanz(c.slice(i,j+1).join(''),l);if(g!=null){o.push(g);for(let k=i+1;k<=j;k++)o.push(null);i=j;continue;}}for(let k=i;k<=j;k++)o.push(typeof c[k]==='string'?sag(c[k],l):c[k]);i=j;}return o;};

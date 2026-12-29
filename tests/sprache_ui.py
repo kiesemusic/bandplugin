@@ -23,4 +23,12 @@ def f(g,E):
     g.evaluate("()=>pcSetz({sprache:'de'})"); w(400); x=t(); ok('zurueck auf deutsch','Exportieren' in x and 'Render' not in x)
     ok('Tonarten',g.evaluate("()=>[sag('Fis-Dur','en'),sag('b-Moll','en'),sag('H-Dur','en'),sag('Des-Dur','en')].join()")=='F# major,Bb minor,B major,Db major')
     ok('eigener Name bleibt',g.evaluate("()=>[sag('Nur ein Wort','en'),sag('Mein Lied und Du','en')].join()")=='Nur ein Wort,Mein Lied und Du')
-seite(f)
+def f2(g,E):
+    w=lambda n=300:g.wait_for_timeout(n); g.evaluate("()=>{pcSetz({sprache:'de',dev:1});S.v='story';z();}"); w(500); x=g.evaluate("()=>document.body.innerText")
+    ok('Session-Namen auch auf Deutsch englisch','Rain on the Window' in x and 'Heartbeat' in x and 'Regen am Fenster' not in x and 'Exportieren' in x)
+    ok('Pattern heisst weiter deutsch',g.evaluate("()=>sag('Herzschlag','de')")=='Herzschlag')
+    g.evaluate("()=>{S.such='regen am';z();}"); w(); a=g.evaluate("()=>gefiltert().map(s=>s.n)"); g.evaluate("()=>{S.such='rain on the w';z();}"); w(); ok('Suche alt und neu',a==g.evaluate("()=>gefiltert().map(s=>s.n)")==['Regen am Fenster'],a)
+    ok('Einblendung',g.evaluate("()=>sag('„Eisenherz“ ist im Song.','de')+sag('„Eisenherz“ ist im Song.','en')")=='„Iron Heart“ ist im Song.“Iron Heart” is in the song.')
+    ok('Umbenennen ohne Aenderung laesst den Namen',g.evaluate("()=>{const s=KAT.find(s=>s.n==='Eisenherz'),k=s.key;edUmbenennen(s,'Iron Heart');return KAT.find(x=>x.key===k).n;}")=='Eisenherz')
+    g.evaluate("()=>{const s=KAT.find(s=>s.n==='Eisenherz');BA.k0=KAT.length;edUmbenennen(s,'Kieses Hammer');z();}"); w(); ok('eigener Name gilt',g.evaluate("()=>KAT.some(s=>s.n==='Kieses Hammer')&&!KAT.some(s=>s.n==='Eisenherz')&&KAT.length===BA.k0"))
+seite(f); seite(f2)
