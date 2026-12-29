@@ -14,7 +14,7 @@ def f(g,E):
         for v in ('home','story','song','mix'):
             ev("v=>gehe(v)",v); W(500); g.screenshot(path=f'/tmp/g_{v}_{int(z*100)}.png')
     ev("()=>{S.grm=true;zeichne()}"); W(200); g.screenshot(path='/tmp/g_menue.png'); ev("()=>{S.grm=false;S.dhall={u:'drums',k:null};zeichne()}"); W(200); g.screenshot(path='/tmp/g_hall.png')
-    g.get_by_text('Hall ohne Kick',exact=True).first.click(); W(100); ok('Kick raus',ev("()=>snd('drums').kickH===0&&konfig_().tracks.find(t=>t.u==='drums').snd.kickH===0")); ev("()=>{S.dhall=null;S.mixTeil='1';gehe('mix');pmSetz('drums',{snH:.5});zeichne()}"); W(100); x=ev("()=>konfig_().tracks.find(t=>t.u==='drums').tm.map(t=>t.length+':'+t[9])"); ok('Snare-Hall je Part',len(x)>0 and x[0].startswith('11:0.5'),x)
+    g.locator('.kh').first.click(); W(100); ok('Kick raus',ev("()=>snd('drums').kickH===0&&konfig_().tracks.find(t=>t.u==='drums').snd.kickH===0")); ev("()=>{S.dhall=null;S.mixTeil='1';gehe('mix');pmSetz('drums',{snH:.5});zeichne()}"); W(100); x=ev("()=>konfig_().tracks.find(t=>t.u==='drums').tm.map(t=>t.length+':'+t[9])"); ok('Snare-Hall je Part',len(x)>0 and x[0].startswith('11:0.5'),x)
     ev("()=>{S.mixTeil=null;S.link=true;z()}"); a=ev("()=>S.tracks.map(t=>t.vol)")
     def ziehe(sel,dy):
         q=ev("s=>{const e=[...document.querySelectorAll(s)][1].getBoundingClientRect();return[e.left+e.width/2,e.top+e.height*.4]}",sel); g.mouse.move(*q); g.mouse.down(); g.mouse.move(q[0],q[1]+dy,steps=6); g.mouse.up(); W(150)

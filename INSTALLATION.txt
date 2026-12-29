@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.6.4 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.6.5 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,20 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.6.5
+Song-Seite: Name, Taktzahlen und Akkorde liegen je Songteil in einem Kasten. Klick irgendwohin setzt den Playcursor, Doppelklick auf den Namen eines Teils spielt ihn in Schleife.
+  Unten rechts: Zoom (4 bis 32 Takte je Zeile, auch Strg + Mausrad) und Raster (1/2 bis 4 Takte), danach rasten Akkorde und Teile ein. Beides bleibt gemerkt.
+Akkorde uebertragen: mehrere Aenderungen nacheinander, einmal bestaetigen uebernimmt alle.
+Unbenannte Teile aus dem Chord Detector heissen Zwischenspiel.
+Edit Mode: Spalten Refrain 1, Refrain 2 (und weitere), Letzter Refrain. Breakdown hat keine eigene Spalte mehr, Gespeichertes bleibt erhalten.
+Zurueck im Studio laeuft wieder der ganze Song, nicht mehr der Part aus dem Edit Mode.
+Sound FX: vier Patterns Rise & Hit. Der Riser laeuft am Ende des Parts, der Hit kommt auf die 1 des naechsten Parts. Sie ersetzen die vier alten mit Hit am eigenen Part-Anfang; in deinen geaenderten Sessions spielen die alten unveraendert weiter.
+  Vorschau: Riser und Wirbel springen sofort an ihren Einsatz. Bei Rise & Hit laeuft sie ueber die Part-Grenze, bis der Hit da ist.
+Instrument Mixer: eigener Knopf mit Mixersymbol. Die Flaechen fuellen sich nach Fenstergroesse, Voreinstellungen stehen als Karten direkt darin, auch bei E-Gitarre und Bass.
+Voreinstellungen bringen jetzt einen dezenten EQ mit, passend zur Lage jedes Instruments. Er laesst sich danach frei weiterziehen.
+Groesse: Klick auf das kleine A macht 5 % kleiner, auf das grosse A 5 % groesser. Edit Mode und normale Ansicht merken sich ihre eigene Groesse.
+Drums: Schalter Kick Reverb und Regler Reverb Snare direkt im Kanalzug. Laenge Snare: im Mixer, Knopf Hall am Drum-Kanal.
 
 NEU IN 1.6.4
 Hall neu gebaut: Saal, Raum, Kathedrale und eine eigene Platte fuer die Snare. Dichter, raeumlicher, ruhiger im Ausklang.
