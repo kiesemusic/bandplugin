@@ -25,7 +25,7 @@ def f(g,E):
     zieh(X(4)+8,y(0),X(2)+4,y(0)); ok('Anfang ziehen',P()==[[0,2,20]],P())
     g.keyboard.down('Alt'); g.mouse.click(X(6),y(1)); g.keyboard.up('Alt'); W(100); ok('Alt+Klick teilt',P()==[[0,2,14],[0,14,20]],P())
     g.get_by_role('button',name='+4',exact=True).click(); W(80); g.get_by_role('button',name='−1',exact=True).click(); W(80); ok('Laenge per Knopf',P()==[[0,2,14],[0,14,23]],P())
-    g.get_by_label('Art des Songteils').select_option('1'); W(80); g.get_by_role('button',name='Teilen',exact=True).click(); W(80); ok('Art und Teilen',P()==[[0,2,14],[1,14,18],[1,18,23]],P()); g.screenshot(path='/tmp/p4.png')
+    g.get_by_label('Art des Parts').select_option('1'); W(80); g.get_by_role('button',name='Teilen',exact=True).click(); W(80); ok('Art und Teilen',P()==[[0,2,14],[1,14,18],[1,18,23]],P()); g.screenshot(path='/tmp/p4.png')
     zieh(X(2)-8,y(2),X(5),y(2)); ok('gemeinsame Kante schiebt den Nachbarn',P()==[[0,2,14],[1,14,21],[1,21,23]],P())
     ev("()=>{S.parts=[{id:'q',t:1,a:16,b:24}];z();}"); T2=[[0,8,0,.9,''],[8,20,1,.9,'']]; akk(T2); W(150); ok('neue Erkennung: Luecken',ev("()=>S.vorsch.length")==2 and g.get_by_role('button',name='Nur Lücken füllen').count()==1); g.get_by_role('button',name='Nur Lücken füllen').click(); W(100); ok('nur Luecken',P()==[[0,0,8],[1,16,24]],P())
 seite(f,1270,800)
