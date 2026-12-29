@@ -19,7 +19,12 @@ void Planner::extra (const Slot& sl)
         for (auto& s : m.s)
         {
             const char* q = takt (s.q, rel); if (q[0] != '@') { raster (s, q); continue; } const char art = q[1]; char* w = nullptr; const int n = (int) std::strtol (q + 2, &w, 10); int l = 1; if (art == 'L' && *w == ',') l = (int) std::strtol (w + 1, &w, 10); const float x = v + s.v; const bool klein = z - a < n;
-            if (art == 'A' && b == a) setz (0, s.pc, x, n > 0 ? 4. * n : 0); else if (art == 'T' && rel % ba::mx (1, n) == 0) setz (0, s.pc, x, 0); else if (art == 'E') { const int L = ba::mn (n, z - a); if (b == z - L) setz (0, s.pc, x, 4. * L); }
+            if (art == 'A' && b == a) setz (0, s.pc, x, n > 0 ? 4. * n : 0); else if (art == 'P' || art == 'R' || art == 'V')
+            {
+                /* Part-Grenzen statt Blockgrenzen: P auf die erste Eins, R bis zum Ende, V nur wenn ein Refrain oder Breakdown folgt */ int pa = -1, pb = -1; const Part* nx = nullptr; for (auto& t : PT) if (b >= t.a - .01 && b < t.b - .01) { pa = (int) std::lround (t.a); pb = (int) std::lround (t.b); } for (auto& t : PT) if (pb >= 0 && std::fabs (t.a - pb) < .01) nx = &t;
+                if (pa < a) pa = a; if (pb < 0 || pb > z) { if (pb > z) nx = nullptr; pb = z; } const int L = ba::mn (n, pb - pa); if (art == 'P') { if (b == pa) setz (0, s.pc, x, 0); } else if (L > 0 && b == pb - L && (art == 'R' || PT.size() < 2 || (nx && (nx->art == aRefrain || nx->art == aBreakdown)))) setz (0, s.pc, x, 4. * L);
+            }
+            else if (art == 'T' && rel % ba::mx (1, n) == 0) setz (0, s.pc, x, 0); else if (art == 'E') { const int L = ba::mn (n, z - a); if (b == z - L) setz (0, s.pc, x, 4. * L); }
             else if (art == 'L') { if (klein ? b == z - 1 : rel % n == n - l) setz (0, s.pc, x, 4. * (klein ? 1 : l)); } else if (art == 'F' && (klein ? b == z - 1 : rel % n == n - 1)) raster (s, w);
         }
     });

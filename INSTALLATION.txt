@@ -53,6 +53,10 @@ Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die 
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
 
 NEU IN 1.6.4
+Hall neu gebaut: Saal, Raum, Kathedrale und eine eigene Platte fuer die Snare. Dichter, raeumlicher, ruhiger im Ausklang.
+Echo, Federhall, EQ-Form in den Hoehen, Kompressor-Kennlinie und alle Amps neu oder verfeinert, deutlich weniger digitale Nebengeraeusche.
+Sound FX, neue Kategorie Part-Uebergang: Riser genau bis zum Part-Ende, genau ein Hit auf die erste Eins. "Vor Refrain und Breakdown" spielt nur, wenn danach wirklich einer kommt.
+Alle Metal- und Metalcore-Sessions haben diese Uebergaenge. Sessions, die du selbst gespeichert hast, bleiben unveraendert.
 EQ und Klangregler: neue Werte werden weich eingeblendet, kein Knistern beim Ziehen. Fatness und Anschlag bei Klavier, Streichern, Synthies und Stimmen ohne Verzerrung.
 Glue-Kompressor: ruhige Regelung statt Pumpen, danach ein Begrenzer mit Vorausschau statt Verzerrung.
 Drums: Hall ohne Kick und eigener Snare-Hall mit Laenge, auch je Songteil. Knopf Hall im Drum-Kanal oder im grossen EQ.

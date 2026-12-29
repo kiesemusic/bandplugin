@@ -25,5 +25,11 @@ const ZUSATZ3=[
 ];
 for(const[n,dazu]of ZUSATZ3){const k=KATALOG.find(k=>k[0]===n);if(k)k[7]+=';'+dazu;else(window.WERKFEHLER=window.WERKFEHLER||[]).push('Zusatz '+n);}
 Object.assign(BST,{'Systemsturz':['lead',{R:'Stotter-Hook'}],'Neonblut':['lead',{R:'Leitmotiv',L:'Leitmotiv'}],'Überspannung':['gtr#2',{R:'Leitmotiv (Lead)'}]});
+/** Uebergaenge in Metal und Metalcore: auf einer eigenen Spur baut sich vor Refrain und Breakdown ein Riser auf, auf die erste Eins kommt genau ein Hit und dann im ganzen Part keiner mehr. Andere Sound-FX-Spuren behalten nur, was dazu passt (Glitches, eigene Breakdown-Schlaege) */
+const UEART={kino:['Turbine vor Refrain und Breakdown','Kino-Hit, Turbine vor dem nächsten Höhepunkt'],hart:['Raster-Riser vor Refrain und Breakdown','Sub-Hit, Raster-Riser vor dem nächsten Höhepunkt'],wind:['Riser vor Refrain und Breakdown','Hit, Riser vor dem nächsten Höhepunkt']};
+for(const k of KATALOG){const metal=k[1]==='Metal'||k[1]==='Metalcore',sp=k[7].split(';'),nr=sp.findIndex(x=>/^soundfx/.test(x.trim()));if(!metal){/* anderswo: fehlt der Aufbau in den ersten Refrain, kommt er dazu */if(nr>=0&&/^(EDM|Synthwave|Kino)$/.test(k[1])&&/^\s*soundfx@\d+ -\|/.test(sp[nr])){sp[nr]=sp[nr].replace(/ -\|/,' '+(k[1]==='Kino'?'Turbine':'Riser')+' vor Refrain und Breakdown|');k[7]=sp.join(';');}continue;}
+ const set=k[6]||{},[R,H]=UEART[(set.kino||0)>=70?'kino':(set.metal||0)>=.95?'hart':'wind'];let eigen=null,vol=70;
+ if(nr>=0){const q=sp[nr].trim().match(/^soundfx@(\d+)(\^?) (.*)$/);vol=+q[1];const w={},frei=['S','R','B','D'];let i=0;for(const x of q[3].split('|')){const m=x.match(/^([PLIO]):(.*)$/);if(m)w[m[1]]=m[2].trim();else w[frei[i++]]=x.trim();}const glitch=x=>/Glitch|Datenmüll|Stotter|Druckluft|Metall-Akzente/.test(x||''),schlag=x=>/Hits im Breakdown|Kurze Braams|Braam alle/.test(x||'');const b={S:glitch(w.S)?w.S:'-',R:'-',B:glitch(w.B)?w.B:'-',D:schlag(w.D)||glitch(w.D)?w.D:'-'};if(Object.values(b).some(x=>x!=='-'))eigen=`soundfx@${vol}${q[2]} ${b.S}|${b.R}|${b.B}|${b.D}|P:-|L:-|I:-`;sp.splice(nr,1);}
+ if(eigen)sp.push(eigen);sp.push(`soundfx@${vol} ${R}|${H}|${R}|${H}|P:${R}|L:${H}|I:${R}`);k[7]=sp.join(';');}
 /** die neuen bekommen in der Liste ein kleines Zeichen */
 const NEUE=new Set(KATALOG.slice(NEU3_AB).map(k=>k[0]));

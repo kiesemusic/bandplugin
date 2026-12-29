@@ -17,11 +17,7 @@ struct Bow
     struct Kopf { double pos = 0; float g = 0; }; const Smp* s = nullptr; Kopf a, b; bool x = false; int xn = 0, xl = 1; float rho = 0; int64_t on = 0, fin = 0, fout = -1, relAt = -1; int fl = 1, ol = 1; float rel = .3f, note = 0, cent = 0, g = 1; float bv = 0, nv = 0; int64_t bt = 0, nt = 0; int bw = 1, nw = 1; float dip = 0; uint8_t inst = 0, line = 0, str = 0, layer = 0; bool einzel = false; int layers = 1; bool solo = false, aktiv = false, stumm = false; float z[2] {}, pl = 1, pr = 1; double end = 0; Rng r { 1 }; float ein = .2f; double vs = 0; bool trem = false; float ph = 0, sg = 1; uint8_t art = 0; float peg = 0;
 };
 /** Federhall fuer die Pedal Steel: zwei Federn aus Allpassketten, dunkel und tropfend */
-struct Feder
-{
-    std::vector<float> d[2]; float ap[2][48] {}, z[2] {}, lp[2] {}; int w = 0; double fs = 48000; void set (double r) { fs = r; for (auto& x : d) x.assign ((size_t) (r * .07) + 8, 0.f); w = 0; for (auto& a : ap) for (float& x : a) x = 0; z[0] = z[1] = lp[0] = lp[1] = 0; }
-    void operator() (float x, float& l, float& r) { float o[2]; static const float T[2] = { .0411f, .0367f }; const int N = (int) d[0].size(); for (int c = 0; c < 2; ++c) { int p = w - (int) (T[c] * fs); if (p < 0) p += N; float y = d[c][(size_t) p]; lp[c] += .36f * (y - lp[c]); y = lp[c]; float q = x + y * -.66f; for (int i = 0; i < 48; ++i) { const float v = -.62f * q + ap[c][i]; ap[c][i] = q + .62f * v; q = v; } if (! endlich (q)) { q = 0; for (float& a : ap[c]) a = 0; } d[c][(size_t) w] = q; o[c] = y; } if (++w >= N) w = 0; l = o[0] * .8f + o[1] * .25f; r = o[1] * .8f + o[0] * .25f; }
-};
+using Feder = FederHall;
 /** Sammelschiene aller Schichten vor Hall und Summe */
 struct Schiene { std::vector<float> a[2], h[2], k[2], l[2], sn[2], e; float snZeit = 0; void set (int mx) { for (auto* q : { a, h, k, l, sn }) for (int c = 0; c < 2; ++c) q[c].assign ((size_t) mx + 8, 0.f); e.assign ((size_t) mx + 8, 0.f); } void leer (int n) { snZeit = 0; for (auto* q : { a, h, k, l, sn }) for (int c = 0; c < 2; ++c) std::fill (q[c].begin(), q[c].begin() + n, 0.f); std::fill (e.begin(), e.begin() + n, 0.f); } };
 /** letzte Millisekunden eines Kanals fuer die Spektrum-Anzeige */
@@ -64,6 +60,6 @@ public:
     int anzahl() const { return n_.load (std::memory_order_acquire); } int aktiveStimmen() const { int n = 0; for (int i = 0; i < anzahl(); ++i) n += e[(size_t) i]->aktiveStimmen(); return n; }
     /** einzeln[Schicht] = Zeiger auf iCount Stereopaare */ void process (float* L, float* R, int n, double ppq, double bpm, bool play, double la = 0, double lb = 0, float*** einzeln = nullptr);
 private:
-    std::atomic<int> n_ { 0 }; double sr = 48000; int mx_ = 512; Schiene m; Settings S, S2; Reverb platte; Grenze gz; bool sDa = false, solo = false, solo2 = false; std::atomic_flag lock = ATOMIC_FLAG_INIT; Reverb saal, raum_, lang; Echo echo; Glue mc; WeichQ sumQ[2][3]; Dichte sumD; void klang(); void sichern (int k);
+    std::atomic<int> n_ { 0 }; double sr = 48000; int mx_ = 512; Schiene m; Settings S, S2; Hall platte; Grenze gz; bool sDa = false, solo = false, solo2 = false; std::atomic_flag lock = ATOMIC_FLAG_INIT; Hall saal, raum_, lang; BandEcho echo; Glue mc; WeichQ sumQ[2][3]; Dichte sumD; void klang(); void sichern (int k);
 };
 } // namespace ba
