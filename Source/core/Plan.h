@@ -24,7 +24,7 @@ struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo 
 enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
 struct Part { double a = 0, b = 4; int art = aSonst; };
 /** Mix nur fuer einen Songteil, immer relativ zum Mix des ganzen Songs: Faktor fuer die Lautstaerke, dazu Komp, Fatness, Hall, Hall-Laenge, Echo als Versatz */
-struct TeilMix { double a = 0, b = 0; float vol = 1, d[5] {}; };
+struct TeilMix { double a = 0, b = 0; float vol = 1, d[8] {}; }; // komp, druck, hall, hallL, delay, nur Drums: Kick im Hall, Snare-Hall, Snare-Hall-Laenge
 struct Weg { double a = 0, b = 0; bool vorgabe = false; /* Laenge aus der Session: wie viel passiert, entscheidet die Engine */ }; // selbst gezeichneter Uebergang: ab Takt a bereiten alle Instrumente den Teil vor, der bei b beginnt; a == b: kein Uebergang
 /** Ein Instrument blendet sich vor seinem Einsatz ein: von a bis b steigt der Pegel von v auf voll */
 struct Anlauf { double a = 0, b = 0; float v = .6f; };
@@ -45,7 +45,7 @@ struct Settings
     int cabB = 2; float micB = .35f; int cab = 2, bassArt = 0, bassAmp = 0, kit = 0, ekit = 0, dbl = 1, gtrDbl = 1, gtrDblS = 0 /* Doubling fuer Clean und Lead */, gAmp = 0, klang[iCount] {}; bool endlos = true;
     float hall[iCount], delay[iCount], attack[iCount], komp[iCount], hell[iCount], drive[iCount], tief[iCount], druck[iCount], human[iCount], mic = .35f, deharsh = .6f, kino = .4f, master = .82f; // Sound je Instrument
     std::array<Band4, 4> eq[iCount]; bool eqAn[iCount] {};
-    float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
+    float metal = .5f, dPeg[8], dAtt[8] {}, dSus[8] {}, dTon[8] {}, kickH = 1, snH = 0, snL = .4f; // Drums: Kick Snare Hat TomH TomM TomT Becken Ride; Pegel als Faktor, Anschlag/Ausklang -1..1, Stimmung in Halbtoenen
     float sPeg[5], sPan[5] {}; // Streichergruppe: Celli, Bratschen, Geigen 2, Geigen 1, Baesse
     int pTon = 0, pWurf = 1; /* Pulses: 0 gleicher Ton 1 Akkordtoene 2 auch Halbtoene; Wurf fuer Betonungen */ float syn[iCount][6]; // Synth: Farbe, Bewegung, Breite, Einschwingen, Ausklang, Pumpen; .5 = wie im Klang vorgesehen
     float sumTief = 0, sumMitte = 0, sumAir = 0, sumGlue = .35f, sumDruck = 0;
@@ -57,7 +57,7 @@ inline void klangVon (Settings& Z, const Settings& Q, int i)
     for (auto f : { &Settings::hall, &Settings::delay, &Settings::attack, &Settings::komp, &Settings::hell, &Settings::drive, &Settings::tief, &Settings::druck }) (Z.*f)[i] = (Q.*f)[i];
     Z.hallL[i] = Q.hallL[i]; Z.klang[i] = Q.klang[i]; Z.eqAn[i] = Q.eqAn[i]; Z.eq[i] = Q.eq[i]; std::copy (Q.syn[i], Q.syn[i] + 6, Z.syn[i]);
     if (i == iGtr) { Z.cab = Q.cab; Z.mic = Q.mic; Z.gtrDbl = Q.gtrDbl; Z.gtrDblS = Q.gtrDblS; } if (i == iBass) { Z.bassAmp = Q.bassAmp; Z.bassArt = Q.bassArt; Z.cabB = Q.cabB; Z.micB = Q.micB; }
-    if (i == iDrums) { Z.kit = Q.kit; Z.ekit = Q.ekit; Z.metal = Q.metal; for (int k = 0; k < 8; ++k) { Z.dPeg[k] = Q.dPeg[k]; Z.dAtt[k] = Q.dAtt[k]; Z.dSus[k] = Q.dSus[k]; Z.dTon[k] = Q.dTon[k]; if (Q.wahl[k] >= 0) Z.wahl[k] = Q.wahl[k]; } }
+    if (i == iDrums) { Z.kit = Q.kit; Z.ekit = Q.ekit; Z.kickH = Q.kickH; Z.snH = Q.snH; Z.snL = Q.snL; Z.metal = Q.metal; for (int k = 0; k < 8; ++k) { Z.dPeg[k] = Q.dPeg[k]; Z.dAtt[k] = Q.dAtt[k]; Z.dSus[k] = Q.dSus[k]; Z.dTon[k] = Q.dTon[k]; if (Q.wahl[k] >= 0) Z.wahl[k] = Q.wahl[k]; } }
     if (i == iEns) for (int k = 0; k < 5; ++k) { Z.sPeg[k] = Q.sPeg[k]; Z.sPan[k] = Q.sPan[k]; } if (i == iChor) { std::copy (Q.cPeg, Q.cPeg + 4, Z.cPeg); Z.vokal = Q.vokal; } if (i == iKiese) { std::copy (Q.kPeg, Q.kPeg + 4, Z.kPeg); Z.kVokal = Q.kVokal; } if (i == iPulse) { Z.pTon = Q.pTon; Z.pWurf = Q.pWurf; }
 }
 enum Kind : uint8_t { kPluck, kBow, kChoke };

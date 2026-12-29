@@ -50,6 +50,24 @@ struct Biquad
     inline double operator() (double x) { const double y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
     void reset() { z1 = z2 = 0; }
 };
+/** Filter fuer alles, was man waehrend des Spielens verstellt: neue Werte werden Abtastwert fuer Abtastwert eingeblendet (20 ms). Ein Sprung der Beiwerte wuerde knistern. Zwischenwerte zweier stabiler Filter sind immer stabil */
+struct WeichQ
+{
+    Biquad q, z; double d[5] {}; int n = 0; bool da = false, neutral = true; double alt[5] { -1, 0, 0, 0, 0 };
+    void set (Biquad::T t, double fs, double f, double gu, double g = 0)
+    {
+        const double k[5] = { (double) t, fs, f, gu, g }; bool gleich = da; for (int i = 0; i < 5; ++i) { gleich &= k[i] == alt[i]; alt[i] = k[i]; } if (gleich) return;
+        z.set (t, fs, f, gu, g); if (g == 0 && t >= Biquad::PK) { if (neutral && da) return; z.b0 = 1; z.b1 = z.a1; z.b2 = z.a2; }
+        const bool war = neutral; neutral = false; if (! da) { da = true; const double a = q.z1, b = q.z2; q = z; q.z1 = a; q.z2 = b; n = 0; neutral = g == 0 && t >= Biquad::PK; return; }
+        if (war) { q = z; q.b0 = 1; q.b1 = q.a1; q.b2 = q.a2; q.z1 = q.z2 = 0; } n = ba::mx (1, (int) (fs * .02)); d[0] = (z.b0 - q.b0) / n; d[1] = (z.b1 - q.b1) / n; d[2] = (z.b2 - q.b2) / n; d[3] = (z.a1 - q.a1) / n; d[4] = (z.a2 - q.a2) / n;
+    }
+    inline double operator() (double x)
+    {
+        if (neutral) return x; if (n > 0) { q.b0 += d[0]; q.b1 += d[1]; q.b2 += d[2]; q.a1 += d[3]; q.a2 += d[4]; if (--n == 0) { q.b0 = z.b0; q.b1 = z.b1; q.b2 = z.b2; q.a1 = z.a1; q.a2 = z.a2; } }
+        const double y = q (x); if (n == 0 && alt[4] == 0 && alt[0] >= Biquad::PK && std::fabs (q.z1) + std::fabs (q.z2) < 1e-7) { neutral = true; q.reset(); return x; } return y;
+    }
+    void reset() { q.reset(); } /** dieselbe Einstellung wie ein anderer */ void wie (const WeichQ& o) { if (o.da) set ((Biquad::T) (int) o.alt[0], o.alt[1], o.alt[2], o.alt[3], o.alt[4]); }
+};
 struct Pole { float z = 0, a = 1; void set (double fs, double f) { a = (float) (1 - std::exp (-2 * kPi * f / fs)); } inline float lp (float x) { return z += a * (x - z); } void reset() { z = 0; } };
 
 struct Fir // direkte Faltung, kurz genug fuer null Latenz
@@ -100,17 +118,48 @@ struct Amp
 struct Comp // weich, stereo gekoppelt
 {
     float e = 0, thr = .1f, sl = .5f, a = .01f, r = .001f, mk = 1;
-    void set (double fs, float schwelle, float ratio, float att, float rel, float make = 1.f) { thr = schwelle; sl = 1.f / ratio - 1.f; a = 1 - std::exp (-1.f / (float) (fs * att)); r = 1 - std::exp (-1.f / (float) (fs * rel)); mk = make; }
+    void set (double fs, float schwelle, float ratio, float att, float rel, float make = 1.f) { thr = schwelle; sl = 1.f / ratio - 1.f; a = 1 - std::exp (-1.f / (float) (fs * att)); r = 1 - std::exp (-1.f / (float) (fs * rel)); mk = make; gc = 1 - std::exp (-1.f / (float) (fs * .008)); }
     float red = 1; inline float gain (float p) { e += (p > e ? a : r) * (p - e); const float g = e > thr ? std::pow (e / thr, sl) : 1.f; if (g < red) red = g; return g * mk; }
+    /** fuer Toene: die Regelung laeuft ruhiger, der Ton bleibt sauber */ float gw = 1, gc = .003f; inline float ton (float p) { gw += gc * (gain (p) - gw); return gw; }
+};
+/** Glue: haelt den Mix zusammen, ohne zu pumpen. Die Grundregelung folgt langsam der mittleren Lautheit, nur ein kleiner Rest reagiert schnell. Der Bass zieht kaum an der Regelung, weiches Knie, in Pausen bleibt sie stehen */
+struct Glue
+{
+    float thr = -12, ra = 0, mk = 1, red = 1, sl = 0, fa = 0, aS = 0, rS = 0, aF = 0, rF = 0, hz[2] {}, hc = 0, me = 1e-9f, mc = .001f;
+    void prepare (double fs) { auto c = [&] (double t) { return (float) (1 - std::exp (-1. / (fs * t))); }; aS = c (.12); rS = c (1.4); aF = c (.012); rF = c (.16); hc = (float) (1 - std::exp (-2 * kPi * 110 / fs)); mc = c (.012); sl = fa = 0; me = 1e-9f; hz[0] = hz[1] = 0; }
+    void set (float k) { thr = 20 * std::log10 (.5f * std::pow (.28f, k)); ra = 1 - 1 / (1 + 2.4f * k); mk = std::pow (1.55f, k); }
+    static float knie (float o) { return o <= -5 ? 0 : o >= 5 ? o : (o + 5) * (o + 5) / 20; }
+    float gain (float L, float R)
+    {
+        hz[0] += hc * (L - hz[0]); hz[1] += hc * (R - hz[1]); const float a = L - .8f * hz[0], b = R - .8f * hz[1]; me += mc * (ba::mx (a * a, b * b) - me); const float x = 4.343f * std::log (me + 1e-12f) + 3, z = ra * knie (x - thr);
+        if (x > thr - 24) sl += (z > sl ? aS : rS) * (z - sl); const float f = ba::mx (0.f, z - sl) * .3f; fa += (f > fa ? aF : rF) * (f - fa); const float g = std::exp (-.11513f * (sl + fa)); if (g < red) red = g; return g * mk;
+    }
+};
+/** Spitzenbegrenzer mit 1,5 ms Vorausschau statt Verzerrung: sieht die Spitze kommen und nimmt sie weich weg. Kurze Spitzen erholen sich schnell, dauernd Lautes langsam */
+struct Grenze
+{
+    static constexpr float C = .94f; int la = 72, w = 0, hn = 0, hv = 0; std::vector<float> dl, dr, box; std::vector<std::pair<int, float>> q; int64_t t = 0; double su = 0; float s1 = 0, s2 = 0, r1 = 0, r2 = 0, a2 = 0;
+    void prepare (double fs) { la = ba::mx (8, (int) (fs * .0015)); dl.assign ((size_t) la, 0.f); dr = dl; box = dl; q.assign ((size_t) la + 2, {}); hv = hn = w = 0; t = 0; su = 0; s1 = s2 = 0; auto c = [&] (double z) { return (float) (1 - std::exp (-1. / (fs * z))); }; r1 = c (.045); r2 = c (.6); a2 = c (.09); }
+    inline void operator() (float& L, float& R)
+    {
+        const float p = ba::mx (std::fabs (L), std::fabs (R)), d = p > C ? 1 - C / p : 0; const int m = (int) q.size(); while (hn > 0 && q[(size_t) ((hv + hn - 1) % m)].second <= d) --hn; q[(size_t) ((hv + hn) % m)] = { (int) (t & 0x3fffffff), d }; ++hn; while ((((int) (t & 0x3fffffff)) - q[(size_t) hv].first & 0x3fffffff) > la) { hv = (hv + 1) % m; --hn; }
+        const float z = q[(size_t) hv].second; s2 += (z > s2 ? a2 : r2) * (z - s2); s1 = z > s1 ? z : ba::mx (ba::mx (z, s2 * .8f), s1 + r1 * (z - s1)); su += (double) s1 - box[(size_t) w]; box[(size_t) w] = s1; const float g = 1 - (float) (su / la); std::swap (L, dl[(size_t) w]); std::swap (R, dr[(size_t) w]); if (++w >= la) { w = 0; su = 0; for (float x : box) su += x; } ++t; if (g < 1) { L *= g; R *= g; }
+    }
 };
 struct Druck // Dichte ohne Uebersteuern: hebt Leises und Mittleres an, die Spitze bleibt
 {
     float pk = .05f, r = .9999f, am = 0; void set (double fs) { r = std::exp (-1.f / (float) (fs * 1.2)); }
     inline void operator() (float& L, float& R, float amt) { am += .002f * (amt - am); const float p = ba::mx (std::fabs (L), std::fabs (R)); pk = p > pk ? p : ba::mx (1e-4f, pk * r); if (am < .002f) return; const float q = 1 / pk; auto f = [&] (float x) { const float u = clampf (x * q, -1, 1), a = std::fabs (u); const float y = a * (1 + 1.55f * (1 - a) * (1 - a * .55f)); return pk * (u + am * ((u < 0 ? -y : y) - u)); }; L = f (L); R = f (R); }
 };
+struct Dichte // wie Druck, aber glasklar: verstellt nur die Lautstaerke, nie die Wellenform. Fuer alles, was singt oder klingt
+{
+    float pk = .05f, r = .9999f, am = 0, h = 0, hr = .999f, e = 0, ec = .01f; void set (double fs) { r = std::exp (-1.f / (float) (fs * 1.2)); hr = std::exp (-1.f / (float) (fs * .12)); ec = 1 - std::exp (-1.f / (float) (fs * .02)); }
+    inline void operator() (float& L, float& R, float amt) { am += .002f * (amt - am); const float p = ba::mx (std::fabs (L), std::fabs (R)); pk = p > pk ? p : ba::mx (1e-4f, pk * r); h = p > h ? p : h * hr; e += ec * (h - e); if (am < .002f) return; const float a = clampf (KA * e / pk, 0, 1), g = 1 + am * 1.55f * (1 - a) * (1 - a * .55f); L *= g; R *= g; }
+    static constexpr float KA = .64f;
+};
 struct Transient // Attack-Regler: -1 weich .. +1 knackig
 {
-    float f = 0, l = 0, cf = .01f, cl = .001f; void set (double fs) { cf = 1 - std::exp (-1.f / (float) (fs * .0018)); cl = 1 - std::exp (-1.f / (float) (fs * .025)); }
+    float f = 0, l = 0, cf = .01f, cl = .001f, h = 0, hr = .999f; /** Toene: Spitze halten, sonst regelt der Regler jede einzelne Schwingung und das klirrt */ inline float ton (float p, float amt) { h = p > h ? p : h * hr; return gain (h, amt); } void set (double fs) { hr = std::exp (-1.f / (float) (fs * .10)); cf = 1 - std::exp (-1.f / (float) (fs * .0018)); cl = 1 - std::exp (-1.f / (float) (fs * .025)); }
     inline float gain (float p, float amt) { f += cf * (p - f); l += cl * (p - l); if (amt == 0.f) return 1.f; const float d = clampf (8.686f * std::log ((f + 1e-5f) / (l + 1e-5f)), 0.f, 12.f) * amt * .75f; return db (clampf (d, -7.f, 7.f)); }
 };
 struct DeHarsh // senkt 2,3-6 kHz nur, wenn es dort scharf wird
@@ -128,7 +177,7 @@ struct Reverb // FDN mit acht Linien, moduliert
     std::vector<float> d[8], pd; int n[8] {}, w[8] {}, pw = 0, pn = 1; float fb[8] {}, z[8] {}, lc[2] {}; double ph = 0, inc = 0; float dampC = .3f; Biquad in1, in2;
     void set (double fs, double t60, double pre, double lo, double hi, double size, int seed)
     {
-        static const double T[8] = { .0297, .0371, .0411, .0437, .0533, .0617, .0683, .0797 }; Rng r ((uint64_t) seed);
+        fsz = fs; t6 = t60; static const double T[8] = { .0297, .0371, .0411, .0437, .0533, .0617, .0683, .0797 }; Rng r ((uint64_t) seed);
         for (int k = 0; k < 8; ++k) { n[k] = (int) (T[k] * size * fs * r.u (.97f, 1.03f)); d[k].assign ((size_t) n[k] + 64, 0.f); w[k] = 0; fb[k] = (float) std::pow (10, -3.0 * n[k] / (t60 * fs)); z[k] = 0; }
         pn = ba::mx (1, (int) (pre * fs)); pd.assign ((size_t) pn, 0.f); pw = 0; inc = 2 * kPi * .35 / fs; dampC = (float) std::exp (-2 * kPi * hi / fs); in1.set (Biquad::HP, fs, lo, .707); in2.set (Biquad::LP, fs, ba::mn (hi * 1.6, 15000.0), .707);
     }
@@ -140,6 +189,7 @@ struct Reverb // FDN mit acht Linien, moduliert
         for (int k = 0; k < 8; ++k) { const int len = n[k] + 32; d[k][(size_t) w[k]] = o[k] - s + x * .35f + ((k & 1) ? sd : -sd) * .35f + 1e-20f; if (++w[k] >= len) w[k] = 0; }
         oL = .5f * (o[0] - o[2] + o[4] - o[6]); oR = .5f * (o[1] - o[3] + o[5] - o[7]);
     }
+    /** Nachhallzeit im laufenden Betrieb aendern */ double fsz = 48000, t6 = 0; void zeit (double t) { if (std::fabs (t - t6) < .004) return; t6 = t; for (int k = 0; k < 8; ++k) fb[k] = (float) std::pow (10, -3.0 * n[k] / (t * fsz)); }
     void reset() { for (auto& q : d) std::fill (q.begin(), q.end(), 0.f); std::fill (pd.begin(), pd.end(), 0.f); for (float& q : z) q = 0; }
 };
 struct Echo // Ping-Pong, ducken uebernimmt der Kanal

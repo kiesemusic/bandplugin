@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.6.3 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.6.4 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,15 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.6.4
+EQ und Klangregler: neue Werte werden weich eingeblendet, kein Knistern beim Ziehen. Fatness und Anschlag bei Klavier, Streichern, Synthies und Stimmen ohne Verzerrung.
+Glue-Kompressor: ruhige Regelung statt Pumpen, danach ein Begrenzer mit Vorausschau statt Verzerrung.
+Drums: Hall ohne Kick und eigener Snare-Hall mit Laenge, auch je Songteil. Knopf Hall im Drum-Kanal oder im grossen EQ.
+Mixer: LINK haengt alle Fader zusammen, nur der Master bleibt.
+Notenfenster: Klick setzt den Playcursor, Play beginnt dort.
+Intensitaet: auch der zweite Refrain, die zweite Bridge usw. werden einzeln in der Session gespeichert.
+Groesse von Schrift und Knoepfen: AA oben rechts, fuer das ganze Plugin. Edit Mode hat seinen eigenen Wert.
 
 NEU IN 1.6.3
 Edit Mode, Tabelle: neue Spalten Strophe 2, Zwischenspiel und Solo. Gestrichelt = spielt von selbst mit, Strophe 2 als leichte Variation der Strophe. Unten Schieber nach links und rechts.
