@@ -20,6 +20,8 @@ namespace kmchord
         float progress = 0;
         juce::String trackName;
         std::vector<Segment> segs;
+        /** Songtext (Projektsekunden), ab Chord Detector mit Texterkennung. textStand: 0 aus oder nichts da, 1 hoert zu, 2 fertig, 3 Sprachmodell fehlt, 4 Fehler */
+        struct Wort { double a = 0, b = 0; juce::String t; }; std::vector<Wort> worte; int textStand = 0; float textFortschritt = 0; juce::String sprache;
         std::vector<Part> parts;            // Songteile, gehören nicht zu contentHash: neue Teile rechnen keine Harmonien neu
 
         int at (double t) const
@@ -96,6 +98,11 @@ namespace kmchord
         {
             const int m = in.readInt();
             if (m >= 0 && m <= 10000) for (int i = 0; i < m && in.getNumBytesRemaining() >= 23; ++i) { Part p; p.start = in.readDouble(); p.end = in.readDouble(); const auto name = in.readString(), art = in.readString(), fam = in.readString(); p.sicher = in.readFloat(); p.typ = typAus (art); if (name.isEmpty()) p.sicher = juce::jmin (p.sicher, .4f); if (art == "Post-Chorus") p.name = art; else if (p.typ < 0) p.name = fam.isNotEmpty() ? "Teil " + fam : name; dazu (p); }
+            if (in.getNumBytesRemaining() >= 17 && in.readInt() == 0x4B4D5431)      // "KMT1": Songtext
+            {
+                t.textStand = in.readInt(); t.textFortschritt = in.readFloat(); t.sprache = in.readString(); const int w = in.readInt();
+                if (w >= 0 && w < 100000) for (int i = 0; i < w && in.getNumBytesRemaining() >= 17; ++i) { Timeline::Wort x; x.a = in.readDouble(); x.b = in.readDouble(); x.t = in.readString(); if (std::isfinite (x.a) && std::isfinite (x.b) && x.t.isNotEmpty()) t.worte.push_back (x); }
+            }
         }
         else if (block == 0x4B4D5054 && in.readInt() == 1)
         {
