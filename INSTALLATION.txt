@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.9.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.10.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,14 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.10.0
+- EDM komplett neu: 12 Sessions (Hard Techno, Warehouse, Acid, Rave, Trance, Hardstyle, Gabber). Die alten EDM-Sessions sind weg.
+- Neue elektronische Drum-Sets: Techno-Hammer, Rave 909, Hard Techno, Hardstyle, Warehouse, dazu Sanft und Staubig fuer Lo-Fi. Kein neues Sample-Paket noetig. Jede Kick laesst sich auch einzeln in andere Sets holen.
+  Die Kicks sind auf den Ton des Songs gestimmt, beim Hardstyle folgen sie den Akkorden.
+- 13 neue Drum-Patterns und 20 neue Patterns fuer Synths, dazu 10 neue Sounds.
+- Lo-Fi: 8 neue ruhige elektronische Sessions. Milchkaffee, Letzte Bahn, Regenschirm, Kakao und Kopfhoerer sind weg, die anderen sieben bleiben.
+- Von den alten Sessions bleibt alles, was du bearbeitet hast, was einen offenen Entwurf hat oder im DEV Mode einen Status. Der Rest liegt im Papierkorb.
 
 NEU IN 1.9.0
 - Kiese: mit Strg und Ziehen nach unten kommt er jetzt bis direkt vor die Kamera. Er bleibt dort, auch nach dem Schliessen des Fensters, und macht alle Auftritte von dort aus. RESET, NORMAL oder DEFAULT bringen ihn zurueck.

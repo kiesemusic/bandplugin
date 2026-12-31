@@ -12,8 +12,8 @@ def mess(i,k,extra=(),ch="Am F C G"):
     f=f'/tmp/kal/{i}_{k}'; subprocess.run([R,P,f+'.wav',ch,'120',f'{i}=0',f'{i}.klang={k}',f'{i}.hall=0',f'stems={f}','wdh=2',*extra],stdout=subprocess.DEVNULL); x,_=sf.read(f+f'_{i}.wav'); s=(lufs(x),20*np.log10(abs(x).max()+1e-9)); os.remove(f+'.wav'); os.remove(f+f'_{i}.wav'); return s
 H='/home/claude/bandplugin/Source/core/KlangKorr.h'
 if __name__=='__main__':
-    T=eval('['+re.sub(r'(\d)\.?f',r'\1',open(H).read().split('= {')[1].split('};')[0]).replace('{','[').replace('}',']')+']'); T=T if len(T)==7 else T[0]; N=[19,20,15,12,15,7,14]
+    T=eval('['+re.sub(r'(\d)\.?f',r'\1',open(H).read().split('= {')[1].split('};')[0]).replace('{','[').replace('}',']')+']'); T=T if len(T)==7 else T[0]; N=[20,22,17,13,19,7,14]
     J=[(a,i,k) for a,i in enumerate(IN) for k in range(N[a])]
     with ThreadPoolExecutor(2) as ex: E=list(ex.map(lambda j:mess(j[1],j[2]),J))
     for (a,i,k),(l,p) in zip(J,E): print(f'{i:8}{k:3} {l:7.1f} LUFS Spitze {p:6.1f}  Korrektur {ZIEL[i]-l:+.1f} dB'); T[a][k]=float(np.clip(T[a][k]*10**((ZIEL[i]-l)/20),.05,12))
-    if len(sys.argv)>3: open(H,'w').write('#pragma once\n// gemessen mit tools/klangkal.py: alle Klaenge gleich laut\nstatic const float kKlangKorr[7][20] = {\n'+',\n'.join('{ '+', '.join(f'{x:.3f}f' for x in r)+' }' for r in T)+' };\n')
+    if len(sys.argv)>3: open(H,'w').write('#pragma once\n// gemessen mit tools/klangkal.py: alle Klaenge gleich laut\nstatic const float kKlangKorr[7][28] = {\n'+',\n'.join('{ '+', '.join(f'{x:.3f}f' for x in r)+' }' for r in T)+' };\n')

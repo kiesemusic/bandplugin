@@ -21,6 +21,7 @@
 #endif
 namespace ba {
 struct Smp { const int16_t* d = nullptr; const int16_t* trk = nullptr; int st = 0, note = 0, dyn = 0, rr = 0, ch = 1, n = 0, an = 0, a = 0, z = 0, tn = 0; float cent = 0, g = 1, rms = 1; std::vector<int> K; int id = 0; };
+/** Elektronische Sets ab 10, berechnet statt aufgenommen. elektroBau rechnet sie einmal je Programm, nie im Audio-Faden */ void elektroBau(); const std::vector<Smp>& elektro(); constexpr int kElektro = 17; /* so viele Sets gibt es insgesamt */
 class Pack
 {
 public:

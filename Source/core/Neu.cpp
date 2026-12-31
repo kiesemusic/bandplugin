@@ -64,10 +64,10 @@ void Planner::pianoNeu (const Slot& sl)
 }
 void Planner::drumsNeu (const Ctx& c)
 {
-    const auto& D = kDrum[(size_t) ba::mn ((int) kDrum.size() - 1, c.pat - 15)]; const int b = c.bar; const double o = b * 4.; Rng r (mix (c.seed, (uint64_t) b * 19 + 7)); const float v = .42f + .46f * c.lv; auto H = [&] (double p, int pc, float vel) { Ev& e = add (iDrums, o + p, .5, pc, vel); e.str = (uint8_t) (pc >= 3 && pc <= 6 ? 1 : 0); };
+    const auto& D = kDrum[(size_t) ba::mn ((int) kDrum.size() - 1, tafelNr (iDrums, c.pat) - 15)]; const int b = c.bar; const double o = b * 4.; Rng r (mix (c.seed, (uint64_t) b * 19 + 7)); const float v = .42f + .46f * c.lv; auto H = [&] (double p, int pc, float vel) { Ev& e = add (iDrums, o + p, .5, pc, vel); e.str = (uint8_t) (pc >= 3 && pc <= 6 ? 1 : 0); };
     const float ub = (size_t) b < UB.size() ? UB[(size_t) b] : -1.f; const bool eig = ub > 0 && uE > 0, fill = eig || (D.fill > 0 && uE > 0 && ub != 0 && (c.last || b % 8 == 7)), crash = c.first || (b % 8 == 0 && c.ref); double stop = fill ? (c.vorRef && c.lv > .4f ? 2 : c.lv > .6f && D.fill >= 1 ? 2.5 : 3) : 4; if (fill) { if (uE == 1) stop = 3; else if (uE == 3 && c.last && D.fill >= 1 && c.lv > .45f) stop = c.vorRef ? 1 : 2; } if (eig) stop = 4 - (double) ub; if (crash && D.fill >= 1) H (0, c.ref ? 10 : 11, v + .06f);
     for (auto& s : D.s) { const char* q = takt (s.q, b); const int N = len (q); int pc = s.pc; if (pc == 3 && c.lv > .72f && S->kit != 2 && N <= 8) pc = 4; if (pc == 12 && c.lv < .3f) pc = 3; for (int k = 0; k < N; ++k) { const double p = 4. * k / N; if (q[k] == '.' || p >= stop) continue; if (crash && k == 0 && D.fill >= 1 && (pc >= 3 && pc <= 6)) continue; H (p, pc, q[k] == 'g' ? .16f + r.u (0, .07f) : v + s.v + (q[k] == 'X' ? .08f : -.02f) + r.n (.012f)); } }
-    if (stop < 4) fuell (c, stop, v);
+    if (stop < 4) { if (D.fill < 1.5f) { fuell (c, stop, v); return; } /* elektronisch: die Kick setzt aus, ein Clap-Wirbel zieht hoch, letzte Sechzehntel frei */ fillAb[b] = stop; const int n = (int) std::lround ((4 - stop) * 4); for (int k = 0; k < n - 1; ++k) { const float u = (float) k / (float) n; H (stop + k * .25, 2, v - .20f + .28f * u); if (c.vorRef && u >= .5f) H (stop + k * .25 + .125, 2, v - .22f + .26f * u); } }
 }
 void Planner::fuell (const Ctx& c, double stop, float v)
 {
@@ -92,7 +92,7 @@ void Planner::synth (const Slot& sl)
         if (m.typ == 2 || (N == 1 && q[0] == '?')) { if (N == 1 && q[0] == '?' && b % 4 >= 2 && b % 2 == 0) { const auto& w = V3[(size_t) b * 2]; E (0, 3.5, w[2] + 12, v - .08f); } else if (! (N == 1 && q[0] == '?' && b % 4 == 3)) for (auto& x : M) if (x[0] >= o - 1e-6 && x[0] < o + 4 - 1e-6) { Ev& e = E (x[0] - o, x[1] * .98, (int) x[2], v + .05f); e.leg = 1; } if (I == iOrg) for (int n : Vo (0)) H.push_back ({ o, 4, (double) n, v - .12f }); return; }
         if (m.typ == 3)
         {
-            const int st = b % 2 || imWeg (b) ? uE : ba::mn (1, uE); const int z = b + 1 < bars ? B[(size_t) b * 2 + 2] : B[0]; const int r1 = B[(size_t) b * 2 + 1]; const bool lauf = st >= 1 && r1 != z && N == 16 && c.pat != 0 && c.pat != 4;
+            const int st = b % 2 || imWeg (b) ? uE : ba::mn (1, uE); const int z = b + 1 < bars ? B[(size_t) b * 2 + 2] : B[0]; const int r1 = B[(size_t) b * 2 + 1]; const bool lauf = st >= 1 && r1 != z && N == 16 && c.pat != 0 && c.pat != 4 && tafelNr (I, c.pat) < 11;
             for (int k = 0; k < N; ++k) { const char x = q[k]; if (x == '.' || x == '-' || x == '_') continue; int l = 1; while (k + l < N && q[k + l] == '.') ++l; const double p = 4. * k / N; if (lauf && p >= (st >= 2 ? 3. : 3.5)) break; const double d = 4. * l / N; const int R = p >= 2 ? r1 : B[(size_t) b * 2]; const Chord& h = ch (b, p); int n = R; if (x == 'O') n = R + 12; if (x == '5') n = nearPc (h.quint(), R + 7); if (x == '3') n = nearPc (h.terz(), R + 4); Ev& e = E (p, d * m.lang, n, v + (k % 4 == 0 ? .08f : -.03f)); if (k + l < N && q[k + l] == '_') { e.d = 4. * (l + 1) / N; const int zn = nearPc (h.quint(), n + 5); e.b[e.nb++] = { (float) (d * sek - .05), (float) (zn - n), .09f }; } if (c.pat == 1 && k == 0 && b % 2 == 0) { e.b[e.nb++] = { 0, 0, .01f }; } }
             if (lauf) { const int cnt = st >= 2 ? 2 : 1; auto w = wayTo (r1, z, L (b, 3), cnt, 24); for (int k = 0; k < cnt; ++k) E (4 - .5 * cnt + .5 * k, .5 * m.lang, w[(size_t) k], v); } return;
         }

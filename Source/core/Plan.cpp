@@ -274,7 +274,7 @@ void Planner::drums (const Slot& sl)
         }
     });
     // Swing fuer Lo-Fi und Trap-Hats bleibt gerade; Snare liegt minimal hinten
-    menschlich (iDrums, S->kit == 2 ? 1.2f : 3.2f, S->kit == 2 ? .02f : .035f); for (auto& e : P->ev[iDrums]) if (e.note == 1 && S->kit != 2) e.dt += .004f * hU;
+    menschlich (iDrums, S->kit == 2 ? 1.2f : 3.2f, S->kit == 2 ? .02f : .035f); for (auto& e : P->ev[iDrums]) if (e.note == 1 && S->kit != 2) e.dt += .004f * hU; else if (e.note == 0) /* Ton fuer gestimmte Kicks. Hardstyle folgt den Akkorden */ e.tone = 1.f + (float) (S->ekit == 13 ? ch (ba::mn (bars - 1, ba::mx (0, (int) (e.t / 4 + 1e-6))), std::fmod (e.t, 4.)).root : ton.root);
 }
 // ------------------------------------------------------------------ Streicher
 /** Lebendiger Bogen: jeder Akkord schwillt anders, jede Stimme zu ihrer Zeit, die Phrase hat ein Ziel */

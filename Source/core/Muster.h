@@ -17,6 +17,6 @@ struct MChor { int typ; const char* q[4]; int stimmen, vokal; float schwell; }; 
 struct MKiese { int lang, typ; const char* lq[4]; const char* art; const char* bass[4]; const char* akk[4]; const char* mel[4]; float schwell; };
 struct MSyn { int typ; const char* q[4]; int okt; float lang; };     // typ 0 Akkorde, 1 Akkordtoene, 2 Melodie, 3 Bass, 4 Arpeggio
 extern const std::vector<MChor> kChor; extern const std::vector<MKiese> kKiese; extern const std::vector<MGtr> kGtr; extern const std::vector<MPiano> kPiano; extern const std::vector<MAco> kAco; extern const std::vector<MBass> kBass; extern const std::vector<MDrum> kDrum; extern const std::vector<MEns> kEns; extern const std::vector<MSolo> kSolo, kCello;
-const MSyn& musterSyn (int inst, int pat);
+const MSyn& musterSyn (int inst, int pat); const std::vector<PatInfo>& spaeter(); int tafelNr (int inst, int pat);
 template <class T> inline const char* takt (const T& q, int b) { int n = 0; while (n < 4 && q[n]) ++n; return n ? q[b % n] : ""; }
 }
