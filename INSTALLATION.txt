@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.8.2 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.8.3 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,13 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.8.3
+- Codewoerter fuer Kiese werden zuverlaessiger erkannt: Das Plugin holt sich die Tastatur beim Oeffnen, bei jedem Klick ins Fenster und nach dem Vollbild. Vorher konnten Buchstaben in Reaper landen.
+- Kleine Vertipper sind erlaubt (ein Buchstabe zu viel, zu wenig, falsch oder verdreht). Nach etwa einer Sekunde Pause erkennt er das gemeinte Wort trotzdem.
+- Outfits: dasselbe Wort innerhalb von 5 Sekunden nochmal getippt zieht das Outfit nicht mehr aus. Ein Outfit waehrend SHOWYOURTATS beendet den Auftritt und ist sofort zu sehen.
+- Steht er nach COME vorn, geht er bei einem neuen Codewort erst zurueck und macht es dann.
+- Codewoerter gelten in der Studio-Ansicht, auch mit eingeschaltetem DEV Mode. Im Edit Mode sind sie aus.
 
 NEU IN 1.8.2
 - Kiese: keine Linie mehr quer ueber den Hinterkopf, keine hellen Risse mehr in den Arm-Tattoos, die Tattoos an Armen und Hals sind schaerfer.
