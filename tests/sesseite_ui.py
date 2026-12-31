@@ -23,9 +23,9 @@ def f(g,E):
     el=g.locator('[data-stf="gtr:S2"] .n'); el.scroll_into_view_if_needed(); el.click(); W(100); g.locator('[data-pmenue="1"] button').nth(0).click(); W(150); ok('Pause',ev("()=>!!dZelle(S.story.inst.find(q=>q.u==='gtr'),'S2').leer"))
     el.click(); W(100); g.locator('[data-pmenue="1"] button').nth(1).click(); W(150); ok('wie Strophe 1',ev("()=>dZelle(S.story.inst.find(q=>q.u==='gtr'),'S2').erbt==='S'"))
     el.click(); W(100); g.keyboard.press('Escape'); W(100); ok('Escape',g.locator('[data-pmenue]').count()==0 and ev("()=>S.v==='story'")); el.click(); W(100); g.mouse.click(700,20); W(100); ok('daneben klicken',g.locator('[data-pmenue]').count()==0)
-    # jeden Part allein hoeren
+    # ab einem Part hoeren, ohne Schleife
     for k in ev("()=>SPALLE"):
-        r=ev("k=>{BA.log=[];kAlt='';S.stP=null;stHoer(k);const P=storyTeile(),l=BA.log.filter(x=>x[0]==='loop').pop()[1],p=P.find(p=>p.a===l[0]&&p.b===l[1]),c=BA.log.filter(x=>x[0]==='konfig').pop();return[p&&rolleVon(p,P),!!c,c&&c[1].parts.length]}",k); ok('Part '+k+' allein',r[0]==k and r[1],r)
+        r=ev("k=>{BA.log=[];S.stP=null;stHoer(k);const P=storyTeile(),l=BA.log.filter(x=>x[0]==='loop').pop()[1],a=BA.log.filter(x=>x[0]==='sprung').pop()[1],p=P.find(p=>p.a===a);return[p&&rolleVon(p,P),l[0]===0&&l[1]===0,!S.schl]}",k); ok('ab Part '+k,r[0]==k and r[1] and r[2],r)
     ev("()=>{BA.live.vor=true;S.stP='B';stHoer('B')}"); ok('noch ein Klick beendet',ev("()=>!S.probe&&!S.stP")); ev("()=>{BA.live.vor=false}")
     # Aenderung kommt im Song an
     ev("()=>{const q=S.story.inst.find(q=>q.u==='gtr');stSetz('gtr','B',{pat:3});S.parts=[];uebernimm()}"); W(400)

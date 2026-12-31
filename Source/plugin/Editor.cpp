@@ -64,7 +64,7 @@ public:
         // grosse Nachrichten holt sich die Seite selbst: der direkte Weg kopiert den Text je Sonderzeichen einmal ganz und brauchte bei allen Sessions 8 Sekunden
         p.anUI = [this] (const String& t, const var& d) { if (! web || ! seiteDa) return; auto* x = new juce::DynamicObject(); x->setProperty ("t", t); x->setProperty ("d", d); const var xv (x); { const juce::ScopedLock sl (zl); const String j = juce::JSON::toString (xv, true); if (t == "live") live = j; else if (t == "mund") mundJ = j; else { post.push_back ({ ++folge, j }); if (post.size() > 200) post.erase (post.begin()); } } if (abholen) return; if (t == "live" || t == "mund") web->emitEventIfBrowserIsVisible ("ba", xv); else web->emitEventIfBrowserIsVisible ("ba", hinweisPost); }; p.gedruckt = [this] (const juce::Array<juce::File>& f) { zeige (f); }; addChildComponent (leiste); leiste.zu = [this] { leiste.f.clear(); leiste.setVisible (false); lege(); }; setResizable (true, true); setResizeLimits (800, 500, 2880, 1846); setSize (1280, 800); p.notiere ("Fenster steht, wartet auf die Oberflaeche");
     }
-    ~BandEditor() override { p.anUI = nullptr; p.gedruckt = nullptr; if (voll) voll->lege = nullptr; web.reset(); voll.reset(); }
+    ~BandEditor() override { p.anUI = nullptr; p.fensterZu(); p.gedruckt = nullptr; if (voll) voll->lege = nullptr; web.reset(); voll.reset(); }
     /** MIDI des Patterns nach draussen: ziehen oder in Reaper auf eine neue Spur legen */
     void midi (const var& d, bool ziehen)
     {

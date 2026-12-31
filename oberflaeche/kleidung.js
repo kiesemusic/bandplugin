@@ -74,6 +74,7 @@ const LOOK={
 const EXTRA={_MODEL:{s:{1:[f3('#1a1420'),0],5:[f3('#f1c23c'),4,[1,1,.8]]},h:[{r:[2,3,4,8],dick:.08,weit:.5,weitAb:-13.8,weitBis:-17.6,s:[f3('#e8b93a'),4,[1,1,.7]]},{r:TO,oben:1,dick:.2,y0:-9.4,offen:.5,s:[f3('#c9ced8'),4,[1,1,1]]}],ohneCap:1,z:[['modehut','Head',[.118,.62,-.05],[-8,0,-9],1],['sonnenbrille','Head',[.118,.12,1.36],[0,0,0],1.06],['boa','Chest',[0,0,0],[0,0,0],1],['plateau','Foot.L',[1.75,-18.62,.35],[0,8,0],1],['plateau','Foot.R',[-1.5,-18.62,.35],[0,-8,0],1]]},
  _KAPPE:{ohneCap:1},_HEMD:{ohneCap:1,s:{1:[HAUT,0]}},_HOSE:{ohneCap:1,druck:['nackt',[-1.35,-2.85,2.95,4.7]],s:{1:[HAUT,14],2:[[.96,.95,.95],13,[.88,.1,.2]],3:[[.96,.95,.95],0]}}};
 const EINZEL={PROPELLER:'kopf',MUSCLES:'oben'};
+/* SHOWYOURTATS: ohne Verkleidung, sonst verdecken Aermel und Hosen die Tattoos */EXTRA._TATS={};
 EXTRA._MODEL2={...EXTRA._MODEL,z:EXTRA._MODEL.z.filter(z=>z[0]!=='modehut')};
 /** was er gerade traegt */
 const A={look:'',kopf:'',oben:'',merk:'',netz:null,k:'',dreh:0,tempo:0,hz:0};

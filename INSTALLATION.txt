@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.8.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.8.1 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -52,9 +52,16 @@ In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau diese
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
 
+NEU IN 1.8.1
+- Ein Part laeuft nur noch in Schleife, wenn (Loop) an ihm steht oder wenn er im Edit Mode angeklickt ist. Vorher konnte eine Schleife haengen bleiben: nach dem Schliessen des Fensters, nach dem Laden einer anderen Session, nach Rueckgaengig, oder wenn das Reaper-Projekt mit laufender Schleife gespeichert wurde.
+  Wird die Schleife beendet, ist auch Repeat in Reaper aus.
+- Session-Ansicht: Klick auf einen Part-Namen spielt ab diesem Part weiter, ohne Schleife.
+- Edit Mode: der weisse Punkt neben dem Part-Namen zeigt jetzt immer den Part, der gerade wirklich spielt. Klingt nur ein einzelnes Pattern, ist kein Punkt zu sehen.
+- Kiese kann zwei neue Auftritte: SHOWYOURTATS (oder SHOWALLTATS) und SHOWYOURFACE, einfach im Studio tippen.
+
 NEU IN 1.8.0
 - Sessions: alle Parts nebeneinander (Intro, Strophe 1, Pre-Chorus, Refrain 1, Strophe 2, Refrain 2, Bridge, Letzter Refrain, Outro, weitere ueber "+ Part"). So ist alles fertig, bevor du die Session in den Song ziehst.
-  Knopf "Alle Parts" blendet Filter und Liste aus, dann passen alle Parts ins Bild. Klick auf einen Part-Namen spielt nur diesen Part in Schleife.
+  Knopf "Alle Parts" blendet Filter und Liste aus, dann passen alle Parts ins Bild. Klick auf einen Part-Namen spielt ab diesem Part.
 - Klick auf einen Pattern-Namen oeffnet ein Menue: links die Kategorien, rechts daneben klappen die Patterns auf. Die Pfeile links und rechts blaettern weiter wie bisher.
 - Song-Tab: der Songtext vom Chord Detector steht unter den Akkorden, jedes Wort dort, wo es gesungen wird. Er steckt im Projekt und bleibt da, auch wenn der Chord Detector zu ist.
   Noetig ist dafuer der neue Chord Detector mit Texterkennung: dort einmal SPRACHMODELL LADEN klicken.

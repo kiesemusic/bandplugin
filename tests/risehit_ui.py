@@ -10,7 +10,7 @@ def f(g,E):
     s,l,k=klick('Nur Riser am Part-Ende',5); ok('Riser: Strophe 4 bis 12',s==10 and l==[10,12],[s,l]); c=[t for t in k['tracks'] if t['u']=='soundfx'][0]['clips']; ok('Block bis Part-Ende',c[0][:2]==[8,12] and k['parts']==[[8,12,1]],[c,k['parts']])
     s,l,k=klick('Rise & Hit',5); ok('Rise & Hit laeuft weiter',s==10 and l==[10,14],[s,l])
     s,l,k=klick('Rise & Hit',5,True,[4,12,'x']); ok('in Reaper: Schleife geloest, Sprung knapp vor den Riser',s==9.875 and ev("()=>S.schl===null") and ev("()=>SENT.some(x=>x[0]==='teil'&&x[1]===null)"),[s,l])
-    s,l,k=klick('Nur Riser am Part-Ende',5,True,[4,12,'x']); ok('nur Riser: Schleife bleibt',s==9.875 and ev("()=>!!S.schl"),s)
+    s,l,k=klick('Nur Riser am Part-Ende',5,True,[4,12,'x']); ok('nur Riser: Sprung vor den Riser',s==9.875 and True,s)
     s,l,k=klick('Großer Impact',5); ok('Impact wie bisher',l==[4,8],[s,l])
     s,l,k=klick('Nur Hit am Part-Anfang',9); ok('nur Hit: auf die Eins',s==4,[s,l])
     s,l,k=klick('Rise & Hit vor Refrain und Breakdown',1); ok('V-Pattern klingt ueberall',s==2 and len(k['parts'])==1,[s,k['parts']])

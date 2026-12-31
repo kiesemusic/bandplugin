@@ -95,3 +95,35 @@ G.TATTOO={s:17.5,breit:1,vorn:1,f(t){const N=12,k=puls(t,.5,1.2,2.4,2.9),auf=pul
  /* wieder am Platz: Arme pruefen, alles da */const e=puls(t,15.8,16.2,16.9,17.4);for(const[s,f]of S2)P.hand(s,[f*2.6,-8.4,3.6],[f*.1,.4,1],[0,1,0],e,.05,[f,-1,0]);P.blick(12,16*sin(t*4),0,e);P.mund({Smile:.8,JawOpen:0},e);}};
 Object.assign(_,{aufBild,eigen,zeigV,vor});
 })();
+// ================================================================ alle Tattoos zeigen, Gesicht zeigen
+(()=>{
+const {P,rise:R,puls,mx,cl}=GE,{sin,cos,PI,min,max,abs,log,exp}=Math,G=AKT,{aufBild,eigen}=AKT._,RAD=PI/180,S2=[['L',1],['R',-1]];
+const dy=(p,g)=>{const c=cos(g*RAD),s=sin(g*RAD);return[p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c];};
+/** Weg nach vorn und zurueck wie bei den anderen Auftritten, dazu frei drehbar. z: [losgehen, da, umkehren, wieder am Platz], gier: Drehung in Grad, tr: Trippelschritte beim Drehen */
+function hin(t,z,gier=0,tr=0){const[a,b,c,d]=z,h=puls(t,a-.9,a,d,d+.9),g=R(t,a,b)-R(t,c,d),gang=puls(t,a,a+.3,b-.3,b)+puls(t,c,c+.3,d-.3,d);P.geh(0,3.4*h,t*5.6,.62*gang+.22*tr,gier,h);P.stuhl(0,-1.4*h,0);P.z=64*g;P.x=-5.2*g;P.y=-3.4*g;P.nah=g>.35;return g;}
+/** Kamera faehrt an eine Koerperstelle: L = [[Stelle, Vergroesserung, Gewicht], ...]. Rest: normaler Blick */
+function ziel(L,yb=226){let w=0;for(const l of L)w+=l[2];if(w<=.001)return;let o=[0,0,0],k=0;for(const[p,v,g]of L){for(let i=0;i<3;i++)o[i]+=p[i]*g/w;k+=log(v)*g/w;}w=min(1,w);const T=aufBild(720,yb,P.z+o[2]);P.x=mx(P.x,T[0]-o[0],w);P.y=mx(P.y,T[1]-o[1],w);P.klein=exp(k*w);P.kleinUm=o;P.kleinAb=[0,0,0];P.schatten=1-w;P.kopf=1-w;}
+const mitte=(a,b,u=.5)=>{const x=P.ort(a),y=P.ort(b);return x.map((v,i)=>mx(v,y[i],u));};
+/** Arm in einer gedrehten Haltung: p, f, h aus seiner Sicht */
+const arm=(s,p,f,h,griff,k,g,pol)=>P.hand(s,dy(p,g),dy(f,g),dy(h,g),k,griff,pol&&dy(pol,g));
+/** Stelle am Arm: u 0 Schulter, .5 Ellbogen, 1 Handgelenk */
+const amArm=(s,u)=>u<.5?mitte('UpperArm.'+s,'Forearm.'+s,u*2):mitte('Forearm.'+s,'Hand.'+s,u*2-1);
+const weich=(t,L)=>{/* [[Zeit, Wert], ...] weich verbunden */if(t<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(t<L[i][0])return mx(L[i-1][1],L[i][1],R(t,L[i-1][0],L[i][0]));return L[L.length-1][1];};
+/** SHOWYOURTATS: beide Arme quer vor die Kamera, dreimal langsam daran entlang und dabei gedreht, die Finger, der Hals von beiden Seiten und hinten, die Waden rundum */
+const T0=3.4,AL=17.2,FL=3.6;/* je Arm: strecken, drei Fahrten, Finger */const TR=T0+AL+FL+1.1,TH=TR+AL+FL+.9,TB=TH+11.4,TE=TB+12.4;
+G.SHOWYOURTATS={s:TE+7.6,vorn:1,breit:1,f(t){P.look='_TATS';const um=R(t,TE+2.3,TE+3.2),um2=R(t,TE+5.4,TE+6.3);
+ /* Drehung: am Hals nach links, hinten herum, rechts; an den Waden einmal langsam ganz herum */const gh=weich(t,[[TH,0],[TH+1.1,80],[TH+4,86],[TH+5,180],[TH+6.1,180],[TH+7.1,274],[TH+10,280],[TH+11,360]]),gb=360*cl((t-TB-1.1)/9.6),g=(t<TB?gh:gb)+180*um+180*um2,tr=t<TB?puls(t,TH,TH+.2,TH+1,TH+1.2)+puls(t,TH+4,TH+4.2,TH+4.9,TH+5.1)+puls(t,TH+6.1,TH+6.3,TH+7,TH+7.2)+puls(t,TH+10,TH+10.2,TH+10.9,TH+11.1):puls(t,TB+1,TB+1.3,TB+10.5,TB+10.8);
+ hin(t,[.7,2.9,TE+3.1,TE+5.5],g,tr);const Z=[];
+ for(const[s,f,a]of[['L',1,T0],['R',-1,TR]]){const k=puls(t,a-.7,a+.3,a+AL-.5,a+AL+.4);
+  if(k>0){const q=t-a;/* Rollen: aussen, vorn, innen. Die Kamera faehrt hin, zurueck, hin */const r=weich(q,[[0,f*80],[5,f*86],[6.1,f*18],[10.6,f*10],[11.7,-f*46],[AL,-f*52]])*(s==='L'?1:-1),u=weich(q,[[.4,.12],[5.2,.86],[6,.86],[10.7,.12],[11.6,.12],[16.4,.88]]);
+   arm(s,[f*7.4,-3.0,1.6],[f,0,.1],[0,0,1],.05,k,0,[0,-.3,-1]);P.dazu('UpperArm.'+s,[r,0,0],k);P.blick(8,f*48,0,k);Z.push([amArm(s,u),4.3,puls(t,a-.1,a+1,a+AL-.9,a+AL+.1)]);}
+  const b=a+AL,m=puls(t,b-.3,b+.5,b+FL-.5,b+FL+.2);if(m>0){const w=sin((t-b)*3.2);arm(s,[f*2.0,-2.5,5],[-f*.3+.10*w,1,.05],[f*.12*w,.1,-1],.18+.10*sin((t-b)*2.1),m,0,[f,-.7,0]);const i=P.ort('Index1.'+s),l=P.ort('Little1.'+s);Z.push([i.map((v,j)=>(v+l[j])/2+(j===1?.25:0)),4.6,puls(t,b-.1,b+.6,b+FL-.7,b+FL)]);P.blick(6,f*18,0,m);}}
+ /* Hals */const h=puls(t,TH+.1,TH+1.1,TH+10.2,TH+11.1);if(h>0){const n=-20*cos((gh-90)*RAD),v=26*max(0,-cos(gh*RAD));P.dazu('Neck',[v*.4,0,n*.4],h);P.dazu('Head',[v*.6,0,n*.6],h);const o=P.ort('Neck');Z.push([[o[0],o[1]+.5,o[2]],3.9,h]);}
+ /* Waden */const b=puls(t,TB,TB+1.1,TB+10.7,TB+11.7);if(b>0){const x=mitte('Shin.L','Foot.L',.68),y=mitte('Shin.R','Foot.R',.68);P.blick(20,0,0,b);Z.push([x.map((v,i)=>(v+y[i])/2),3.1,b]);}
+ ziel(Z,222);
+ /* stolz: beide Arme anspannen */const p=puls(t,TE,TE+.7,TE+1.9,TE+2.5);for(const[s,f]of S2)P.hand(s,[f*4.1,-.4,1.4],[-f*.75,.55,.1],[-f*.4,-.8,.2],p,1,[f,-.2,-.2]);P.blick(-5,12*sin((t-TE)*2.4),0,p);P.mund({Smile:1},max(p,puls(t,2.6,3,3.6,4),puls(t,T0+AL+FL-.4,T0+AL+FL+.1,TR+.1,TR+.6)));P.mund({SoftSmile:.8},puls(t,4,4.5,TE,TE+.4));}};
+/** SHOWYOURFACE: ganz nah heran, das Gesicht fuellt das Bild, einmal langsam komplett herum, dann abwenden und zurueck an den Platz */
+G.SHOWYOURFACE={s:27.5,vorn:1,breit:1,f(t){const D=[5.4,18.4],g=360*cl((t-D[0])/(D[1]-D[0]))+180*R(t,20.6,21.6)+180*R(t,24.3,25.2);hin(t,[.7,3.1,21.5,24.4],g,puls(t,D[0]-.2,D[0]+.2,D[1]-.2,D[1]+.1)+puls(t,20.5,20.8,21.4,21.7));const n=puls(t,3,4.8,19.4,20.7);if(n>0){P.rel('Spine',[0,0,0],n);P.rel('Chest',[0,0,0],n);P.blick(-2,0,0,n);const o=P.ort('Head');ziel([[[o[0],o[1]+.40,o[2]],3.3,n]],226);}
+ /* er schaut in die Kamera, solange er kann, und zieht am Anfang die Brauen hoch */P.mund({SoftSmile:.7},puls(t,4.4,4.9,19.6,20.4));P.mund({Smile:1},puls(t,18.2,18.7,19.6,20.2));P.zu=puls(t,18.9,19.0,19.15,19.3)>.5?1:0;}};
+Object.assign(AKT._,{tat:{dy,hin,ziel,mitte,arm,amArm}});
+})();

@@ -20,10 +20,17 @@ void ReaperBruecke::setIHostApplication (Steinberg::FUnknown* h)
 }
 void ReaperBruecke::schleife (double a, double b)
 {
-    if (! bereich || ! zuZeit) return; if (! gemerkt) { bereich (nullptr, false, true, alt, alt + 1, false); bereich (nullptr, false, false, alt + 2, alt + 3, false); altRep = rep ? rep (-1) : 0; gemerkt = true; }
+    if (! bereich || ! zuZeit) return; if (! gemerkt && halter && halter != this && halter->gemerkt) { for (int i = 0; i < 4; ++i) alt[i] = halter->alt[i]; altRep = halter->altRep; halter->gemerkt = false; gemerkt = true; /* eine andere Instanz hatte die Schleife: deren Bereich ist nicht die Auswahl des Nutzers */ } halter = this; if (! gemerkt) { bereich (nullptr, false, true, alt, alt + 1, false); bereich (nullptr, false, false, alt + 2, alt + 3, false); altRep = rep ? rep (-1) : 0; gemerkt = true; }
     double x = zuZeit (nullptr, a), y = zuZeit (nullptr, b); bereich (nullptr, true, true, &x, &y, false); x = zuZeit (nullptr, a); y = zuZeit (nullptr, b); bereich (nullptr, true, false, &x, &y, false); if (rep) rep (1);
 }
-void ReaperBruecke::schleifeAus() { if (! gemerkt || ! bereich) return; gemerkt = false; bereich (nullptr, true, true, alt, alt + 1, false); bereich (nullptr, true, false, alt + 2, alt + 3, false); if (rep) rep (altRep); }
+// Repeat geht dabei immer aus: stuende es noch, liefe der Part ohne sichtbaren Grund weiter im Kreis
+void ReaperBruecke::schleifeAus() { if (! gemerkt || ! bereich) return; gemerkt = false; bereich (nullptr, true, true, alt, alt + 1, false); bereich (nullptr, true, false, alt + 2, alt + 3, false); if (rep) rep (0); }
+juce::var ReaperBruecke::gemerktVar() const { if (! gemerkt) return {}; return juce::Array<juce::var> { alt[0], alt[1], alt[2], alt[3] }; }
+bool ReaperBruecke::raeumeAuf (double a, double b, const juce::var& v)
+{
+    if (gemerkt || (halter && halter->gemerkt) || ! bereich || ! rep || ! zuQn || rep (-1) != 1) return false; double x = 0, y = 0; bereich (nullptr, false, true, &x, &y, false); if (y <= x || std::abs (zuQn (nullptr, x) - a) > .05 || std::abs (zuQn (nullptr, y) - b) > .05) return false;
+    double z[4] {}; if (v.isArray() && v.size() == 4) for (int i = 0; i < 4; ++i) z[i] = (double) v[i]; bereich (nullptr, true, true, z, z + 1, false); bereich (nullptr, true, false, z + 2, z + 3, false); rep (0); return true;
+}
 std::vector<ReaperBruecke::Marke> ReaperBruecke::marken() const
 {
     std::vector<Marke> M; if (! marke || ! zuQn) return M; for (int i = 0; i < 400; ++i) { bool r = false; double a = 0, b = 0; const char* n = nullptr; int nr = 0; if (! marke (i, &r, &a, &b, &n, &nr)) break; M.push_back ({ r, zuQn (nullptr, a) / 4., r ? zuQn (nullptr, b) / 4. : 0., juce::String::fromUTF8 (n ? n : "") }); } return M;

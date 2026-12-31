@@ -100,14 +100,18 @@ var BandProcessor::aufnDaten()
 // ------------------------------------------------------------------ Oberflaeche -> Engine
 void BandProcessor::vonUI (const String& t, const var& d)
 {
-    if (t == "hallo") { if (anUI) { const double a = juce::Time::getMillisecondCounterHiRes(); anUI ("start", startDaten()); anUI ("akk", akkordDaten()); anUI ("text", songtext); notiere ("Oberflaeche meldet sich, Antwort in " + String (juce::Time::getMillisecondCounterHiRes() - a, 0) + " ms"); } }
+    if (t == "hallo") { if (anUI) { const double a = juce::Time::getMillisecondCounterHiRes(); anUI ("start", startDaten()); anUI ("akk", akkordDaten()); anUI ("text", songtext); if (schlB > schlA) anUI ("schl", juce::Array<var> { schlA / 4., schlB / 4. }); else loopA = loopB = 0; notiere ("Oberflaeche meldet sich, Antwort in " + String (juce::Time::getMillisecondCounterHiRes() - a, 0) + " ms"); } }
     else if (t == "konfig") { if (! (bool) d["probe"]) konfig = d; lesen (d); updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true)); } else if (t == "merk") merk = d;
     else if (t == "vor") spiel ((bool) d ? 1 : 0);
     else if (t == "leer") { if (vor) spiel (0); else if (reaper.da()) reaper.startStopp(); else spiel (1); } // Leertaste: Reaper, sonst eigenes Vorhoeren
     else if (t == "loop") { loopA = (double) d[0] * 4; loopB = (double) d[1] * 4; if (vor && loopB > loopA && (vorPpq < loopA || vorPpq >= loopB)) vorPpq = loopA.load(); }
+    else if (t == "schlNeu") // der Part in der Schleife wurde verschoben oder verlaengert: die Schleife zieht mit, auch in Reaper
+    {
+        if (schlB > schlA && d.isArray()) { schlA = (double) d[0] * 4; schlB = (double) d[1] * 4; loopA = schlA; loopB = schlB; if (reaper.da()) { loopA = loopB = 0; reaper.schleife (schlA + versatz, schlB + versatz); } }
+    }
     else if (t == "teil") // Songteil in Schleife: in Reaper laeuft die Schleife im Projekt mit, sonst im eigenen Vorhoeren
     {
-        if (! d.isArray()) { const bool war = schlB > schlA; schlA = schlB = 0; loopA = loopB = 0; if (reaper.da()) reaper.schleifeAus(); juce::ignoreUnused (war); return; }
+        if (! d.isArray()) { schlA = schlB = 0; schlDev = false; loopA = loopB = 0; if (reaper.da()) reaper.schleifeAus(); return; } schlDev = d.size() > 2;
         schlA = (double) d[0] * 4; schlB = (double) d[1] * 4; if (reaper.da()) { vor = false; reaper.schleife (schlA + versatz, schlB + versatz); reaper.setzeCursor (schlA + versatz); if (! (reaper.zustand() & 1)) reaper.spiele(); } else { loopA = schlA; loopB = schlB; if (vorPpq < schlA || vorPpq >= schlB || ! vor) vorPpq = schlA; vor = true; }
     }
     else if (t == "sprung") { vorPpq = juce::jmax (0., (double) d * 4); if (reaper.da()) reaper.setzeCursor ((double) d * 4 + versatz); if (! hostSpielt) pos = vorPpq.load(); }
@@ -321,8 +325,20 @@ void BandProcessor::ladeAvatar (const juce::File& neben)
     if (! d) return; { const juce::ScopedLock l (avL); avatar = d; } juce::MessageManager::callAsync ([this, w = lebt] { if (*w && anUI) anUI ("avatar", true); });
 }
 void BandProcessor::processBlockBypassed (juce::AudioBuffer<float>& b, juce::MidiBuffer& m) { umgangen = true; puls.fetch_add (1, std::memory_order_relaxed); juce::ignoreUnused (m); b.clear(); }
+/** Projekt wurde gespeichert, waehrend ein Part in Schleife lief: Reaper bringt Auswahl und Repeat mit. Einmal nach dem Laden ausschalten. Aeltere Projekte ohne Vermerk erkennt man daran, dass die Schleife genau auf einem Part liegt */
+void BandProcessor::schleifenRest()
+{
+    if (reaper.inSchleife() || schlB > schlA) return; if (schlAlt.isArray() && reaper.raeumeAuf ((double) schlAlt[0], (double) schlAlt[1], schlAlt[2])) return;
+    if (auto* P = konfig["parts"].getArray()) for (auto& x : *P) if (reaper.raeumeAuf ((double) x[0] * 4 + versatz, (double) x[1] * 4 + versatz, {})) return;
+}
+/** Plugin-Fenster geht zu: Schleifen aus dem Edit Mode und vom Vorhoeren enden, ein Part mit (Loop) im Arranger laeuft weiter und zeigt es beim naechsten Oeffnen */
+void BandProcessor::fensterZu()
+{
+    if (schlB > schlA && schlDev) vonUI ("teil", {}); else if (! (schlB > schlA) && loopB > loopA) { loopA = loopB = 0; if (vor) spiel (0); }
+}
 void BandProcessor::timerCallback()
 {
+    if (raeumen > 0 && reaper.da() && --raeumen == 0) schleifenRest();
     if (anUI && sitzNr != sitzGen.load()) { var v; { const juce::ScopedLock l (sitzL); sitzNr = sitzGen.load(); v = juce::JSON::parse (sitzText); } anUI ("sitzung", v); }
     if (anUI) { const var m = mundDaten(); const uint64_t k = m.isArray() ? 2 : 0; if (k || mundZuletzt) anUI ("mund", m); mundZuletzt = k; } if ((halb ^= 1) != 0) return; // Lippen 50 mal je Sekunde, alles andere 25 mal
     { const uint32_t p = puls.load(); pulsStill = p == pulsAlt ? pulsStill + 1 : 0; pulsAlt = p; }
@@ -375,6 +391,6 @@ void BandProcessor::drucken (double a, double b)
         }
         std::shared_ptr<bool> lebend = std::make_shared<bool> (true); ~D() override { *lebend = false; } void melde (const String& m) { juce::MessageManager::callAsync ([pp = &p, m, l = lebend] { if (*l && pp->anUI) pp->anUI ("druck", m); }); } }; druckT = std::make_unique<D> (*this, S, plan, a, b, dir); druckT->startThread();
 }
-void BandProcessor::getStateInformation (juce::MemoryBlock& mb) { auto o = obj ({ { "v", 2 }, { "merk", merk }, { "konfig", konfig }, { "paket", paketDatei.getFullPathName() }, { "anker", anker.alsVar() }, { "text", songtext } }); auto* m = new juce::DynamicObject(); for (auto& z : midiZellen) m->setProperty (juce::Identifier ("z" + String (z.first)), z.second); o.getDynamicObject()->setProperty ("midi", var (m)); const auto s = juce::JSON::toString (o, true); mb.replaceAll (s.toRawUTF8(), s.getNumBytesAsUTF8()); }
-void BandProcessor::setStateInformation (const void* d, int n) { const auto o = juce::JSON::parse (String::fromUTF8 ((const char*) d, n)); if (! o.isObject()) return; merk = (int) o["v"] >= 2 ? o["merk"] : var(); konfig = (int) o["v"] >= 2 ? o["konfig"] : var(); anker.ausVar (o["anker"]); songtext = o["text"].isObject() ? o["text"] : var(); songtextS = {}; tlZeit = juce::Time(); midiZellen.clear(); if (auto* m = o["midi"].getDynamicObject()) for (auto& p : m->getProperties()) midiZellen[p.name.toString().substring (1).getIntValue()] = p.value.toString(); if (! pack.ok()) { juce::File f (o["paket"].toString()); if (o["paket"].toString().isNotEmpty()) { if (laedt) paketWunsch = f; else ladePaket ({ f }); } } if (konfig.isObject()) lesen (konfig); if (anUI) { anUI ("start", startDaten()); anUI ("text", songtext); } }
+void BandProcessor::getStateInformation (juce::MemoryBlock& mb) { auto o = obj ({ { "v", 2 }, { "merk", merk }, { "konfig", konfig }, { "paket", paketDatei.getFullPathName() }, { "anker", anker.alsVar() }, { "text", songtext } }); if (schlB > schlA && reaper.inSchleife()) o.getDynamicObject()->setProperty ("schl", juce::Array<var> { schlA + versatz, schlB + versatz, reaper.gemerktVar() }); auto* m = new juce::DynamicObject(); for (auto& z : midiZellen) m->setProperty (juce::Identifier ("z" + String (z.first)), z.second); o.getDynamicObject()->setProperty ("midi", var (m)); const auto s = juce::JSON::toString (o, true); mb.replaceAll (s.toRawUTF8(), s.getNumBytesAsUTF8()); }
+void BandProcessor::setStateInformation (const void* d, int n) { const auto o = juce::JSON::parse (String::fromUTF8 ((const char*) d, n)); if (! o.isObject()) return; merk = (int) o["v"] >= 2 ? o["merk"] : var(); konfig = (int) o["v"] >= 2 ? o["konfig"] : var(); anker.ausVar (o["anker"]); songtext = o["text"].isObject() ? o["text"] : var(); songtextS = {}; if (! reaper.inSchleife()) { schlAlt = o["schl"]; raeumen = 40; } tlZeit = juce::Time(); midiZellen.clear(); if (auto* m = o["midi"].getDynamicObject()) for (auto& p : m->getProperties()) midiZellen[p.name.toString().substring (1).getIntValue()] = p.value.toString(); if (! pack.ok()) { juce::File f (o["paket"].toString()); if (o["paket"].toString().isNotEmpty()) { if (laedt) paketWunsch = f; else ladePaket ({ f }); } } if (konfig.isObject()) lesen (konfig); if (anUI) { anUI ("start", startDaten()); anUI ("text", songtext); } }
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new BandProcessor(); }
