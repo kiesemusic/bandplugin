@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.8.3 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.9.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,11 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.9.0
+- Kiese: mit Strg und Ziehen nach unten kommt er jetzt bis direkt vor die Kamera. Er bleibt dort, auch nach dem Schliessen des Fensters, und macht alle Auftritte von dort aus. RESET, NORMAL oder DEFAULT bringen ihn zurueck.
+- DEV Mode, Studio, unten rechts: Dropbox-Sync. Haelt Sessions, DEV-Staende, eigene Drums, Patterns und Sounds auf mehreren PCs gleich. Einmal je PC verbinden, zuerst an dem mit dem neuesten Stand.
+  Beim Verbinden gilt die bearbeitete Fassung vor der unbearbeiteten, sonst die neuere. Ersetzte Fassungen liegen in Dokumente\KieseMusic\Session Director\Sicherung.
 
 NEU IN 1.8.3
 - Codewoerter fuer Kiese werden zuverlaessiger erkannt: Das Plugin holt sich die Tastatur beim Oeffnen, bei jedem Klick ins Fenster und nach dem Vollbild. Vorher konnten Buchstaben in Reaper landen.

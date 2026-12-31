@@ -14,7 +14,15 @@ function schritt(){const b=bild();if(hist[hist.length-1]!==b)hist.push(b);if(his
 function zurueck(){geh(hist,zuk);}
 function vorwaerts(){geh(zuk,hist);}
 const id=()=>S.nid++;
-const pcSetz=o=>{BA.pc={...BA.pc,...o};BA.send('pc',BA.pc);zeichne();};
+const pcSetz=o=>{BA.pc={...BA.pc,...o};BA.send('pc',BA.pc);if(GETEILT.some(k=>k in o))teile();zeichne();};
+/** eigene Patterns und Sounds gelten auf allen verbundenen PCs. Sie stehen in einer Datei im gemeinsamen Ordner */
+const GETEILT=['pats','klg','klog','weg'];
+function teile(){if(!BA.sync||!BA.sync.da)return;const o={};for(const k of GETEILT)if(BA.pc[k])o[k]=BA.pc[k];BA.send('geteilt',JSON.stringify(o));}
+/** vom anderen PC: gilt so, wie es kommt */
+function geteiltDa(t){let o;try{o=JSON.parse(t);}catch(e){return;}if(!o||typeof o!=='object')return;const n={};for(const k of GETEILT)n[k]=o[k];BA.pc={...BA.pc,...n};BA.send('pc',BA.pc);S.vakt={...S.vakt};z();}
+/** beim Verbinden: beides zusammen. Haben beide PCs dasselbe Pattern oder denselben Regler geaendert, gilt der gemeinsame Ordner */
+function geteiltNeu(t){let o={};try{o=JSON.parse(t)||{};}catch(e){}const v=(a,b)=>{if(b===undefined)return a;if(a===undefined)return b;if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const r={...b};for(const k in a)r[k]=v(a[k],b[k]);return r;}return b;},A=BA.pc,P=kopie(A.pats||{}),Q=o.pats||{};for(const i of new Set([...Object.keys(P),...Object.keys(Q)])){const a=P[i]||{},b=Q[i]||{};/* basis und um: je Pattern ganz oder gar nicht, nie halb gemischt */P[i]={...a,...b};if(a.basis||b.basis)P[i].basis={...(a.basis||{}),...(b.basis||{})};if(a.um||b.um)P[i].um={...(a.um||{}),...(b.um||{})};if(a.neu||b.neu){const N=b.neu||[];P[i].neu=[...N,...(a.neu||[]).filter(x=>!N.some(y=>y.id===x.id))];}if(a.weg||b.weg)P[i].weg=[...new Set([...(b.weg||[]),...(a.weg||[])])];}
+ const L=[...(o.klog||[]),...(A.klog||[]).filter(x=>!(o.klog||[]).some(y=>y.id===x.id))].sort((x,y)=>parseInt(String(y.id).slice(0,8),36)-parseInt(String(x.id).slice(0,8),36)).slice(0,60);BA.sync={...(BA.sync||{}),da:true};if(Object.keys(A.pats||{}).length||Object.keys(A.klg||{}).length)BA.send('syncSicher',{pats:A.pats,klg:A.klg,klog:A.klog,weg:A.weg});pcSetz({pats:P,klg:v(A.klg,o.klg)||{},klog:L,weg:[...new Set([...(o.weg||[]),...(A.weg||[])])]});z();}
 // ---------------------------------------------------------------- Lesen
 /** eigene Aenderungen an den Patterns, auf diesem PC gespeichert: um = Namen, basis = neue Grundfassung, weg = ausgeblendet, neu = eigene Patterns */
 const pe=u=>((BA.pc.pats||{})[inst(u)])||{},peSetz=(u,f)=>{const P=kopie(BA.pc.pats||{}),i=inst(u);P[i]=P[i]||{};f(P[i]);pcSetz({pats:P});},grund=(u,p)=>{const b=(pe(u).basis||{})[patO(u,p)];return b?{seed:b.seed||0,ed:b.ed}:{seed:0};};
