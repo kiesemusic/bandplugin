@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.8.1 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.8.2 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,10 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.8.2
+- Kiese: keine Linie mehr quer ueber den Hinterkopf, keine hellen Risse mehr in den Arm-Tattoos, die Tattoos an Armen und Hals sind schaerfer.
+- Kiese: laeuft er nach vorn oder zurueck, bleibt der Stuhl an seinem Platz, in allen Auftritten.
 
 NEU IN 1.8.1
 - Ein Part laeuft nur noch in Schleife, wenn (Loop) an ihm steht oder wenn er im Edit Mode angeklickt ist. Vorher konnte eine Schleife haengen bleiben: nach dem Schliessen des Fensters, nach dem Laden einer anderen Session, nach Rueckgaengig, oder wenn das Reaper-Projekt mit laufender Schleife gespeichert wurde.
