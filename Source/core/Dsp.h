@@ -162,6 +162,13 @@ struct Grenze
         const float z = q[(size_t) hv].second; s2 += (z > s2 ? a2 : r2) * (z - s2); s1 = z > s1 ? z : ba::mx (ba::mx (z, s2 * .8f), s1 + r1 * (z - s1)); su += (double) s1 - box[(size_t) w]; box[(size_t) w] = s1; const float g = 1 - (float) (su / la); std::swap (L, dl[(size_t) w]); std::swap (R, dr[(size_t) w]); if (++w >= la) { w = 0; su = 0; for (float x : box) su += x; } ++t; if (g < 1) { L *= g; R *= g; }
     }
 };
+/** Kappt kurze Spitzen weich, wie es im Techno ueblich ist: nur bei viel Saettigung im Master (ueber 70 %). Die Schwelle folgt der mittleren Lautheit, dadurch klingt es bei jeder Master-Lautstaerke gleich. */
+struct Kappe
+{
+    float q = 0, au = .001f, ab = .0001f, am = 0; void set (double fs) { au = 1 - std::exp (-1.f / (float) (fs * .25)); ab = 1 - std::exp (-1.f / (float) (fs * 2.5)); }
+    static float weich (float x, float T) { const float a = std::fabs (x), K = T * .62f; if (a <= K) return x; const float y = K + (T - K) * std::tanh ((a - K) / (T - K)); return x < 0 ? -y : y; }
+    inline void operator() (float& L, float& R, float amt, float boden) { am += .002f * (amt - am); const float p = .5f * (L * L + R * R); q += (p > q ? au : ab) * (p - q); if (am < .002f) return; const float T = ba::mx (boden, std::sqrt (q) * db (15.f - 6.5f * am)); L = weich (L, T); R = weich (R, T); }
+};
 struct Druck // Dichte ohne Uebersteuern: hebt Leises und Mittleres an, die Spitze bleibt
 {
     float pk = .05f, r = .9999f, am = 0; double u0[2] {}, F0[2] {}; void set (double fs) { r = std::exp (-1.f / (float) (fs * 1.2)); }

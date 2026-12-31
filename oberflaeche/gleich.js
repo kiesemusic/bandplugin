@@ -1,7 +1,7 @@
 // Eine Fassung je Session. Im DEV-Modus landet jede Aenderung, egal wo sie gemacht wird (Song, Mixer, Instrument, Sessions, Edit Mode), sofort im Entwurf dieser Session, und der Entwurf fliesst in alle anderen Ansichten zurueck.
 // Geschrieben werden immer nur die Unterschiede zum letzten Abgleich. So geht nichts verloren, was eine Ansicht gar nicht kennt
 const sesK=k=>KAT.find(s=>s.key===k),sesStand=k=>{const s=sesK(k),e=istDev()&&DS.entw[k];return e?{...e,key:k,werk:s&&s.werk,pfad:s&&s.pfad}:s;},sesFrisch=s=>s&&s.key&&istDev()&&DS.entw[s.key]?{...kopie(DS.entw[s.key]),key:s.key}:s;
-const jg=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null),SUMSTD=()=>klg('n','neu').sum||[0,0,0,.35,0],MSTSTD=()=>klg('n','neu').mst||82;
+const jg=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null),SUMSTD=()=>klg('n','neu').sum||[0,0,0,.35,0],MSTSTD=()=>klg('n','neu').mst||58;
 const stText=s=>{const o={...s};for(const k of['pfad','geaendert','werk','eigen','uid','im','va','vi','m','bpm'])delete o[k];o.inst=(o.inst||[]).map(q=>{const r={...q};delete r.solo;return r;});return JSON.stringify(o);};
 /** welche Rollen kommen im Song vor */
 const songRollen=()=>{const A={0:'S',1:'R',5:'B',7:'D',4:'P',3:'I',8:'O',2:'Z',6:'G'},s=new Set(S.parts.map(p=>A[p.t]));if(S.parts.filter(p=>p.t===1).length>1)s.add('L');return[...s];};

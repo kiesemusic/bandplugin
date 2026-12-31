@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.10.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.10.1 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,12 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.10.1
+- Song: beim Ziehen eines Instruments oder Patterns erscheint unten links immer das Feld "+ NEUE SPUR". Loslassen legt die Spur an und der Song rollt zu ihr nach unten. Der Block laesst sich danach in jeden Part ziehen.
+- Bloecke ueber mehrere Parts werden beim Loslassen und Einfuegen an den Partgrenzen getrennt: immer einer pro Part, auch beim gleichen Riff.
+- Lautstaerke: alle Werks-Sessions auf hoechstens etwa -6 dB Spitze eingestellt (Master der Session). Neue Songs starten ebenfalls leiser. Eigene Master-Werte und bestehende Reaper-Projekte bleiben, wie sie sind.
+- EDM: Kick und Synths dichter. Bei Saettigung im Master ueber 70 % werden kurze Spitzen jetzt weich gekappt.
 
 NEU IN 1.10.0
 - EDM komplett neu: 12 Sessions (Hard Techno, Warehouse, Acid, Rave, Trance, Hardstyle, Gabber). Die alten EDM-Sessions sind weg.

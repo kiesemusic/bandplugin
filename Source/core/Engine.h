@@ -60,6 +60,6 @@ public:
     int anzahl() const { return n_.load (std::memory_order_acquire); } int aktiveStimmen() const { int n = 0; for (int i = 0; i < anzahl(); ++i) n += e[(size_t) i]->aktiveStimmen(); return n; }
     /** einzeln[Schicht] = Zeiger auf iCount Stereopaare */ void process (float* L, float* R, int n, double ppq, double bpm, bool play, double la = 0, double lb = 0, float*** einzeln = nullptr);
 private:
-    std::atomic<int> n_ { 0 }; double sr = 48000; int mx_ = 512; Schiene m; Settings S, S2; Hall platte; Grenze gz; bool sDa = false, solo = false, solo2 = false; std::atomic_flag lock = ATOMIC_FLAG_INIT; Hall saal, raum_, lang; BandEcho echo; Glue mc; WeichQ sumQ[2][3]; Dichte sumD; void klang(); void sichern (int k);
+    std::atomic<int> n_ { 0 }; double sr = 48000; int mx_ = 512; Schiene m; Settings S, S2; Hall platte; Grenze gz; bool sDa = false, solo = false, solo2 = false; std::atomic_flag lock = ATOMIC_FLAG_INIT; Hall saal, raum_, lang; BandEcho echo; Glue mc; WeichQ sumQ[2][3]; Dichte sumD; Kappe kappe; void klang(); void sichern (int k);
 };
 } // namespace ba
