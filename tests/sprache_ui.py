@@ -6,7 +6,7 @@ UEB='''()=>[...document.querySelectorAll('.b,.nw,h3,th,.seg button')].filter(e=>
 def f(g,E):
     t=lambda:g.evaluate("()=>document.body.innerText"); w=lambda n=250:g.wait_for_timeout(n)
     g.evaluate("()=>{pcSetz({sprache:'de'});BA.sprLog=[];const a=BA.send;BA.send=(t,d)=>{if(t==='pc')BA.sprLog.push(d.sprache);a(t,d);};}"); w()
-    g.locator('button[title="Größe von Schrift und Knöpfen"]').click(); w(); g.locator('.menue button',has_text='English').click(); w(400)
+    g.get_by_role('button',name='View',exact=True).click(); w(); g.locator('.menue button',has_text='English').click(); w(400)
     x=t(); ok('sofort englisch','Render' in x and 'All Instruments' in x and 'Exportieren' not in x); ok('gemerkt',g.evaluate("()=>BA.sprLog.at(-1)")=='en'); g.keyboard.press('Escape'); g.evaluate("()=>{S.grm=false;zeichne();}")
     erg={}
     for l in('de','en'):

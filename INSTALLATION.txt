@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.11.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.12.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,16 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.12.0
+- Ein leerer Song oeffnet zuerst die Sessions. Liegt schon etwas im Song, oeffnet die Hauptansicht.
+- Die neue Hauptansicht heisst jetzt "Main". Das Studio mit Kiese steht im Menue "View" oben rechts, dort lassen sich auch die Groesse im Plugin und die Groesse im DEV Mode getrennt einstellen, dazu die Sprache.
+- Pfeil rechts neben "Alles": klappt den Arranger nach unten weg, nur seine Leiste bleibt stehen. Noch ein Klick holt ihn zurueck.
+- Main: unter den Parts steht der Songtext, den der Chord Detector erkannt hat. Das gerade gesungene Wort leuchtet.
+- Mausrad im Arranger: im Song nach links und rechts. Strg+Mausrad: Zoom auf den Playcursor. Umschalt+Mausrad: Spuren hoeher oder niedriger. Ueber den Spurnamen rollt das Mausrad durch die Spuren. Alles gleitet weich.
+- Der Zoom aendert sich nicht mehr von allein, weder bei Wiedergabe noch bei Stopp. Der Umschalter "Nah / Ganzer Song" ist deshalb weg, "Alles" zeigt den ganzen Song.
+- View > Wiedergabe: "Normal" (Playcursor laeuft durchs Bild, danach folgt die naechste Ansicht) oder "Dynamischer Durchlauf" (Playcursor bleibt in der Mitte, der Song laeuft durch).
+- Kiese nickt und tanzt nicht mehr, waehrend er singt.
 
 NEU IN 1.11.0
 - Neue Hauptansicht "Notenstrom": der Arranger fuellt das ganze Fenster, jeder Block zeigt seine echten Noten. Beim Abspielen zoomt er nah heran und fliesst mit, im Stand ist der ganze Song zu sehen.

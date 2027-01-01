@@ -22,7 +22,7 @@ def f(g,E):
         ev("()=>{S.parts=S.parts.map(p=>p.id===903?{...p,b:36}:p.id===904?{...p,a:36}:p);z()}")
     # Zoom- und Rasterknoepfe
     ev("()=>{BA.pc.songZ=16;BA.pc.songR=1;zeichne()}"); W(100)
-    g.get_by_label('Hineinzoomen').click(); W(150); ok('Zoom +',ev("()=>songJ()")==12); g.get_by_label('Herauszoomen').click(); W(150); ok('Zoom -',ev("()=>songJ()")==16)
+    g.get_by_label('Hineinzoomen, weniger').click(); W(150); ok('Zoom +',ev("()=>songJ()")==12); g.get_by_label('Herauszoomen, mehr').click(); W(150); ok('Zoom -',ev("()=>songJ()")==16)
     b=ev("()=>{const r=document.querySelector('[data-raster]').getBoundingClientRect();return[r.left+300,r.top+100]}"); g.mouse.move(*b); g.keyboard.down('Control'); g.mouse.wheel(0,100); g.keyboard.up('Control'); W(200); ok('Strg und Rad',ev("()=>songJ()")==24)
     ev("()=>{BA.pc.songZ=16;zeichne()}"); W(100)
     pos="b=>{const G=S.songG,o=songOrt(b),r=document.querySelector('[data-raster]').getBoundingClientRect();return[r.left+(o[0]+2)*KF,r.top+(o[1]+G.rh+G.ch*.5)*KF,G.zw*KF]}"
