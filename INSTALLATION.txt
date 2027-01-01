@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.12.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.13.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,14 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.13.0
+- Lautstaerke je Spur direkt im Arranger: bei hohen Spuren ein Slider, bei niedrigen ein Knob. Derselbe Wert wie der Fader im Mixer. Doppelklick: 0 dB.
+- Oben zwischen View und Vollbild: Lautstaerke des ganzen Plugins, unabhaengig vom Master. Gehoert zum Reaper-Projekt, Sessions aendern sie nicht. Der Export der Einzelspuren bleibt davon unberuehrt.
+- Intensitaet ist von Haus aus offen, die Uebergaenge sind zu. Beide lassen sich an der unteren Kante mit der Maus hoeher oder niedriger ziehen, Doppelklick stellt sie zurueck.
+- Hohe Intensitaetszeile: Raster, Prozentwerte und Punkte je Takt. Beim Zeichnen steht der Wert neben der Maus.
+- Uebergaenge im Song: kleines Fade-Symbol oben links am Item. Nach rechts ziehen blendet weich ein, Rechtsklick nimmt den Fade-In weg, Doppelklick holt die Vorgabe zurueck. In allen Sessions blenden sich liegende Klaenge (Streicher, Pads, Chor, Orgel, Blaeser) von selbst ein, Laeufe und Drum-Fills nicht.
+- Songtext: wo dicht gesungen wird, ist die Schrift etwas kleiner, damit die Woerter an ihrer Stelle stehen.
 
 NEU IN 1.12.0
 - Ein leerer Song oeffnet zuerst die Sessions. Liegt schon etwas im Song, oeffnet die Hauptansicht.

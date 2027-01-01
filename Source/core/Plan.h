@@ -19,7 +19,7 @@ constexpr int kLeer = -99, kLoch = 98; // kLoch: ab p fuer die Dauer d ist im No
 /** Aufnahme ueber das Lernpattern C G Am F Ab Bb C C: kNote steht fuer eine gespielte Note (ref Tonhoehe, b = Durchgang * 8 + Takt), kRad fuer das Modulationsrad (v), kBeuge fuer Pitchbend (ref - 60 Halbtoene, v Feinwert) */
 constexpr int kNote = 200, kRad = 201, kBeuge = 202, kTon = 203, kLernTakte = 8; // kTon: Tonart einer Aufnahme fuer Basic Key Patterns (ref = Grundton, +12 bei Moll; d = Laenge des Motivs in Takten)
 struct Edit { int b = 0; float p = 0, d = .5f, v = .7f; bool neu = true; int k = 0, ref = 60, art = -1; }; // art: Spielart, -1 waehlt die Engine
-struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; double vor = 0; }; // vor: so viele Takte vor a kuendigt sich das Instrument schon leise an; Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
+struct Clip { double a = 0, b = 4; float lv = .7f; int pat = 0, seed = 0, tempo = 0, up = 0; std::vector<Edit> ed; double vor = 0, ein = 0; }; // vor: so viele Takte vor a kuendigt sich das Instrument schon leise an; Takte a bis b; tempo: -1 halbe Zeit, 1 doppelte; up: Umkehrungen nach oben oder unten
 struct Slot { int inst = -1; float vol = .78f, pan = 0; bool mute = false, solo = false; std::vector<Clip> clips; std::vector<float> kurve; int ueb = -1; float uA = .35f, uT = .7f, virt = .5f, human = .7f; }; // kurve: Intensitaet je Takt (absolut), leer = Staerke des Blocks; uA/uT: wie aufwendig die Wege in den naechsten Akkord und in den naechsten Teil sind, ueb >= 0 legt sie fest
 enum Art { aStrophe, aRefrain, aSonst, aIntro, aPre, aBridge, aSolo, aBreakdown, aOutro };
 struct Part { double a = 0, b = 4; int art = aSonst; };
@@ -27,7 +27,7 @@ struct Part { double a = 0, b = 4; int art = aSonst; };
 struct TeilMix { double a = 0, b = 0; float vol = 1, d[8] {}; }; // komp, druck, hall, hallL, delay, nur Drums: Kick im Hall, Snare-Hall, Snare-Hall-Laenge
 struct Weg { double a = 0, b = 0; bool vorgabe = false; /* Laenge aus der Session: wie viel passiert, entscheidet die Engine */ }; // selbst gezeichneter Uebergang: ab Takt a bereiten alle Instrumente den Teil vor, der bei b beginnt; a == b: kein Uebergang
 /** Ein Instrument blendet sich vor seinem Einsatz ein: von a bis b steigt der Pegel von v auf voll */
-struct Anlauf { double a = 0, b = 0; float v = .6f; };
+struct Anlauf { double a = 0, b = 0; float v = .6f; double ein = 0, davor = 0; }; // ein: Fade-In am Anfang in Takten, davor: so lange vorher ist schon zu, damit zu frueh gespielte Noten nicht durchkommen
 /** Laenge des Vorlaufs, der wirklich frei ist: bis zum Ende des Blocks davor */
 double vorlaufVon (const std::vector<Clip>&, const Clip&);
 struct Band4 { float f = 1000, g = 0, q = .8f; }; // EQ-Band im Mischpult
