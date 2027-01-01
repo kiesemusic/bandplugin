@@ -21,5 +21,6 @@ def f(g,E):
     g.mouse.move(700,500);g.keyboard.down('Shift');g.mouse.wheel(0,-300);g.keyboard.up('Shift');W(700); ok('Umschalt+Rad laesst beide Zeilen in Ruhe',abs(ev("()=>LANE()")-178)<3 and abs(ev("()=>ULANE()")-u0-40)<3); g.screenshot(path='/tmp/l2.png')
     g.locator('.teiler.z').nth(0).dblclick();W(300); ok('Doppelklick stellt zurueck',ev("()=>LANE()")==58)
     ev("()=>{const p=S.parts[1];teilKlick?0:0}") if False else None; ev("()=>{S.schl=[S.parts[1].a,S.parts[1].b,S.parts[1].id];zeichne()}");W(300); r=ev("()=>{const k=[...document.querySelectorAll('.ausr,.ausr~button,.ausr~*')].map(e=>e.getBoundingClientRect().right/KF);return[Math.max(...k),BB]}"); ok('Kopfzeile passt auch mit Loop-Feld',r[0]<=r[1],r); g.screenshot(path='/tmp/l3.png')
+    U=ev("()=>{const k=[...document.querySelectorAll('.ausr')][0].parentElement,L=[...k.querySelectorAll('button,[data-jetzt],[data-bpm]')].filter(e=>!e.closest('.menue')&&e.offsetWidth).map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left);return L.slice(1).filter((r,i)=>r.left<L[i].right-2).length}"); ok('Kopfzeile: nichts ueberlappt',U==0,U); g.screenshot(path='/tmp/l3.png')
     print('SUMME FEHL',F[0])
 seite(f,1440,900)
