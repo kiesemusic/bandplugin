@@ -1,6 +1,6 @@
 # Samples und Bausteine
 
-Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `BandArchitect_3.bapack`, `BandArchitect_5.bapack` und `BandArchitect_6.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
+Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `BandArchitect_3.bapack`, `BandArchitect_5.bapack`, `BandArchitect_6.bapack` und `BandArchitect_7.bapack` stammen aus frei lizenzierten Quellen und wurden geschnitten, gestimmt, im Pegel angepasst und teils neu gemischt.
 
 | Instrument | Quelle | Lizenz |
 |---|---|---|
@@ -21,6 +21,7 @@ Alle Samples in den Paketen `BandArchitect.bapack`, `BandArchitect_2.bapack`, `B
 | Drums Rock und Metal, Ersatzset | MuldjordKit (DrumGizmo-Team, Lars Muldjord) | CC BY 4.0 |
 | Kick- und Snare-Auswahl | Naked Drums (Wilkinson Audio) und Frankensnare (Karoryfer Samples), neu gemischt, geschichtet und mit berechneten Räumen versehen | CC BY 4.0 / CC0 1.0 |
 | Chor | epic-choir (thepok), abgeleitet von VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018, https://doi.org/10.5281/zenodo.1442513), gekürzt und bearbeitet | CC BY 4.0 |
+| Solostimmen (Solo Frau, Solo Mann, Kinderchor) | VocalSet (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo 2018, https://doi.org/10.5281/zenodo.1442513), geschnitten, verlängert und bearbeitet; der Kinderchor ist aus Frauenstimmen umgerechnet | CC BY 4.0 |
 | Trompete, Posaune, Horn, Tuba, Flöte, Oboe, Klarinette, Fagott | Versilian Studios, VSCO 2 CE | CC0 1.0 |
 | Tenorsaxofon, Glockenspiel, Xylophon, Marimba, Vibraphon, Röhrenglocken, Cembalo, Kirchenorgel, Mundharmonika, Percussion, Bausteine des Kinderklaviers | Versilian Studios, VCSL | CC0 1.0 |
 | Baritonsaxofon | Karoryfer Samples, Bear Sax | CC0 1.0 |
