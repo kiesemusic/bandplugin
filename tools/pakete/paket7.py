@@ -43,7 +43,7 @@ if 'K' in TEIL:
     print('Kinderchor Schleifen',round(min(C),2),round(np.mean(C),2))
 if TEIL in('F','M','K'): pickle.dump((H,bytes(OUT)),open(ZIEL+'.'+TEIL,'wb')); sys.exit()
 if TEIL=='Z':
-    for t in 'FMK':
+    for t in 'FMKS':
         h,o=pickle.load(open(ZIEL+'.'+t,'rb')); n=len(OUT); OUT.extend(o)
         for l in h: w=l.split(';'); w[8]=str(int(w[8])+n); H.append(';'.join(w))
 def ruhig(x,a,z,st=.85):

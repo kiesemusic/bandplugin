@@ -21,7 +21,7 @@ const std::vector<NKlang>& naturKlaenge (int inst)
         /* Kino     */ { { "Kino Drums", "Alles", { "Kd", "Kt" }, { "Kd" }, 0, 30, 10, 1.f } },
         /* Sound FX */ { { "Sound FX", "Alles", { "Fx", "Fs", "Fb" }, { "Fx" }, 0, 30, 10, 1.f } },
         /* Beats    */ { { "Beats", "Alles", { "Bt" }, { "Bt" }, 0, 30, 10, 1.f } },
-        /* Solo     */ { { "Solo Frau", "Solo", { "SWu" }, { "SWu" }, 60, 74, 66, 1.f }, { "Solo Mann", "Solo", { "SMu" }, { "SMu" }, 47, 60, 53, 1.f }, { "Kinderchor", "Kinder", { "SKu" }, { "SKu" }, 64, 78, 70, 1.f } } };
+        /* Solo     */ { { "Solo Frau", "Solo", { "SWu" }, { "SWk" }, 60, 74, 66, 1.f }, { "Solo Mann", "Solo", { "SMu" }, { "SWk" }, 47, 60, 53, 1.f }, { "Kinderchor", "Kinder", { "SKu" }, { "SKk" }, 64, 78, 70, 1.f } } };
     return A[(size_t) ba::mn ((int) A.size() - 1, ba::mx (0, inst - iBrass))];
 }
 const std::vector<NMuster>& naturMuster()
@@ -103,10 +103,14 @@ const std::vector<NMuster>& naturMuster()
         { iBeat, "Druck", "Dampfwalze", 9, {} },
         // ---- Solostimmen: immer nur ein Ton auf einmal. typ 10: ein Ton schwingt mit und wechselt nur, wenn er sonst reibt
         { iSolo, "Ein Ton", "Mitschwingender Ton", 10, {}, 1, 0, .25f }, { iSolo, "Ein Ton", "Atmender Ton", 10, {}, 1, 0, 1.1f }, { iSolo, "Ein Ton", "Ton alle zwei Takte", 10, { "X", "" }, 1, 0, .3f }, { iSolo, "Ein Ton", "Heller Ton darüber", 10, {}, 1, 1, .25f },
-        { iSolo, "Melodie", "Ruhige Melodie", 2, {}, 1 }, { iSolo, "Melodie", "Weite Töne", 0, { "3...............", "4.......3......." }, 1 }, { iSolo, "Melodie", "Seufzer", 0, { "----4...3.......", "--------4...2..." }, 1 }, { iSolo, "Melodie", "Ruf aus der Ferne", 0, { "3...4...........", "----------------", "4...3...........", "----------------" }, 1 }, { iSolo, "Melodie", "Wiegenlied", 0, { "3.....2.3.......", "4.....3.2......." }, 1 }, { iSolo, "Melodie", "Gegenlinie", 4, {}, 1 }, { iSolo, "Melodie", "Auftakt in den Takt", 0, { "4...........3.4.", "3...........2.3." }, 1 } };
+        { iSolo, "Melodie", "Ruhige Melodie", 2, {}, 1 }, { iSolo, "Melodie", "Weite Töne", 0, { "3...............", "4.......3......." }, 1 }, { iSolo, "Melodie", "Seufzer", 0, { "----4...3.......", "--------4...2..." }, 1 }, { iSolo, "Melodie", "Ruf aus der Ferne", 0, { "3...4...........", "----------------", "4...3...........", "----------------" }, 1 }, { iSolo, "Melodie", "Wiegenlied", 0, { "3.....2.3.......", "4.....3.2......." }, 1 }, { iSolo, "Melodie", "Gegenlinie", 4, {}, 1 }, { iSolo, "Melodie", "Auftakt in den Takt", 0, { "4...........3.4.", "3...........2.3." }, 1 },
+        // Staccato: eigene, wirklich kurz gesungene Aufnahmen (art 4). Stehen in der Liste hinter den Basic Key Patterns, siehe spaeter(): nur anhaengen. L = der mitschwingende Ton
+        { iSolo, "Staccato", "Leichte Tupfer", 0, { "3.......2...3...", "3.......2...1..." } }, { iSolo, "Staccato", "Hüpfende Achtel", 0, { "1.2.3.2.1.2.3.4.", "1.2.3.2.4.3.2.1." } }, { iSolo, "Staccato", "Dreier-Hüpfer", 0, { "2..3..4.3.2.1...", "2..3..2.1.2.1..." } },
+        { iSolo, "Staccato", "Puls auf einem Ton", 0, { "L.L.L.L.L.L.L.L." } }, { iSolo, "Staccato", "Spieldose", 0, { "1.3.2.3.1.3.2.3.", "1.3.2.3.4.3.2.3." } }, { iSolo, "Staccato", "Kecke Frage", 0, { "1.2.3...........", "4.3.2...........", "1.2.3...........", "4.3.2...1......." } },
+        { iSolo, "Staccato", "Echo", 0, { "3.3.3...2.2.2...", "----------------" } }, { iSolo, "Staccato", "Kleiner Sechzehntel-Lauf", 0, { "1...2...3...1234", "4...3...2...1..." } } };
     return T;
 }
-const NMuster& naturMuster (int inst, int pat) { const NMuster* l = nullptr; int k = 0; for (auto& m : naturMuster()) if (m.inst == inst) { l = &m; if (k++ == pat) return m; } return *l; }
+const NMuster& naturMuster (int inst, int pat) { const NMuster* l = nullptr; int k = 0; if (inst == iSolo) { if (basisNr (inst, pat) >= 0) pat = 0; pat = tafelNr (inst, pat); } for (auto& m : naturMuster()) if (m.inst == inst) { l = &m; if (k++ == pat) return m; } return *l; }
 void bogen (Dyn&, const std::vector<std::array<double, 3>>&, uint64_t, float, const std::function<float (double)>&, float, double);
 // ------------------------------------------------------------------ Spielen
 void Planner::natur (const Slot& sl)
@@ -156,10 +160,12 @@ void Planner::natur (const Slot& sl)
                 }
             } return;
         }
-        const bool weg = uE >= 2 && c.last && m.typ == 0 && NN && ! std::strchr (q, 'W') && I != iOBrass && I != iSolo;
+        const bool kurzGes = I == iSolo && ! std::strcmp (m.kat, "Staccato"); const bool weg = uE >= 2 && c.last && m.typ == 0 && NN && ! std::strchr (q, 'W') && I != iOBrass && I != iSolo;
         for (int k = 0; k < NN; ++k)
         {
-            const char x = q[k]; if (x == '.' || x == '-') continue; int l = 1; while (k + l < NN && q[k + l] == '.') ++l; const double p = 4. * k / NN, d0 = 4. * l / NN; if (weg && p >= 3) break; const float a = v + (k == 0 ? .05f : k % 4 == 0 ? .02f : -.04f) + r.n (.012f); const double d = m.lang > 1.01f ? ba::mn (rest (p), ba::mx (d0, d0 * m.lang)) : d0 * m.lang; const int kurz = d0 * sek < .34 || (d0 <= .5 && ! haelt) ? 1 : 0; const auto& w = V[vz (p)]; const int R = B[vz (p)]; const Chord& h = ch (b, p);
+            const char x = q[k]; if (x == '.' || x == '-') continue;
+            if (kurzGes) { const double p = 4. * k / NN; const int n = x == 'L' ? lt[(size_t) b * 2 + (p >= 2 ? 1 : 0)] : ton (p, x - '1'); Ev& e = E (p, ba::mn (.4, 4. / NN * 1.6), n, v + (k == 0 ? .08f : k % 4 == 0 ? .03f : -.05f) + r.n (.02f), 2, 4); e.rel = .26f; continue; }
+            int l = 1; while (k + l < NN && q[k + l] == '.') ++l; const double p = 4. * k / NN, d0 = 4. * l / NN; if (weg && p >= 3) break; const float a = v + (k == 0 ? .05f : k % 4 == 0 ? .02f : -.04f) + r.n (.012f); const double d = m.lang > 1.01f ? ba::mn (rest (p), ba::mx (d0, d0 * m.lang)) : d0 * m.lang; const int kurz = d0 * sek < .34 || (d0 <= .5 && ! haelt) ? 1 : 0; const auto& w = V[vz (p)]; const int R = B[vz (p)]; const Chord& h = ch (b, p);
             if (x == 'C' || x == 'c' || x == 'S' || x == 'F' || x == 'U' || x == 'H')
             {
                 const float ac = a + (x == 'c' ? -.10f : x == 'S' || x == 'F' ? .06f : 0); for (int j = x == 'H' ? 1 : 0; j < 3; ++j) { int n = w[(size_t) j] + ok; if (x == 'U') { n = nearPc (h.root, w[(size_t) j]); if (j == 1 && n == nearPc (h.root, w[0])) n = nearPc (h.root, w[0]) + (I == iOBrass ? 0 : 12); if (j == 2) { n = nearPc (h.root, w[2]); } } Ev& e = E (p, d, n, ac + (j == 2 ? .04f : -.02f), satz ? j + 1 : j, kurz); if (! satz) e.sp = (I == iMallet || I == iEP || I == iCemb ? .006f : .002f) * (float) j; if (x == 'S') { e.note = (int16_t) (n - 2); e.b[e.nb++] = { .01f, 2, .10f }; e.art = 0; } if (x == 'F') { e.art = 2; e.d = ba::mx (.35, d0 * .55); e.b[e.nb++] = { (float) (e.d * sek * .6), -7, .34f }; e.rel = .32f; } }

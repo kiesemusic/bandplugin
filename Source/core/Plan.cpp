@@ -43,8 +43,10 @@ void Planner::umkehren (const Slot& sl, std::vector<Ev>& E)
 /** Solostimmen bleiben dort, wo diese Stimme wirklich aufgenommen ist: erst den ganzen Block um Oktaven legen, dann einzelne Ausreisser */
 void Planner::stimmlage (const Slot& sl, std::vector<Ev>& E)
 {
-    static const int LO[3] = { 57, 43, 58 }, HI[3] = { 78, 63, 81 }; const int k = ba::mn (2, ba::mx (0, S->klang[iSolo])), lo = LO[k], hi = HI[k]; auto daneben = [&] (int n) { return n < lo ? lo - n : n > hi ? n - hi : 0; };
-    for (auto& c : sl.clips) { int best = 0, kost = 1 << 30; for (int o : { 0, -12, 12, -24, 24 }) { int x = std::abs (o) / 12; for (auto& e : E) if (e.t >= c.a * 4 - 1e-6 && e.t < c.b * 4 - 1e-6) x += 4 * daneben (e.note + o); if (x < kost) { kost = x; best = o; } } for (auto& e : E) if (e.t >= c.a * 4 - 1e-6 && e.t < c.b * 4 - 1e-6) { int n = e.note + best; while (n > hi) n -= 12; while (n < lo) n += 12; e.note = (int16_t) n; } }
+    // je Ton der Umfang seiner Aufnahmen. Kurze Toene (art 4) gibt es nur von der Frau und vom Kinderchor, der Mann leiht sie sich von der Frau
+    static const int LO[4] = { 57, 43, 58, 60 }, HI[4] = { 78, 63, 81, 78 }; const int k = ba::mn (2, ba::mx (0, S->klang[iSolo])); auto art = [&] (const Ev& e) { return e.art == 4 && k < 2 ? 3 : k; }; auto in = [&] (const Clip& c, const Ev& e) { return e.t >= c.a * 4 - 1e-6 && e.t < c.b * 4 - 1e-6; };
+    for (auto& c : sl.clips) { int best = 0, kost = 1 << 30; for (int o : { 0, -12, 12, -24, 24 }) { int x = std::abs (o) / 12; for (auto& e : E) if (in (c, e)) { const int n = e.note + o, a = art (e); x += 4 * (n < LO[a] ? LO[a] - n : n > HI[a] ? n - HI[a] : 0); } if (x < kost) { kost = x; best = o; } }
+        for (auto& e : E) if (in (c, e)) { const int a = art (e); int n = e.note + best; while (n > HI[a]) n -= 12; while (n < LO[a]) n += 12; e.note = (int16_t) n; } }
 }
 void Planner::spiele (const Slot& b)
 {
