@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.10.1 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.11.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,15 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.11.0
+- Neue Hauptansicht "Notenstrom": der Arranger fuellt das ganze Fenster, jeder Block zeigt seine echten Noten. Beim Abspielen zoomt er nah heran und fliesst mit, im Stand ist der ganze Song zu sehen.
+  Unten links: Nah oder Ganzer Song. Das KieseMusic Studio mit Kiese bleibt: Knopf "Studio" oben rechts, zurueck mit "Notenstrom" unten links.
+- "Alle Instrumente" klappt oben auf, der Notenstrom rutscht kompakt nach unten.
+- Klick auf ein Instrument fuehrt direkt zu seinen Patterns. Klick auf ein Pattern spielt es live zum Song mit, seine Spur steht unten gestrichelt schon da. Noch ein Klick schaltet es aus. Wer es allein hoeren will, stellt oben rechts auf Solo.
+- Pattern ziehen: auf einen Part, oder unten auf "IN DEN GANZEN SONG". Instrument ziehen: es entsteht eine neue Spur und oben stehen sofort ihre Patterns.
+- Sessions: zwei Wuerfel. Einer bleibt im Genre, "Alles wild" mischt alles. Mit den Pfeilen geht es zu frueheren Wuerfen zurueck.
+- Kiese singt den Songtext mit, den der Chord Detector erkannt hat. Im Studio unten abschaltbar. Mit dem neuen Chord Detector richtet sich der Mund auch nach der Lautstaerke der Stimme.
 
 NEU IN 1.10.1
 - Song: beim Ziehen eines Instruments oder Patterns erscheint unten links immer das Feld "+ NEUE SPUR". Loslassen legt die Spur an und der Song rollt zu ihr nach unten. Der Block laesst sich danach in jeden Part ziehen.

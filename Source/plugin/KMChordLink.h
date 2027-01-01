@@ -21,7 +21,7 @@ namespace kmchord
         juce::String trackName;
         std::vector<Segment> segs;
         /** Songtext (Projektsekunden), ab Chord Detector mit Texterkennung. textStand: 0 aus oder nichts da, 1 hoert zu, 2 fertig, 3 Sprachmodell fehlt, 4 Fehler */
-        struct Wort { double a = 0, b = 0; juce::String t; }; std::vector<Wort> worte; int textStand = 0; float textFortschritt = 0; juce::String sprache;
+        struct Wort { double a = 0, b = 0; juce::String t; }; std::vector<Wort> worte; int textStand = 0; float textFortschritt = 0; juce::String sprache; /** Lautstaerke der Stimme, damit Kiese mitsingt */ double stimmeA = 0, stimmeDt = .05; std::vector<uint8_t> stimme;
         std::vector<Part> parts;            // Songteile, gehören nicht zu contentHash: neue Teile rechnen keine Harmonien neu
 
         int at (double t) const
@@ -102,6 +102,7 @@ namespace kmchord
             {
                 t.textStand = in.readInt(); t.textFortschritt = in.readFloat(); t.sprache = in.readString(); const int w = in.readInt();
                 if (w >= 0 && w < 100000) for (int i = 0; i < w && in.getNumBytesRemaining() >= 17; ++i) { Timeline::Wort x; x.a = in.readDouble(); x.b = in.readDouble(); x.t = in.readString(); if (std::isfinite (x.a) && std::isfinite (x.b) && x.t.isNotEmpty()) t.worte.push_back (x); }
+                if (in.getNumBytesRemaining() >= 24 && in.readInt() == 0x4B4D5631) { t.stimmeA = in.readDouble(); t.stimmeDt = in.readDouble(); const int v = in.readInt(); if (v > 0 && v < 2000000 && v <= in.getNumBytesRemaining() && t.stimmeDt > .001) { t.stimme.resize ((size_t) v); in.read (t.stimme.data(), v); } }
             }
         }
         else if (block == 0x4B4D5054 && in.readInt() == 1)

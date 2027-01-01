@@ -101,7 +101,7 @@ var BandProcessor::aufnDaten()
 // ------------------------------------------------------------------ Oberflaeche -> Engine
 void BandProcessor::vonUI (const String& t, const var& d)
 {
-    if (t == "hallo") { if (anUI) { const double a = juce::Time::getMillisecondCounterHiRes(); anUI ("start", startDaten()); anUI ("akk", akkordDaten()); anUI ("text", songtext); if (schlB > schlA) anUI ("schl", juce::Array<var> { schlA / 4., schlB / 4. }); else loopA = loopB = 0; notiere ("Oberflaeche meldet sich, Antwort in " + String (juce::Time::getMillisecondCounterHiRes() - a, 0) + " ms"); } }
+    if (t == "hallo") { if (anUI) { const double a = juce::Time::getMillisecondCounterHiRes(); anUI ("start", startDaten()); stromAlt.clear(); schmutz = true; anUI ("akk", akkordDaten()); anUI ("text", songtext); if (schlB > schlA) anUI ("schl", juce::Array<var> { schlA / 4., schlB / 4. }); else loopA = loopB = 0; notiere ("Oberflaeche meldet sich, Antwort in " + String (juce::Time::getMillisecondCounterHiRes() - a, 0) + " ms"); } }
     else if (t == "konfig") { if (! (bool) d["probe"]) konfig = d; lesen (d); updateHostDisplay (ChangeDetails().withNonParameterStateChanged (true)); } else if (t == "merk") merk = d;
     else if (t == "vor") spiel ((bool) d ? 1 : 0);
     else if (t == "leer") { if (vor) spiel (0); else if (reaper.da()) reaper.startStopp(); else spiel (1); } // Leertaste: Reaper, sonst eigenes Vorhoeren
@@ -359,7 +359,14 @@ void BandProcessor::planen()
 {
     schmutz = false; C = zellen(); istDemo = false; bool leer = true; for (auto& c : C) leer &= c.leer; if (leer && ! demo.empty()) { istDemo = true; C.clear(); for (int i = 0; i < takte * 2; ++i) C.push_back (demo[(size_t) i % demo.size()]); }
     const auto echt = C; if (probe && ! C.empty()) { while ((int) C.size() < takte * 2) { ba::Chord l; l.leer = true; C.push_back (l); } for (size_t i = 0; i < C.size(); ++i) if (C[i].leer) { bool da = false; for (size_t j = i; j-- > 0 && ! da;) if (! C[j].leer) { C[i] = C[j]; da = true; } for (size_t j = i + 1; j < C.size() && ! da; ++j) if (! C[j].leer) { C[i] = C[j]; da = true; } if (! da && ! demo.empty()) C[i] = demo[i % demo.size()]; } } // Vorhoeren klingt immer, auch wo der Song noch leer ist
-    versatz = src == 0 ? (start - 1) * 4. : 0.; planBpm = (float) hostBpm.load(); for (auto& x : S) x.bpm = planBpm; ende = C.empty() ? takte * 4. : juce::jmin (takte * 4., (double) C.size() * 2); if (C.empty()) eng.setPlan ({}); else eng.setPlan (planer.alle (S, C, wurf)); if (anUI) { const auto m = C; C = echt; anUI ("akk", akkordDaten()); C = m; }
+    versatz = src == 0 ? (start - 1) * 4. : 0.; planBpm = (float) hostBpm.load(); for (auto& x : S) x.bpm = planBpm; ende = C.empty() ? takte * 4. : juce::jmin (takte * 4., (double) C.size() * 2); if (C.empty()) { eng.setPlan ({}); strom ({}); } else { const auto P = planer.alle (S, C, wurf); eng.setPlan (P); strom (P); } if (anUI) { const auto m = C; C = echt; anUI ("akk", akkordDaten()); C = m; }
+}
+/** Noten aller Spuren fuer den Notenstrom, je Note sieben Bytes: Anfang und Laenge in 24stel Schlaegen, Tonhoehe, Staerke. Nur Spuren, an denen sich etwas geaendert hat */
+void BandProcessor::strom (const std::vector<std::shared_ptr<ba::Plan>>& P)
+{
+    if (! anUI) { stromAlt.clear(); return; } auto* o = new juce::DynamicObject(); const var halt (o); std::map<String, String> neu;
+    for (auto& s : spuren) { if (s.lay >= (int) P.size() || ! P[(size_t) s.lay]) continue; std::vector<std::array<int, 4>> n; for (auto& e : P[(size_t) s.lay]->ev[s.inst]) n.push_back ({ juce::jlimit (0, 0xffffff, juce::roundToInt (e.t * 24)), juce::jlimit (1, 0xffff, juce::roundToInt (e.d * 24)), juce::jlimit (0, 127, (int) e.note), juce::jlimit (1, 127, juce::roundToInt (e.vel * 127)) }); std::sort (n.begin(), n.end()); juce::MemoryBlock mb; mb.setSize (n.size() * 7); auto* b = (juce::uint8*) mb.getData(); for (auto& x : n) { *b++ = (juce::uint8) (x[0] & 255); *b++ = (juce::uint8) ((x[0] >> 8) & 255); *b++ = (juce::uint8) (x[0] >> 16); *b++ = (juce::uint8) (x[1] & 255); *b++ = (juce::uint8) (x[1] >> 8); *b++ = (juce::uint8) x[2]; *b++ = (juce::uint8) x[3]; } const String t = juce::Base64::toBase64 (mb.getData(), mb.getSize()); if (const auto a = stromAlt.find (s.u); a == stromAlt.end() || a->second != t) o->setProperty (juce::Identifier (s.u), t); neu[s.u] = t; }
+    for (auto& a : stromAlt) if (! neu.count (a.first)) o->setProperty (juce::Identifier (a.first), String()); stromAlt.swap (neu); if (o->getProperties().size()) anUI ("strom", halt);
 }
 /** im Audio-Faden: nur ein Ringpuffer aus Zahlen */
 void BandProcessor::merkeMund (double q)
@@ -442,7 +449,7 @@ void BandProcessor::sucheAkkorde()
 /** Songtext uebernehmen. Hoert der Detector noch zu oder ist er nicht da, bleibt der bisherige Text stehen */
 void BandProcessor::textLesen (const kmchord::Timeline& t, const std::function<double (double)>& zuQn)
 {
-    juce::Array<var> A; for (auto& w : t.worte) { const double a = zuQn (w.a), e = zuQn (w.b); A.add (juce::Array<var> { juce::roundToInt (a * 250) / 1000., juce::roundToInt (juce::jmax (a, e) * 250) / 1000., w.t }); }
+    juce::Array<var> A; for (auto& w : t.worte) { const double a = zuQn (w.a), e = zuQn (w.b); juce::Array<var> W { juce::roundToInt (a * 250) / 1000., juce::roundToInt (juce::jmax (a, e) * 250) / 1000., w.t }; if (! t.stimme.empty()) { /* wie laut die Stimme in diesem Wort ist: eine Ziffer je 50 ms */ String l; for (double s = w.a; s < juce::jmax (w.a + .05, w.b) && l.length() < 200; s += .05) { const auto i = (juce::int64) ((s - t.stimmeA) / t.stimmeDt); l << (i >= 0 && i < (juce::int64) t.stimme.size() ? juce::jlimit (0, 9, t.stimme[(size_t) i] * 10 / 256) : 0); } W.add (l); } A.add (W); }
     const bool behalten = A.isEmpty() && ! (t.state == 2 && (t.textStand == 0 || t.textStand == 2)); const var alt = songtext["w"];
     auto n = obj ({ { "w", behalten && alt.isArray() ? alt : var (A) }, { "st", t.textStand }, { "pr", juce::roundToInt (t.textFortschritt * 100) }, { "sp", behalten ? songtext["sp"] : var (t.sprache) } });
     const String s = juce::JSON::toString (n, true); if (s == songtextS) return; songtextS = s; songtext = n; if (anUI) anUI ("text", songtext);

@@ -2,7 +2,7 @@ import sys; sys.path.insert(0,'/tmp')
 from ui3 import *
 def f(g,E):
     ev=g.evaluate; W=g.wait_for_timeout
-    ev("()=>{BA.uhrTest='2027-02-10T12:00';BAtest.live({byp:false,sp0:0,s:[0,0]});gehe('home');window.gespielt=[];}")
+    ev("()=>{BA.pc={...BA.pc,ansicht:'studio'};BA.uhrTest='2027-02-10T12:00';BAtest.live({byp:false,sp0:0,s:[0,0]});gehe('home');window.gespielt=[];}")
     def neu(): ev("()=>{KF_.reset();document.activeElement&&document.activeElement.blur();gehe('home')}"); W(60)
     st=lambda: ev("()=>[KLD.stand(),KF_.K.clip,!!KF_.K.nah]")
     L=ev("()=>KF_.WORT"); bad=[]
