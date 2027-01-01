@@ -30,3 +30,13 @@ KATALOG.push(
 ['Warmes Rauschen','Lo-Fi','Intim Verträumt',.30,'Bbmaj7 Am7 Gm7 Fmaj7','72-84',LX(16),'epiano(Wurlitzer)@62^ Weiche Akkorde|Verträumte Fragen|Weiche Akkorde;drums@60 Leise schweben|Leise schweben|Halbes Tempo;synbass(Wattebass)@66 Weicher Schritt|Weicher Schritt|Lange Subs;mallets(Celesta)@44 -|Tropfen|Tropfen;pad(Kassette)@50 Lange Atemzüge|Lange Atemzüge|Lange Atemzüge'],
 );
 for(const k of KATALOG.slice(NEU4_AB))NEUE.add(k[0]);
+// ---- Solostimmen und Kinderchor (1.14): nur dort, wo eine einzelne ruhige Stimme hingehoert
+const FR='solovoice(Solo Frau)',MA='solovoice(Solo Mann)',KI='solovoice(Kinderchor)',ZUSATZ5=[
+['Atemzug',FR+'@56 -|Mitschwingender Ton|Ruhige Melodie|L:Mitschwingender Ton'],['Kerzenlicht',FR+'@60 -|Mitschwingender Ton|Ruf aus der Ferne|L:Ruhige Melodie'],['Regen am Fenster',FR+'@60 -|Ruf aus der Ferne|Ruhige Melodie|L:Mitschwingender Ton'],
+['Letzter Brief',MA+'@62 -|Mitschwingender Ton|Ruhige Melodie|L:Weite Töne'],['Das leere Zimmer',MA+'@62 -|Seufzer|Mitschwingender Ton|L:Ruhige Melodie'],['Wo du aufgehört hast',FR+'@62 -|-|Ruhige Melodie|P:Atmender Ton|L:Heller Ton darüber'],
+['Winterhafen',FR+'@60 -|-|Ruf aus der Ferne|L:Heller Ton darüber'],['Kinderzimmer',KI+'@54 -|Mitschwingender Ton|Wiegenlied|L:Wiegenlied'],
+['Es war einmal',KI+'@60 -|Weite Töne|Wiegenlied|L:Mitschwingender Ton'],['Die Mondkönigin',FR+'@62 Ruf aus der Ferne|-|Ruhige Melodie'],['Das Lied der Wale',FR+'@62 -|Ruf aus der Ferne|Seufzer|I:Weite Töne'],['Der Uhrmacher und die Zeit',KI+'@58 -|-|Wiegenlied|L:Ruf aus der Ferne'],
+['Geheimer Garten',FR+'@58 -|Atmender Ton|Ruf aus der Ferne|I:Ruf aus der Ferne'],['Letzte Wache',MA+'@62 -|Weite Töne|Ruhige Melodie'],['Heimkehr',KI+'@60 -|-|Ruhige Melodie|L:Weite Töne'],['Kleine große Helden',KI+'@60 -|-|Wiegenlied|L:Weite Töne'],
+['Erster Schnee',KI+'@52 -|Mitschwingender Ton|Weite Töne'],['Glasgarten',FR+'@54 -|Atmender Ton|Seufzer'],['Morgen über den Feldern',MA+'@55 -|Mitschwingender Ton|Ruhige Melodie'],['Nordlicht',FR+'@58 -|Atmender Ton|Ruf aus der Ferne'],
+['Kerze am Fenster',FR+'@56 -|Ton alle zwei Takte|Seufzer'],['Langsamer Morgen',MA+'@56 -|Ton alle zwei Takte|Ruf aus der Ferne'],['Regen auf Neonglas',FR+'@58 -|Atmender Ton|Ruhige Melodie'],['Spieluhr im Sturm',KI+'@62 -|-|Wiegenlied|I:Wiegenlied']];
+for(const[n,dazu]of ZUSATZ5){const k=KATALOG.find(k=>k[0]===n);if(k)k[7]+=';'+dazu;else(window.WERKFEHLER=window.WERKFEHLER||[]).push('Zusatz '+n);}

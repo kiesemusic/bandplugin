@@ -1,7 +1,7 @@
 import os,sys
 from PIL import Image
 O='/home/claude/q/sp2/'; A='/home/claude/bandplugin/ui/a/'
-for k in 'gtr drums piano aco bass ensemble lead pad pluck arp synbass organ violin cello viola kontrabass choir brass orchbrass woodwinds mallets epiano harpsichord churchorgan nylon steel banjo ukulele harmonica accordion percussion'.split():
+for k in 'gtr drums piano aco bass ensemble lead pad pluck arp synbass organ violin cello viola kontrabass choir brass orchbrass woodwinds mallets epiano harpsichord churchorgan nylon steel banjo ukulele harmonica accordion percussion harp cinedrums soundfx beats solovoice'.split():
     m=O+k+'_11.png'
     if not os.path.exists(m) or (len(sys.argv)>2 and k not in sys.argv[2:]): continue
     im=Image.open(m).convert('RGBA'); b=im.getchannel('A').point(lambda v:255 if v>150 else 0).getbbox(); w=max(b[2]-b[0],b[3]-b[1])+8; cx,cy=(b[0]+b[2])/2,(b[1]+b[3])/2; im.crop((int(cx-w/2),int(cy-w/2),int(cx+w/2),int(cy+w/2))).resize((112,112),Image.LANCZOS).save(A+f'ic_{k}.webp',quality=88)

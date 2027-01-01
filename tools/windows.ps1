@@ -1,6 +1,6 @@
 # Baut nacheinander mehrere Uebersetzer-Varianten, prueft jede wirklich und behaelt die erste, die besteht
 $ErrorActionPreference = "Continue"
-$paket = "$PWD\paket\BandArchitect.bapack"; $wv = "$PWD\pakete" -replace '\\','/'; $env:BAPACK = $paket; "Paket da: " + (Test-Path $paket) + ", zweites: " + (Test-Path "$PWD\paket\BandArchitect_2.bapack") + ", drittes: " + (Test-Path "$PWD\paket\BandArchitect_3.bapack") + ", fuenftes: " + (Test-Path "$PWD\paket\BandArchitect_5.bapack")+ ", sechstes: " + (Test-Path "$PWD\paket\BandArchitect_6.bapack")
+$paket = "$PWD\paket\BandArchitect.bapack"; $wv = "$PWD\pakete" -replace '\\','/'; $env:BAPACK = $paket; "Paket da: " + (Test-Path $paket) + ", zweites: " + (Test-Path "$PWD\paket\BandArchitect_2.bapack") + ", drittes: " + (Test-Path "$PWD\paket\BandArchitect_3.bapack") + ", fuenftes: " + (Test-Path "$PWD\paket\BandArchitect_5.bapack")+ ", sechstes: " + (Test-Path "$PWD\paket\BandArchitect_6.bapack") + ", siebtes: " + (Test-Path "$PWD\paket7\BandArchitect_7.bapack")
 $cdb = "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"; mkdir bild,out -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 function Bild($n) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object System.Drawing.Bitmap $b.Width,$b.Height; $g = [System.Drawing.Graphics]::FromImage($m); $g.CopyFromScreen(0,0,0,0,$m.Size); $m.Save("$PWD/bild/$n.png"); $c=@{}; for($x=8;$x -lt $b.Width;$x+=16){for($y=8;$y -lt $b.Height;$y+=16){$c[$m.GetPixel($x,$y).ToArgb()]=1}}; "   Bild ${n}: Farben $($c.Count)" | Out-Host; for($y=20;$y -lt $b.Height;$y+=48){$z="   ";for($x=8;$x -lt $b.Width;$x+=16){$f=$m.GetPixel($x,$y);$z+=" .:-=+*#%@"[[int](($f.R+$f.G+$f.B)/765*9)]};$z | Out-Host} }
@@ -12,6 +12,7 @@ foreach ($va in $Varianten) {
   & cmake @a 2>&1 | Select-Object -Last 4; if ($LASTEXITCODE -ne 0) { "!! Konfigurieren fehlgeschlagen"; continue }
   & cmake --build $B --config Release --target batest --parallel 4 *> bau_$n.txt; if ($LASTEXITCODE -ne 0) { "!! Bau batest fehlgeschlagen"; Select-String -Path bau_$n.txt -Pattern 'error|fatal' | Select-Object -First 15 | ForEach-Object { $_.Line }; continue }
   $t = (Get-ChildItem -Recurse $B -Filter batest.exe | Select-Object -First 1).FullName
+  $res = (Split-Path $t) + "\Contents\Resources"; $null = New-Item -ItemType Directory -Force $res; Copy-Item "$PWD\paket7\BandArchitect_7.bapack" $res
   $env:BAORDNER = "$PWD\pruefordner"; & $t | Out-Host; $rc = $LASTEXITCODE; $env:BAORDNER = $null; "Host-Test: $rc"
   if ($rc -ne 0) { & $cdb -g -G -lines -c "kn 25;q" $t | Where-Object { $_ -notmatch '^ModLoad|NatVis' } | Select-Object -Last 45 }
   if ($rc -lt 0 -or $rc -gt 3) { continue }
@@ -26,7 +27,7 @@ foreach ($va in $Varianten) {
   if (-not ($lebt -and $steht)) { continue }
   $vst = (Resolve-Path "$B/BandArchitect_artefacts/Release/VST3/Session Director.vst3").Path
   & ./pluginval.exe --strictness-level 5 --timeout-ms 120000 --validate $vst 2>&1 | Select-Object -Last 6 | Out-Host; "pluginval: $LASTEXITCODE"; if ($LASTEXITCODE -ne 0) { continue }
-  Copy-Item -Recurse $vst out/; $gut = $n; break
+  $null = New-Item -ItemType Directory -Force "$vst\Contents\Resources"; Copy-Item "$PWD\paket7\BandArchitect_7.bapack" "$vst\Contents\Resources\"; Copy-Item -Recurse $vst out/; Get-ChildItem -Recurse out | Where-Object { -not $_.PSIsContainer } | ForEach-Object { "   " + $_.FullName.Substring("$PWD".Length) + " " + $_.Length } | Out-Host; $gut = $n; break
 }
 "=================== Ergebnis: '$gut'"; if (-not $gut) { exit 1 }
 Copy-Item INSTALLATION.txt,CREDITS.md out/; Get-ChildItem -Recurse out | Select-Object FullName,Length

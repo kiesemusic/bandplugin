@@ -20,7 +20,8 @@ const std::vector<NKlang>& naturKlaenge (int inst)
         /* Harfe    */ { { "Konzertharfe", "Klar", { "HHa" }, { "HHa" }, 53, 86, 68, 0.800f } },
         /* Kino     */ { { "Kino Drums", "Alles", { "Kd", "Kt" }, { "Kd" }, 0, 30, 10, 1.f } },
         /* Sound FX */ { { "Sound FX", "Alles", { "Fx", "Fs", "Fb" }, { "Fx" }, 0, 30, 10, 1.f } },
-        /* Beats    */ { { "Beats", "Alles", { "Bt" }, { "Bt" }, 0, 30, 10, 1.f } } };
+        /* Beats    */ { { "Beats", "Alles", { "Bt" }, { "Bt" }, 0, 30, 10, 1.f } },
+        /* Solo     */ { { "Solo Frau", "Solo", { "SWu" }, { "SWu" }, 60, 74, 66, 1.f }, { "Solo Mann", "Solo", { "SMu" }, { "SMu" }, 47, 60, 53, 1.f }, { "Kinderchor", "Kinder", { "SKu" }, { "SKu" }, 64, 78, 70, 1.f } } };
     return A[(size_t) ba::mn ((int) A.size() - 1, ba::mx (0, inst - iBrass))];
 }
 const std::vector<NMuster>& naturMuster()
@@ -99,7 +100,10 @@ const std::vector<NMuster>& naturMuster()
         { iBeat, "Raum", "Dunkelziffer", 9, {} },
         { iBeat, "Antrieb", "Stromschlag", 9, {} },
         { iBeat, "Raum", "Tiefgarage", 9, {} },
-        { iBeat, "Druck", "Dampfwalze", 9, {} } };
+        { iBeat, "Druck", "Dampfwalze", 9, {} },
+        // ---- Solostimmen: immer nur ein Ton auf einmal. typ 10: ein Ton schwingt mit und wechselt nur, wenn er sonst reibt
+        { iSolo, "Ein Ton", "Mitschwingender Ton", 10, {}, 1, 0, .25f }, { iSolo, "Ein Ton", "Atmender Ton", 10, {}, 1, 0, 1.1f }, { iSolo, "Ein Ton", "Ton alle zwei Takte", 10, { "X", "" }, 1, 0, .3f }, { iSolo, "Ein Ton", "Heller Ton darüber", 10, {}, 1, 1, .25f },
+        { iSolo, "Melodie", "Ruhige Melodie", 2, {}, 1 }, { iSolo, "Melodie", "Weite Töne", 0, { "3...............", "4.......3......." }, 1 }, { iSolo, "Melodie", "Seufzer", 0, { "----4...3.......", "--------4...2..." }, 1 }, { iSolo, "Melodie", "Ruf aus der Ferne", 0, { "3...4...........", "----------------", "4...3...........", "----------------" }, 1 }, { iSolo, "Melodie", "Wiegenlied", 0, { "3.....2.3.......", "4.....3.2......." }, 1 }, { iSolo, "Melodie", "Gegenlinie", 4, {}, 1 }, { iSolo, "Melodie", "Auftakt in den Takt", 0, { "4...........3.4.", "3...........2.3." }, 1 } };
     return T;
 }
 const NMuster& naturMuster (int inst, int pat) { const NMuster* l = nullptr; int k = 0; for (auto& m : naturMuster()) if (m.inst == inst) { l = &m; if (k++ == pat) return m; } return *l; }
@@ -107,7 +111,7 @@ void bogen (Dyn&, const std::vector<std::array<double, 3>>&, uint64_t, float, co
 // ------------------------------------------------------------------ Spielen
 void Planner::natur (const Slot& sl)
 {
-    const int I = sl.inst; const NKlang& K = naturKlang (I, S->klang[I]); const bool satz = istSatz (I); const bool zupf = I == iNylon || I == iUke || I == iBanjo, haelt = satz || I == iHarm || I == iAkk || I == iKirche || I == iSteel;
+    const int I = sl.inst; const NKlang& K = naturKlang (I, S->klang[I]); const bool satz = istSatz (I); const bool zupf = I == iNylon || I == iUke || I == iBanjo, haelt = satz || I == iHarm || I == iAkk || I == iKirche || I == iSteel || I == iSolo;
     if (I == iPerc)
     {
         jeTakt (sl, [&] (const Ctx& c) { const auto& m = naturMuster (I, c.pat); const double o = c.bar * 4.; Rng r (mix (c.seed, (uint64_t) c.bar * 11 + 3)); const float v = .34f + .5f * c.lv; const bool auf = uE >= 2 && c.last; for (auto& s : m.s) { const char* q = takt (s.q, c.bar); const int N = (int) std::strlen (q); for (int k = 0; k < N; ++k) { const double p = 4. * k / N; if (q[k] == '.' || q[k] == '-') continue; if (auf && p >= 3 && s.pc >= 5 && s.pc <= 11) continue; Ev& e = add (I, o + p, .5, s.pc, q[k] == 'g' ? .16f : v + s.v + (q[k] == 'X' ? .07f : -.07f) + r.n (.03f * hU)); e.line = (uint8_t) s.pc; e.str = (uint8_t) s.pc; } }
@@ -119,17 +123,23 @@ void Planner::natur (const Slot& sl)
     std::vector<float> lvb ((size_t) bars, 0.f); std::vector<int> pb ((size_t) bars, -1); uint64_t sd = 1; jeTakt (sl, [&] (const Ctx& c) { lvb[(size_t) c.bar] = c.lv; pb[(size_t) c.bar] = c.pat; sd = c.seed; });
     std::vector<std::array<double, 3>> N[5]; // liegende Linien: 0 bis 2 Akkord von unten, 3 Melodie, 4 Bass
     auto fest = [&] (int j, double t, double d, int n) { N[j].push_back ({ t, d, (double) n }); }; auto stimme = [&] (int j) { return (uint8_t) (satz ? (j == 4 ? 0 : j == 3 ? 3 : j + 1) : I == iKirche ? (j == 4 ? 0 : 1) : 0); };
+    // mitschwingender Ton: kuerzester Weg durch die Akkorde, liegen bleiben ist billiger als wechseln
+    std::vector<int> tief_; auto liegt = [&] (int okt) { std::vector<int> R ((size_t) bars * 2, K.mi); const int lo = K.lo + (okt ? 7 : 0), n = ba::mx (8, K.hi - lo + 1 + (okt ? 4 : 0)); std::vector<double> A ((size_t) n, 0.), B_; std::vector<std::vector<int>> W; const int mi = K.mi + (okt ? 7 : 0);
+        for (int h = 0; h < bars * 2; ++h) { const Chord& c = ch (h / 2, h % 2 * 2.); const auto LL = L (h / 2, h % 2 * 2.); B_.assign ((size_t) n, 1e9); std::vector<int> w ((size_t) n, 0); for (int i = 0; i < n; ++i) { const int p = lo + i, iv = ((p - c.root) % 12 + 12) % 12; double k = c.leer ? 0 : c.hat (p) ? (iv == 0 ? .10 : 0) : ! LL[(size_t) (p % 12)] ? 6 : iv == 2 || iv == 9 ? .55 : iv == 5 && c.terz() == (c.root + 3) % 12 ? .6 : iv == 10 ? .7 : 2.2; k += .035 * std::abs (p - mi); for (int j = 0; j < n; ++j) { const double x = A[(size_t) j] + k + (i == j ? 0 : 1.1 + .10 * std::abs (i - j)); if (x < B_[(size_t) i]) { B_[(size_t) i] = x; w[(size_t) i] = j; } } } A = B_; W.push_back (w); }
+        int i = (int) (std::min_element (A.begin(), A.end()) - A.begin()); for (int h = bars * 2 - 1; h >= 0; --h) { R[(size_t) h] = lo + i; i = W[(size_t) h][(size_t) i]; } return R; };
+    std::vector<int> lt, ltH; if (I == iSolo) { lt = liegt (0); ltH = liegt (1); }
     std::vector<Voicing> gl; if (I == iSteel) gl = leadVoices (C, 3, K.lo, K.hi, K.mi, 11);
     jeTakt (sl, [&] (const Ctx& c)
     {
         const auto& m = naturMuster (I, c.pat); const int b = c.bar; const double o = b * 4.; Rng r (mix (c.seed, (uint64_t) b * 17 + 5)); const float v = .32f + .54f * c.lv; const int h2 = halb (b) ? 2 : 1; const char* q = takt (m.q, b); const int NN = (int) std::strlen (q); const int ok = 12 * m.okt; auto vz = [&] (double p) { return (size_t) b * 2 + (p >= 2 - 1e-6 ? 1 : 0); }; auto rest = [&] (double p) { return (p < 2 && h2 == 2 ? 2 : 4) - p; }; const int nx = b + 1 < bars ? b * 2 + 2 : 0;
-        auto E = [&] (double p, double d, int n, float vel, int j, int art) -> Ev& { Ev& e = add (I, o + p, ba::mx (.05, d), n, vel); e.str = (uint8_t) j; e.line = (uint8_t) (20 + j); e.art = (uint8_t) art; e.rel = haelt ? .07f : I == iEP ? .16f : I == iMallet ? 1.2f : I == iCemb ? .08f : .12f; return e; };
+        auto E = [&] (double p, double d, int n, float vel, int j, int art) -> Ev& { Ev& e = add (I, o + p, ba::mx (.05, d), n, vel); e.str = (uint8_t) j; e.line = (uint8_t) (20 + j); e.art = (uint8_t) art; e.rel = I == iSolo ? .30f : haelt ? .07f : I == iEP ? .16f : I == iMallet ? 1.2f : I == iCemb ? .08f : .12f; return e; };
         auto lang = [&] (double p, double l) { return l >= .9 || (haelt && l >= .45); }; (void) lang; auto ton = [&] (double p, int i) { const auto& w = V[vz (p)]; int n = w[(size_t) (i % 3)] + 12 * (i / 3) + ok; while (n > K.hi + 10) n -= 12; return n; };
         // liegende Akkorde, Choral, Gegenlinie
         if (m.typ == 1 || m.typ == 3 || m.typ == 5) { for (int h = 0; h < (m.typ == 5 ? 2 : h2); ++h) for (int j = 0; j < 3; ++j) { if (m.typ == 3 && j == 2 && (satz || I == iKirche)) continue; int n = V[(size_t) b * 2 + (size_t) h][(size_t) j] + ok; const double d = m.typ == 5 || h2 == 2 ? 2 : 4; if (m.typ == 5 && h && h2 == 1 && (j + b) % 3 == 0) n = step (n, (j + b) % 2 ? 1 : -1, L (b, 2)); if (! haelt) { if (I == iMallet || I == iEP || zupf || I == iCemb) { Ev& e = E (h * 2, d, n, v - .10f, j, 0); e.sp = .008f * (float) j; } } else fest (j, o + h * 2, d, n); }
             if (satz || I == iKirche || I == iCemb || I == iEP || I == iAkk) for (int h = 0; h < h2; ++h) { const int n = B[(size_t) b * 2 + (size_t) h]; if (haelt && I != iAkk) fest (4, o + h * 2, h2 == 2 ? 2 : 4, n); else E (h * 2, h2 == 2 ? 2 : 4, n, v - .06f, 0, 0); } }
         if (m.typ == 2 || m.typ == 3) for (auto& x : M) if (x[0] >= o - 1e-6 && x[0] < o + 4 - 1e-6) { if (haelt) fest (3, x[0], x[1], (int) x[2] + ok); else { Ev& e = E (x[0] - o, x[1] * m.lang, (int) x[2] + ok, v + .08f, 3, 0); if (I == iNylon && x[1] >= 1.5 && r.p (.3f)) { const int u = step ((int) x[2], 1, L (b, x[0] - o)); if (u - (int) x[2] <= 2) { e.note = (int16_t) u; e.b[e.nb++] = { .11f, (float) ((int) x[2] - u), .02f }; } } } }
         if (m.typ == 4) { const auto& w = V[(size_t) b * 2]; const int z = V[(size_t) nx][1], a = b % 2 ? w[2] : w[1]; auto g = wayTo (a, z, L (b, 3), 2, K.lo - 3); fest (3, o, 2, a); fest (3, o + 2, 1, g[0]); fest (3, o + 3, 1, g[1]); }
+        if (m.typ == 10) { const auto& T = m.okt ? ltH : lt; if (q[0] == 'X' || ! m.q[0]) { for (int h = 0; h < 2; ++h) fest (2, o + h * 2, 2, T[(size_t) b * 2 + (size_t) h]); } return; }
         if (m.typ == 7)
         {
             // Pedal Steel: gemeinsame Toene bleiben liegen, die anderen werden mit Pedal oder Stahl hineingezogen
@@ -146,7 +156,7 @@ void Planner::natur (const Slot& sl)
                 }
             } return;
         }
-        const bool weg = uE >= 2 && c.last && m.typ == 0 && NN && ! std::strchr (q, 'W') && I != iOBrass;
+        const bool weg = uE >= 2 && c.last && m.typ == 0 && NN && ! std::strchr (q, 'W') && I != iOBrass && I != iSolo;
         for (int k = 0; k < NN; ++k)
         {
             const char x = q[k]; if (x == '.' || x == '-') continue; int l = 1; while (k + l < NN && q[k + l] == '.') ++l; const double p = 4. * k / NN, d0 = 4. * l / NN; if (weg && p >= 3) break; const float a = v + (k == 0 ? .05f : k % 4 == 0 ? .02f : -.04f) + r.n (.012f); const double d = m.lang > 1.01f ? ba::mn (rest (p), ba::mx (d0, d0 * m.lang)) : d0 * m.lang; const int kurz = d0 * sek < .34 || (d0 <= .5 && ! haelt) ? 1 : 0; const auto& w = V[vz (p)]; const int R = B[vz (p)]; const Chord& h = ch (b, p);
@@ -172,9 +182,10 @@ void Planner::natur (const Slot& sl)
     auto lvl = [&] (double t) { const int b = ba::mn (bars - 1, ba::mx (0, (int) (t / 4))); float l = lvb[(size_t) b]; if (pb[(size_t) b] >= 0) if (const float s0 = naturMuster (I, pb[(size_t) b]).schwell) l = clampf (l + s0 * (.40f * (float) (std::fmod (t / 4., 2.) / 2.) - .20f), .04f, 1.f); const float ln = lvb[(size_t) ba::mn (bars - 1, b + 1)]; if (ln > l + .08f) l += (ln - l) * .8f * smooth ((float) ((t - b * 4.) / 4. - .25)); return .16f + .72f * l; };
     for (int j = 0; j < 5; ++j)
     {
-        if (N[j].empty()) continue; std::stable_sort (N[j].begin(), N[j].end(), [] (auto& a, auto& b) { return a[0] < b[0]; }); std::vector<std::array<double, 3>> Q; Rng r (mix (sd, 90 + (uint64_t) j)); for (auto& n : N[j]) { if (! Q.empty() && Q.back()[2] == n[2] && j != 3 && std::fabs (Q.back()[0] + Q.back()[1] - n[0]) < 1e-6 && Q.back()[1] < (I == iKirche || I == iAkk ? 15.9 : 7.9)) Q.back()[1] += n[1]; else Q.push_back (n); }
+        if (N[j].empty()) continue; std::stable_sort (N[j].begin(), N[j].end(), [] (auto& a, auto& b) { return a[0] < b[0]; }); std::vector<std::array<double, 3>> Q; Rng r (mix (sd, 90 + (uint64_t) j)); for (auto& n : N[j]) { if (! Q.empty() && Q.back()[2] == n[2] && j != 3 && std::fabs (Q.back()[0] + Q.back()[1] - n[0]) < 1e-6 && Q.back()[1] < (I == iKirche || I == iAkk || I == iSolo ? 15.9 : 7.9)) Q.back()[1] += n[1]; else Q.push_back (n); }
+        if (I == iSolo) for (size_t i = 0; i + 1 < Q.size(); ++i) if (Q[i][2] == Q[i + 1][2] && std::fabs (Q[i][0] + Q[i][1] - Q[i + 1][0]) < 1e-6) Q[i][1] -= ba::mn (.3, Q[i][1] * .2); /* gleicher Ton noch einmal: vorher Luft holen */
         const bool orgel = I == iKirche; if (! orgel) bogen (P->dyn[I * 100 + j], Q, mix (sd, 60 + (uint64_t) j), 0, [&] (double t) { return clampf (lvl (t) + (j == 3 ? .08f : -.03f), .05f, .97f); }, j == 3 ? .15f : .10f, j * .02);
-        for (size_t i = 0; i < Q.size(); ++i) { Ev& e = add (I, Q[i][0], Q[i][1] * (orgel ? .985 : 1), (int) Q[i][2], clampf ((float) lvl (Q[i][0] + .5) + (j == 3 ? .08f : 0), .1f, 1.f)); e.line = (uint8_t) j; e.str = stimme (j); e.art = 0; e.leg = i && std::fabs (Q[i - 1][0] + Q[i - 1][1] - Q[i][0]) < 1e-6 && ! orgel; e.rel = orgel ? .16f : I == iAkk ? .10f : .16f; e.dt = r.n (.008f * hU); if (I == iSteel) { e.gest = 1; e.rel = .3f; } if (j == 3 && (I == iHarm || I == iBrass || I == iSteel) && Q[i][1] >= .9 && r.p (I == iSteel ? .55f : .30f)) { const int bb = ba::mn (bars - 1, (int) (Q[i][0] / 4 + 1e-6)); const int st = step ((int) Q[i][2], -1, L (bb, Q[i][0] - bb * 4.)); e.note = (int16_t) st; e.b[e.nb++] = { .02f, (float) ((int) Q[i][2] - st), I == iSteel ? .16f : .09f }; } }
+        for (size_t i = 0; i < Q.size(); ++i) { Ev& e = add (I, Q[i][0], Q[i][1] * (orgel ? .985 : 1), (int) Q[i][2], clampf ((float) lvl (Q[i][0] + .5) + (j == 3 ? .08f : 0), .1f, 1.f)); e.line = (uint8_t) j; e.str = stimme (j); e.art = 0; e.leg = i && std::fabs (Q[i - 1][0] + Q[i - 1][1] - Q[i][0]) < 1e-6 && ! orgel; e.rel = orgel ? .16f : I == iAkk ? .10f : I == iSolo ? .32f : .16f; e.dt = r.n (.008f * hU); if (I == iSteel) { e.gest = 1; e.rel = .3f; } if (j == 3 && (I == iHarm || I == iBrass || I == iSteel) && Q[i][1] >= .9 && r.p (I == iSteel ? .55f : .30f)) { const int bb = ba::mn (bars - 1, (int) (Q[i][0] / 4 + 1e-6)); const int st = step ((int) Q[i][2], -1, L (bb, Q[i][0] - bb * 4.)); e.note = (int16_t) st; e.b[e.nb++] = { .02f, (float) ((int) Q[i][2] - st), I == iSteel ? .16f : .09f }; } }
     }
     menschlich (I, I == iMallet || I == iCemb || I == iKirche ? 3.f : I == iSteel ? 7.f : 5.f, I == iKirche ? .005f : .03f);
 }
