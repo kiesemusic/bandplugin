@@ -27,7 +27,8 @@ foreach ($va in $Varianten) {
   if (-not ($lebt -and $steht)) { continue }
   $vst = (Resolve-Path "$B/BandArchitect_artefacts/Release/VST3/Session Director.vst3").Path
   & ./pluginval.exe --strictness-level 5 --timeout-ms 120000 --validate $vst 2>&1 | Select-Object -Last 6 | Out-Host; "pluginval: $LASTEXITCODE"; if ($LASTEXITCODE -ne 0) { continue }
-  $null = New-Item -ItemType Directory -Force "$vst\Contents\Resources"; Copy-Item "$PWD\paket7\BandArchitect_7.bapack" "$vst\Contents\Resources\"; Copy-Item -Recurse $vst out/; Get-ChildItem -Recurse out | Where-Object { -not $_.PSIsContainer } | ForEach-Object { "   " + $_.FullName.Substring("$PWD".Length) + " " + $_.Length } | Out-Host; $gut = $n; break
+  $null = New-Item -ItemType Directory -Force "$vst\Contents\Resources"; Copy-Item "$PWD\paket7\BandArchitect_7.bapack" "$vst\Contents\Resources\"; Copy-Item -Recurse $vst out/; Get-ChildItem -Recurse out | Where-Object { -not $_.PSIsContainer } | ForEach-Object { "   " + $_.FullName.Substring("$PWD".Length) + " " + $_.Length } | Out-Host; $gut = $n
+  "Zusammenfassen und Aufraeumen:"; $env:BA_KOMPLETT = "1"; $env:BAORDNER = "$PWD\pruefordner2"; & $t | Where-Object { $_ -match 'grosse Datei|Papierkorb|^Fehler|^FEHL' } | Out-Host; "Zusammenfassen Code: $LASTEXITCODE"; $env:BA_KOMPLETT = $null; $env:BAORDNER = $null; Get-ChildItem paket | ForEach-Object { "   " + $_.Name + " " + $_.Length } | Out-Host; break
 }
 "=================== Ergebnis: '$gut'"; if (-not $gut) { exit 1 }
 Copy-Item INSTALLATION.txt,CREDITS.md out/; Get-ChildItem -Recurse out | Select-Object FullName,Length

@@ -130,7 +130,7 @@ void BandProcessor::vonUI (const String& t, const var& d)
     else if (t == "schlag") { const int l = juce::jlimit (0, juce::jmax (0, eng.anzahl() - 1), (int) d["lay"]); int w = (int) d["wahl"]; if (w < 0 && (size_t) l < S.size()) { const int pc = (int) d["pc"] == 1; auto x = eigenerSchlag (pc ? "Snares" : "Kicks", d["datei"].toString()); if (! x) return; S[(size_t) l].eig[pc] = x; eng.setSettings (S); } if (eng.anzahl()) eng.e[(size_t) l]->schlag ((int) d["pc"], w, .92f); }
     else if (t == "noten") noten (d); else if (t == "spek") { spekU.clear(); if (auto* a = d.getArray()) for (auto& x : *a) spekU.add (x.toString()); }
     else if (t == "dateien") imHintergrund ([this] { scanne (true); }); else if (t == "steht") notiere ("Oberflaeche steht: " + d.toString()); else if (t == "datei") dateiSchreiben (d);
-    else if (t == "komplett") packeKomplett();
+    else if (t == "komplett") packeKomplett(); else if (t == "teileWeg") teileWeg();
     else if (t == "sitzung") { const juce::ScopedLock l (sitzL); const String x = juce::JSON::toString (d, true); if (x != sitzText) { sitzText = x; sitzNr = ++sitzGen; } } // Kieses Zustand gilt fuer alle Instanzen im selben Prozess, bis die DAW schliesst
     // DEV: Status, Entwuerfe und fruehere Staende liegen als kleine Dateien neben den Sessions
     else if (t == "devdatei") imHintergrund ([this, d]
@@ -392,9 +392,9 @@ void BandProcessor::packeKomplett()
     {
         using S = juce::File; const auto sag = [this] (const String& t, bool neu = false, juce::File f = {}) { juce::MessageManager::callAsync ([this, t, neu, f, w = lebt] { if (! *w) return; if (anUI) anUI ("hinweis", t); if (neu) ladePaket ({ f }); }); }; const auto U = [] (const char* t) { return String (juce::CharPointer_UTF8 (t)); };
         S T[8] = { start }; for (int k = 1; k < 8; ++k) { const String n = k != 4 ? "BandArchitect_" + String (k >= 5 ? k : k + 1) + ".bapack" : String ("BandArchitect_Kiese.km"); auto wo = suchOrte(); wo.insert (0, start.getParentDirectory()); for (auto& x : imPlugin()) wo.add (x); for (auto& w : wo) { const auto d = w.getChildFile (n); if (T[k] == S() && d.existsAsFile()) T[k] = d; } }
-        juce::int64 summe = 0; int zahl = 0; for (auto& f : T) if (f != S()) { summe += f.getSize(); ++zahl; } const auto ziel = start.getSiblingFile (KOMPLETT), tmp = start.getSiblingFile ("BandArchitect_Komplett.teil"); if (start.getBytesFreeOnVolume() < summe + 50000000) { sag (U ("Dafür ist nicht genug Platz: Es braucht ") + String ((double) summe / 1e9, 1).replaceCharacter ('.', ',') + " GB."); packt = false; return; }
+        juce::int64 summe = 0; int zahl = 0; for (auto& f : T) if (f != S()) { summe += f.getSize(); ++zahl; } auto heim = start.getParentDirectory(); /* Downloads ist kein Platz fuer immer */ if (heim == S::getSpecialLocation (S::userHomeDirectory).getChildFile ("Downloads") || ! heim.hasWriteAccess()) { heim = S::getSpecialLocation (S::userDocumentsDirectory).getChildFile ("KieseMusic").getChildFile ("Session Director"); heim.createDirectory(); } const auto ziel = heim.getChildFile (KOMPLETT), tmp = heim.getChildFile ("BandArchitect_Komplett.teil"); const auto lage = [this] (const String& wo, double p, int n = 0, const String& o = {}) { juce::MessageManager::callAsync ([this, wo, p, n, o, w = lebt] { if (*w && anUI) anUI ("kompl", obj ({ { "st", wo }, { "p", p }, { "n", n }, { "o", o } })); }); }; if (heim.getBytesFreeOnVolume() < summe + 50000000) { lage ("weg", 0); sag (U ("Dafür ist nicht genug Platz: Es braucht ") + String ((double) summe / 1e9, 1).replaceCharacter ('.', ',') + " GB."); packt = false; return; }
         bool ok = true; tmp.deleteFile(); { juce::FileOutputStream o (tmp); juce::HeapBlock<char> b (4 << 20); std::vector<char> kopf (4096, 0); std::memcpy (kopf.data(), "BAKOMPL1", 8); const uint32_t n5 = 8; std::memcpy (kopf.data() + 8, &n5, 4); ok = o.openedOk() && o.write (kopf.data(), kopf.size()); juce::int64 pos = 4096, fertigB = 0; int anteil = -1;
-            for (int k = 0; k < 8 && ok; ++k) { if (T[k] == S()) continue; juce::FileInputStream i (T[k]); const juce::int64 l = T[k].getSize(); const uint64_t a = (uint64_t) pos, g = (uint64_t) l; std::memcpy (kopf.data() + 16 + 16 * k, &a, 8); std::memcpy (kopf.data() + 24 + 16 * k, &g, 8); juce::int64 m = 0; ok = i.openedOk(); while (ok && m < l) { if (schluss) { ok = false; break; } const int q = i.read (b, 4 << 20); if (q <= 0) { ok = false; break; } ok = o.write (b, (size_t) q); m += q; fertigB += q; const int p = (int) (fertigB * 10 / juce::jmax<juce::int64> (1, summe)); if (p != anteil) { anteil = p; if (p < 10) sag (U ("Packe eine große Datei: ") + String (p * 10) + " %"); } } pos += l; const int rest = (int) ((4096 - pos % 4096) % 4096); if (ok && rest) { std::vector<char> z ((size_t) rest, 0); ok = o.write (z.data(), z.size()); pos += rest; } }
+            for (int k = 0; k < 8 && ok; ++k) { if (T[k] == S()) continue; juce::FileInputStream i (T[k]); const juce::int64 l = T[k].getSize(); const uint64_t a = (uint64_t) pos, g = (uint64_t) l; std::memcpy (kopf.data() + 16 + 16 * k, &a, 8); std::memcpy (kopf.data() + 24 + 16 * k, &g, 8); juce::int64 m = 0; ok = i.openedOk(); while (ok && m < l) { if (schluss) { ok = false; break; } const int q = i.read (b, 4 << 20); if (q <= 0) { ok = false; break; } ok = o.write (b, (size_t) q); m += q; fertigB += q; const int p = (int) (fertigB * 100 / juce::jmax<juce::int64> (1, summe)); if (p != anteil) { anteil = p; lage ("packt", p); } } pos += l; const int rest = (int) ((4096 - pos % 4096) % 4096); if (ok && rest) { std::vector<char> z ((size_t) rest, 0); ok = o.write (z.data(), z.size()); pos += rest; } }
             if (ok) { o.flush(); ok = o.setPosition (0) && o.write (kopf.data(), kopf.size()); o.flush(); ok = ok && ! o.getStatus().failed(); } }
         for (int k = 0; k < 8 && ok; ++k) if (k != 4 && T[k] != S()) { ba::Pack p;
            #if JUCE_WINDOWS
@@ -404,7 +404,27 @@ void BandProcessor::packeKomplett()
            #endif
         }
         if (ok) { ziel.deleteFile(); ok = tmp.moveFileTo (ziel); } if (! ok) tmp.deleteFile(); packt = false; notiere (ok ? "Komplettdatei geschrieben" : "Komplettdatei fehlgeschlagen"); if (schluss) return;
-        if (ok) sag (U ("Fertig. Alles steckt jetzt in BandArchitect_Komplett.bapack, die ") + String (zahl) + U (" einzelnen Dateien kannst du löschen."), true, ziel); else sag (U ("Das Packen hat nicht geklappt. Deine Dateien sind unverändert."));
+        if (ok) { juce::Array<S> A; for (auto& f : T) { bool drin = f == S(); for (auto& x : imPlugin()) drin |= f.isAChildOf (x); if (! drin) A.add (f); } { const juce::ScopedLock l (teileL); einzeln = A; teileZiel = ziel; } lage ("fertig", 100, A.size(), heim.getFullPathName()); sag (U ("Fertig. Alle Samples stecken jetzt in einer Datei."), true, ziel); } else { lage ("weg", 0); sag (U ("Das Packen hat nicht geklappt. Deine Dateien sind unverändert.")); }
+    });
+}
+/** die einzelnen Dateien nach dem Packen in den Papierkorb. Vorher wird jede Byte fuer Byte mit ihrer Stelle in der grossen Datei verglichen */
+void BandProcessor::teileWeg()
+{
+    if (paketDatei.getFileName() != KOMPLETT || packt.exchange (true)) return;
+    imHintergrund ([this]
+    {
+        juce::Array<juce::File> A; juce::File ziel; { const juce::ScopedLock l (teileL); A = einzeln; ziel = teileZiel; } const auto sag = [this] (const String& t) { juce::MessageManager::callAsync ([this, t, w = lebt] { if (*w && anUI) { anUI ("kompl", obj ({ { "st", "weg" }, { "p", 0 } })); anUI ("hinweis", t); } }); }; const auto U = [] (const char* t) { return String (juce::CharPointer_UTF8 (t)); }; int weg = 0, rest = 0;
+        juce::FileInputStream k (ziel); char kopf[4096]; bool ok = k.openedOk() && k.read (kopf, 4096) == 4096 && std::memcmp (kopf, "BAKOMPL1", 8) == 0; uint32_t n = 0; std::memcpy (&n, kopf + 8, 4); juce::HeapBlock<char> a (4 << 20), b (4 << 20); juce::int64 summe = 1, fertigB = 0; int anteil = -1; for (auto& f : A) summe += f.getSize();
+        for (auto& f : A)
+        {
+            bool gleich = false; for (uint32_t i = 0; ok && i < n && i < 100 && ! gleich; ++i)
+            {
+                uint64_t o, l; std::memcpy (&o, kopf + 16 + 16 * i, 8); std::memcpy (&l, kopf + 24 + 16 * i, 8); if (l == 0 || (juce::int64) l != f.getSize()) continue; juce::FileInputStream q (f); if (! q.openedOk() || ! k.setPosition ((juce::int64) o)) continue; uint64_t m = 0; gleich = true;
+                while (gleich && m < l) { if (schluss) return; const int z = (int) juce::jmin<uint64_t> (4 << 20, l - m); gleich = q.read (a, z) == z && k.read (b, z) == z && std::memcmp (a, b, (size_t) z) == 0; m += (uint64_t) z; fertigB += z; const int p = (int) juce::jmin<juce::int64> (99, fertigB * 100 / summe); if (p != anteil) { anteil = p; juce::MessageManager::callAsync ([this, p, w = lebt] { if (*w && anUI) anUI ("kompl", obj ({ { "st", "prueft" }, { "p", p } })); }); } }
+            }
+            if (gleich && f != ziel && f.moveToTrash()) ++weg; else ++rest;
+        }
+        packt = false; notiere ("Einzelne Sample-Dateien im Papierkorb: " + String (weg) + ", geblieben: " + String (rest)); sag (rest == 0 ? U ("Aufgeräumt. Die einzelnen Dateien liegen im Papierkorb.") : String (weg) + U (" Dateien liegen im Papierkorb, ") + String (rest) + U (" sind noch in Benutzung oder unterscheiden sich und bleiben liegen."));
     });
 }
 /** laeuft im Hintergrund */

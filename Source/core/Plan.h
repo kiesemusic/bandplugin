@@ -89,7 +89,7 @@ public:
     /** cells: ein Akkord je halbem Takt */
     std::shared_ptr<Plan> build (const Settings& s, const std::vector<Chord>& cells, uint64_t wurf);
     /** alle Schichten zusammen: Bass und Drums hoeren auf die Gitarre, egal in welcher Spur sie liegt */
-    std::vector<std::shared_ptr<Plan>> alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf);
+    static void schwinge (const std::vector<Settings>&, std::vector<std::shared_ptr<Plan>>&); std::vector<std::shared_ptr<Plan>> alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf);
     /** Ton einer Bearbeitung im Akkord eines halben Taktes, und umgekehrt */
     void lerne (const Slot&, const Clip&, int a, int z, const std::function<double (int)>& von, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz);
     void lerneBasis (const Slot&, const Clip&, int a, int z, const std::function<void (double, double, int, float, int, const std::vector<Bend>&)>& setz); void basis (const Slot&, std::vector<Ev>&); Tonart ton;

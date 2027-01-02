@@ -192,6 +192,20 @@ std::vector<int> Planner::anlauf (int z, int n, int form, const std::array<bool,
     std::vector<int> O; for (int i = 0; i < n; ++i) O.push_back (i - n); if (form == 1 && n >= 8) { O.clear(); const int g = n / 4; for (int i = 0; i < n; ++i) { const int q = i / 4, k = i % 4; O.push_back (2 * q + k - (2 * (g - 1) + 4)); } } else if (form == 2 && n >= 8) { O.clear(); const int m = n / 2; for (int i = 0; i < m; ++i) O.push_back (-i); for (int i = m; i < n; ++i) O.push_back (i - n); if (n % 2 == 0) O[(size_t) m] = -m; } else if (form == 3 && n >= 6) { O.clear(); for (int i = 0; i < n; ++i) O.push_back (i < n - 4 ? -4 - 2 * (n - 4 - i) + (i % 2) : i - n); }
     std::vector<int> W; for (int o : O) { int x = z; for (int i = 0; i < std::abs (o); ++i) x = step (x, o < 0 ? -1 : 1, SK); while (x < lo) x += 12; W.push_back (x); } return W;
 }
+/** Spielt das Schlagzeug triolisch (Shuffle und Verwandte), schwingen alle anderen mit: gerade Achtel ruecken auf die dritte Triole, Sechzehntel passend dazwischen.
+    Schwingt mindestens ein Drittel der Schlagzeug-Takte, dann der ganze Song, sonst nur diese Takte. Wer auf einem Viertel selbst Triolen spielt, bleibt dort unveraendert */
+void Planner::schwinge (const std::vector<Settings>& s, std::vector<std::shared_ptr<Plan>>& O)
+{
+    static const std::set<int> T = [] { std::set<int> r; int k = 0; for (auto& p : patterns()) if (p.inst == iDrums) { const std::string n = p.name; if (n == "Shuffle" || n == "Ballade in Triolen" || n == "Sofa-Groove") r.insert (k); ++k; } return r; }();
+    std::set<int> da, weich; for (auto& x : s) for (auto& b : x.band) if (b.inst == iDrums && ! b.mute) for (auto& c : b.clips) for (int t = (int) c.a; t < (int) std::ceil (c.b - 1e-6); ++t) { da.insert (t); if (T.count (c.pat)) weich.insert (t); } if (weich.empty()) return; const bool alles = weich.size() * 3 >= da.size();
+    auto w = [] (double t) { const double g = std::floor (t + 1e-9), u = ba::mx (0., t - g); return g + (u < .5 ? u * 4 / 3 : 2. / 3 + (u - .5) * 2 / 3); };
+    for (auto& P : O) for (int i = 0; i < iCount; ++i)
+    {
+        if (i == iFx || i == iBeat || i == iKino) continue; auto& E = P->ev[i]; std::set<int> eigen; for (auto& e : E) { const double u = e.t - std::floor (e.t + 1e-4); if (std::fabs (u - 1. / 3) < .03 || std::fabs (u - 2. / 3) < .03) eigen.insert ((int) std::floor (e.t + 1e-4)); }
+        auto frei = [&] (double t) { const int b = (int) (t / 4 + 1e-6); return (alles || weich.count (b)) && ! eigen.count ((int) std::floor (t + 1e-4)); }; for (auto& e : E) { const double z = e.t + e.d, z2 = frei (ba::mx (0., z - 1e-4)) ? w (z) : z; if (frei (e.t)) e.t = w (e.t); e.d = ba::mx (.03, z2 - e.t); }
+        std::stable_sort (E.begin(), E.end(), [] (const Ev& a, const Ev& b) { return a.t < b.t; });
+    }
+}
 std::vector<std::shared_ptr<Plan>> Planner::alle (const std::vector<Settings>& s, const std::vector<Chord>& cells, uint64_t wurf)
 {
     std::vector<Riff> ref; std::vector<std::vector<Riff>> R; int mit = 0; fremd = nullptr; for (auto& x : s) for (auto& b : x.band) if (b.inst == iGtr) { ++mit; break; }
@@ -200,7 +214,7 @@ std::vector<std::shared_ptr<Plan>> Planner::alle (const std::vector<Settings>& s
         for (auto& x : s) for (auto& b : x.band) if (b.inst == iGtr) { Settings g = x; g.band = { b }; R.push_back (build (g, cells, wurf)->riff); break; }
         const int n = (int) cells.size() / 2 + 1; for (int b = 0; b < n; ++b) for (auto& r : R) { bool da = false; for (auto& q : r) if (q.t >= b * 4. - 1e-6 && q.t < b * 4. + 4 - 1e-6 && q.k != 3) da = true; if (! da) continue; for (auto& q : r) if (q.t >= b * 4. - 1e-6 && q.t < b * 4. + 4 - 1e-6) ref.push_back (q); break; } std::stable_sort (ref.begin(), ref.end(), [] (const Riff& a, const Riff& b) { return a.t < b.t; }); fremd = &ref;
     }
-    std::vector<std::shared_ptr<Plan>> O; for (auto& x : s) O.push_back (build (x, cells, wurf)); fremd = nullptr; return O;
+    std::vector<std::shared_ptr<Plan>> O; for (auto& x : s) O.push_back (build (x, cells, wurf)); fremd = nullptr; schwinge (s, O); return O;
 }
 // ------------------------------------------------------------------ Variationen: jede Nummer veraendert Rhythmus und Toene ein Stueck, immer gleich fuer beide Takes
 void Planner::variiereRiff (const Slot& sl)

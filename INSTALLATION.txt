@@ -1,4 +1,4 @@
-SESSION DIRECTOR 1.15.0 (frueher Band Architect) - Testversion fuer Windows
+SESSION DIRECTOR 1.16.0 (frueher Band Architect) - Testversion fuer Windows
 
 1. Reaper schliessen. In C:\Program Files\Common Files\VST3 den alten Ordner "Band Architect.vst3" loeschen und "Session Director.vst3" hineinkopieren.
    Beide zusammen duerfen dort nicht liegen: es ist fuer Reaper dasselbe Plugin.
@@ -51,6 +51,12 @@ Alles Gruene gehoert zum DEV-Modus. Das Plugin bleibt dabei normal bedienbar, ob
 In jedem Instrument: "Pattern hinzufuegen" legt ein neues Pattern in genau dieser Kategorie an, "EDIT" oeffnet ein vorhandenes. "Zurueck zu ..." fuehrt wieder ins Instrument.
 Gruenes Fragezeichen: kurze Anleitung Schritt fuer Schritt, an jeder Stelle die passende.
 "EDIT" mit Punkt: offener Entwurf. Erst "Speichern" im Edit Mode ersetzt das vorhandene Pattern.
+
+NEU IN 1.16.0
+- Eine Sample-Datei: Liegen die Samples in mehreren Dateien, bietet das Plugin beim Start einmal an, sie zu einer grossen Datei zusammenzufassen (BandArchitect_Komplett.bapack, gut 3 GB). Danach kann es die einzelnen Dateien pruefen und in den Papierkorb legen. Spaeter geht das auch ueber Exportieren, "Alles in eine grosse Datei packen".
+- Solostimmen: Toene gehen jetzt gebunden ineinander ueber, mit einem gesungenen Gleiten statt eines harten Sprungs. Staccato bleibt kurz.
+- Sessions: Walzer- und Triolen-Patterns, die gegen gerade Rhythmen liefen, sind in 21 Sessions ersetzt.
+- Spielt das Schlagzeug Shuffle, Ballade in Triolen oder Sofa-Groove, schwingen alle anderen Instrumente automatisch mit.
 
 NEU IN 1.15.0
 - Solostimmen: neue Patterns "Staccato" mit echten, kurz gesungenen Toenen. Fuer Solo Frau und Kinderchor, acht Patterns von Leichte Tupfer bis Kleiner Sechzehntel-Lauf. Bei Solo Mann gibt es diese Gruppe nicht.

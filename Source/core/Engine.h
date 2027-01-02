@@ -9,6 +9,7 @@ namespace ba {
 struct Pluck
 {
     int16_t live = -1;
+    /* Gebunden singen (Solostimmen): gv Halbtoene gleiten ab gt ueber gw Samples, hin = kommt an, sonst geht weg. lt/ll Ueberblendung, rho Gleichlauf beider Wellen, dock = Platz der alten Stimme */ float gv = 0, rho = 0, dip = 0; int64_t gt = 0, lt = -1; int gw = 1, ll = 1, dock = -1; bool hin = false, weg = false;
     const Smp* s = nullptr; double pos = 0; float cents = 0, g = 1; Bend b[4]; int nb = 0; int64_t t0 = 0, on = 0, off = 0, chk = -1; float rel = .05f, chT = .015f, chL = 0; uint8_t inst = 0, line = 0, str = 0, art = 0; double ev = 0; float pl = 1, pr = 1, hi = 1, z[2] {}, vib = 0, decay = 0; int comb = 0; float ko = 0, dA = 0, dS = 0; int bus = 0; float fein = 0; bool aktiv = false, eins = false; float peg = 0; bool eigen = false, loop = false; uint8_t extra = 0; /* Drums: 1 Kick, 2 Snare */ int dk = 0; float dv = .6f, hi0 = 1, vibR = 0, vibA = .35f;
 };
 struct Bow
